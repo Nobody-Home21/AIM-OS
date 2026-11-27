@@ -1,0 +1,15 @@
+# Offline network and DNS diagnostics installed on AIM OS Slim.
+# Hard dependencies are resolved into the local repository automatically.
+bind9-dnsutils
+bind9-host
+ldnsutils
+iputils-ping
+iputils-tracepath
+iputils-arping
+traceroute
+mtr-tiny
+net-tools
+tcpdump
+netcat-openbsd
+libnss-resolve
+libnss-myhostname

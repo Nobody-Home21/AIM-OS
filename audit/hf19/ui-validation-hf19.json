@@ -1,0 +1,91 @@
+{
+  "browser": "Chromium 158.0.8127.0",
+  "browser_tests": 30,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "control_center_viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      1366,
+      768
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      1024,
+      600
+    ],
+    [
+      940,
+      320
+    ],
+    [
+      900,
+      500
+    ],
+    [
+      683,
+      384
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      568
+    ],
+    [
+      640,
+      360
+    ]
+  ],
+  "portal_viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      568
+    ],
+    [
+      940,
+      320
+    ],
+    [
+      683,
+      384
+    ]
+  ],
+  "dom_suites": 7,
+  "dom_checks": 101,
+  "baseline_reproduction": {
+    "viewport": [
+      1366,
+      768
+    ],
+    "sidebar_client_height": 768,
+    "sidebar_scroll_height": 1037,
+    "overflow_y": "visible",
+    "settings_bottom": 811.65625
+  },
+  "source_sha256": {
+    "core/aim-os-v05/py/control_plane_v05.py": "680df533512d462d9171d25cf3c6399c5750b82eaffe57afe49356e1e9ccec57",
+    "core/aim-os-v05/py/worker_portal_hf19.py": "309e3c9dc9ac18bf66189f69377b3baefe114f71df00c06b24339d56ad3d7e8a"
+  },
+  "limitations": [
+    "Browser API responses are isolated mocks; actual networking/systemd enrollment behavior is validated separately.",
+    "Viewport 683x384 covers responsive layout dimensions equivalent to 200% zoom on1366x768; actual browser UI zoom was not used."
+  ]
+}

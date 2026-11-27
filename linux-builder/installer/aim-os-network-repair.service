@@ -1,0 +1,13 @@
+[Unit]
+Description=AIM OS network and DNS convergence
+After=systemd-networkd.service
+Wants=systemd-networkd.service
+Before=aim-os-firstboot.service aim-os-update.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/aim-os-network-repair
+TimeoutStartSec=120s
+
+[Install]
+WantedBy=multi-user.target

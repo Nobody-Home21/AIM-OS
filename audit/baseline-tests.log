@@ -1,0 +1,780 @@
+........................................................................ [ 24%]
+........................................................................ [ 49%]
+....................................FFF..FF.FFF............FFF..FF.FFF.F [ 74%]
+F.......F...s......................................................... [ 98%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_role_capabilities_and_service_boundaries[orchestrator] __________
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_role_capabilities_and_ser0'), statuses={}, enabled={}, events=[])
+role = 'orchestrator'
+
+    @pytest.mark.parametrize('role',['orchestrator','collaborator','unconfigured'])
+    def test_role_capabilities_and_service_boundaries(node,role):
+        data=policy.profile(role);policy.atomic(policy.CONFIG,data)
+>       caps=policy.capabilities();assert caps['web_ui']==(role=='orchestrator')
+             ^^^^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+audit-runtime/aim_mesh/role_policy_v59.py:97: in capabilities
+    data=data if data is not None else load()
+                                       ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_role_capabilities_and_ser0/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+_________ test_role_capabilities_and_service_boundaries[collaborator] __________
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_role_capabilities_and_ser1'), statuses={}, enabled={}, events=[])
+role = 'collaborator'
+
+    @pytest.mark.parametrize('role',['orchestrator','collaborator','unconfigured'])
+    def test_role_capabilities_and_service_boundaries(node,role):
+        data=policy.profile(role);policy.atomic(policy.CONFIG,data)
+>       caps=policy.capabilities();assert caps['web_ui']==(role=='orchestrator')
+             ^^^^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+audit-runtime/aim_mesh/role_policy_v59.py:97: in capabilities
+    data=data if data is not None else load()
+                                       ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_role_capabilities_and_ser1/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+_________ test_role_capabilities_and_service_boundaries[unconfigured] __________
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_role_capabilities_and_ser2'), statuses={}, enabled={}, events=[])
+role = 'unconfigured'
+
+    @pytest.mark.parametrize('role',['orchestrator','collaborator','unconfigured'])
+    def test_role_capabilities_and_service_boundaries(node,role):
+        data=policy.profile(role);policy.atomic(policy.CONFIG,data)
+>       caps=policy.capabilities();assert caps['web_ui']==(role=='orchestrator')
+             ^^^^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+audit-runtime/aim_mesh/role_policy_v59.py:97: in capabilities
+    data=data if data is not None else load()
+                                       ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_role_capabilities_and_ser2/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+_________ test_pending_collaborator_never_starts_control_or_inference __________
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_pending_collaborator_neve0'), statuses={'aim-os-hermes-da...-os-llama.service'), ('is-active', '--quiet', 'docker.socket'), ('is-active', '--quiet', 'aim-os-open-webui.service')])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9b508f5610>
+
+    def test_pending_collaborator_never_starts_control_or_inference(node,monkeypatch):
+        monkeypatch.setattr(policy,'enrolled',lambda:False)
+        policy.apply('collaborator',activate=False)
+        assert not any(node.statuses.values())
+>       with pytest.raises(ValueError,match='awaits enrollment'):policy.apply('collaborator')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'awaits enrollment'
+E         Actual message: 'Node manifest must be a root-owned regular file without group/other write access'
+
+IAM-OS/Tests/test_v59.py:71: AssertionError
+__ test_transaction_rolls_back_manifest_environment_active_and_enabled_units ___
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_transaction_rolls_back_ma0'), statuses={'aim-mesh-agent.s...ecution-llama.service'), ('is-active', '--quiet', 'ollama.service'), ('is-active', '--quiet', 'aim-os-llama.service')])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9b508f7020>
+
+    def test_transaction_rolls_back_manifest_environment_active_and_enabled_units(node,monkeypatch):
+        policy.apply('orchestrator');before=policy.CONFIG.read_bytes();env=policy.ENV.read_bytes()
+        old=policy.ctl
+        def fail(*args,**kwargs):
+            if args[0]=='daemon-reload' and policy.load()['role']=='collaborator':raise RuntimeError('injected reload failure')
+            return old(*args,**kwargs)
+        monkeypatch.setattr(policy,'ctl',fail)
+>       with pytest.raises(RuntimeError):policy.apply('collaborator',activate=False,data_migrated=True)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+audit-runtime/aim_mesh/role_policy_v59.py:244: in apply
+    recover_locked();prior=load()
+                           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_transaction_rolls_back_ma0/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+______________ test_conversion_requires_drain_and_data_migration _______________
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_conversion_requires_drain0'), statuses={'aim-mesh-agent.s...ecution-llama.service'), ('is-active', '--quiet', 'ollama.service'), ('is-active', '--quiet', 'aim-os-llama.service')])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9b5073e810>
+
+    def test_conversion_requires_drain_and_data_migration(node,monkeypatch):
+        policy.apply('orchestrator')
+>       with pytest.raises(ValueError,match='data-migrated'):policy.apply('collaborator',activate=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'data-migrated'
+E         Actual message: 'Node manifest must be a root-owned regular file without group/other write access'
+
+IAM-OS/Tests/test_v59.py:100: AssertionError
+________ test_drain_rejects_new_work_preserves_limits_identity_and_pins ________
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_drain_rejects_new_work_pr0'), statuses={'aim-os-hermes-da...-os-llama.service'), ('is-active', '--quiet', 'docker.socket'), ('is-active', '--quiet', 'aim-os-open-webui.service')])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9b5073f830>
+
+    def test_drain_rejects_new_work_preserves_limits_identity_and_pins(node,monkeypatch):
+>       result=policy.apply('collaborator',activate=False);identity=policy.load()['node_id']
+                                                                    ^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_drain_rejects_new_work_pr0/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+______________ test_role_mode_overrides_stale_solo_process_state _______________
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_role_mode_overrides_stale0'), statuses={'aim-mesh-agent.s...ecution-llama.service'), ('is-active', '--quiet', 'ollama.service'), ('is-active', '--quiet', 'aim-os-llama.service')])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9b5073e330>
+
+    def test_role_mode_overrides_stale_solo_process_state(node,monkeypatch):
+        policy.apply('orchestrator');monkeypatch.setenv('AIM_OS_MODE','solo')
+>       assert policy.control_plane_mode('solo')=='cluster'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+audit-runtime/aim_mesh/role_policy_v59.py:124: in control_plane_mode
+    data=load()
+         ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_role_mode_overrides_stale0/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+______________ test_worker_cache_quota_evicts_old_unpinned_models ______________
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_worker_cache_quota_evicts0'), statuses={'aim-os-hermes-da...-os-llama.service'), ('is-active', '--quiet', 'docker.socket'), ('is-active', '--quiet', 'aim-os-open-webui.service')])
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_worker_cache_quota_evicts0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9b50744650>
+
+    def test_worker_cache_quota_evicts_old_unpinned_models(node,tmp_path,monkeypatch):
+        policy.apply('collaborator',activate=False,options={'limits':{'cache_bytes':1024**2,'cpu_percent':50,'memory_bytes':0}})
+        root=tmp_path/'cache';root.mkdir();p=root/('a'*64+'.gguf');p.write_bytes(b'x'*800000)
+        monkeypatch.setattr(cache,'active_digests',lambda:set())
+>       cache.make_room(root,800000,'b'*64);assert not p.exists()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+audit-runtime/aim_mesh/worker_cache_v59.py:21: in make_room
+    data=policy.load()
+         ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_worker_cache_quota_evicts0/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+_______________ test_worker_artifact_resume_and_checksum_failure _______________
+
+request = <test_v59.test_worker_artifact_resume_and_checksum_failure.<locals>.Request object at 0x7f9b5073f4d0>
+lease = {'claims': {'sha256': '15c2d6f82079759933e4439c205a8a6b9c8de0879e0473f64f062a8dfe04910d', 'size': 1004}}
+target = PosixPath('/tmp/pytest-of-agent/pytest-0/test_worker_artifact_resume_an0/cache/15c2d6f82079759933e4439c205a8a6b9c8de0879e0473f64f062a8dfe04910d.gguf')
+guard = <asyncio.locks.Lock object at 0x7f9b5073f7d0 [unlocked]>
+
+    async def stage(request,lease,target,guard):
+        digest=target.stem;claims=lease.get('claims') or {};expected=claims.get('size')
+        if claims.get('sha256')!=digest or type(expected) is not int or expected<=0:raise HTTPException(409,'Invalid signed artifact identity/size')
+        async with guard:
+            if target.is_file() and target.stat().st_size==expected:
+                from .node_control_v05 import _verified_digest
+                if await asyncio.to_thread(_verified_digest,target)==digest:
+                    os.utime(target,None);return {'staged':True,'cached':True,'sha256':digest,'size':expected,'path':str(target)}
+                target.unlink()
+>           try:await asyncio.to_thread(make_room,target.parent,expected,digest)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+audit-runtime/aim_mesh/worker_cache_v59.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/threads.py:25: in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/thread.py:59: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+audit-runtime/aim_mesh/worker_cache_v59.py:21: in make_room
+    data=policy.load()
+         ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_worker_artifact_resume_an0/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+
+During handling of the above exception, another exception occurred:
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_worker_artifact_resume_an0'), statuses={'aim-os-hermes-da...-os-llama.service'), ('is-active', '--quiet', 'docker.socket'), ('is-active', '--quiet', 'aim-os-open-webui.service')])
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_worker_artifact_resume_an0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9b5073c5f0>
+
+    def test_worker_artifact_resume_and_checksum_failure(node,tmp_path,monkeypatch):
+        policy.apply('collaborator',activate=False);monkeypatch.setattr(cache,'active_digests',lambda:set())
+        data=b'GGUF'+b'x'*1000;digest=hashlib.sha256(data).hexdigest();target=tmp_path/'cache'/(digest+'.gguf');target.parent.mkdir()
+        partial=target.parent/('.'+digest+'.part');partial.write_bytes(data[:200])
+        class Request:
+            headers={'X-AIM-Artifact-Offset':'200'}
+            async def stream(self):yield data[200:]
+>       result=asyncio.run(cache.stage(Request(),{'claims':{'sha256':digest,'size':len(data)}},target,asyncio.Lock()))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+request = <test_v59.test_worker_artifact_resume_and_checksum_failure.<locals>.Request object at 0x7f9b5073f4d0>
+lease = {'claims': {'sha256': '15c2d6f82079759933e4439c205a8a6b9c8de0879e0473f64f062a8dfe04910d', 'size': 1004}}
+target = PosixPath('/tmp/pytest-of-agent/pytest-0/test_worker_artifact_resume_an0/cache/15c2d6f82079759933e4439c205a8a6b9c8de0879e0473f64f062a8dfe04910d.gguf')
+guard = <asyncio.locks.Lock object at 0x7f9b5073f7d0 [unlocked]>
+
+    async def stage(request,lease,target,guard):
+        digest=target.stem;claims=lease.get('claims') or {};expected=claims.get('size')
+        if claims.get('sha256')!=digest or type(expected) is not int or expected<=0:raise HTTPException(409,'Invalid signed artifact identity/size')
+        async with guard:
+            if target.is_file() and target.stat().st_size==expected:
+                from .node_control_v05 import _verified_digest
+                if await asyncio.to_thread(_verified_digest,target)==digest:
+                    os.utime(target,None);return {'staged':True,'cached':True,'sha256':digest,'size':expected,'path':str(target)}
+                target.unlink()
+            try:await asyncio.to_thread(make_room,target.parent,expected,digest)
+>           except ValueError as exc:raise HTTPException(507,str(exc))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           fastapi.exceptions.HTTPException: 507: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/worker_cache_v59.py:49: HTTPException
+______ test_enrollment_bundle_validates_expiry_https_and_file_permissions ______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_enrollment_bundle_validat0')
+
+    def test_enrollment_bundle_validates_expiry_https_and_file_permissions(tmp_path):
+        path=tmp_path/'join.json';pem=ssl.get_default_verify_paths().cafile
+        if not pem:pytest.skip('No CA bundle on test host')
+        pem=Path(pem).read_text()
+        body={'schema':'aim.enrollment.v59','coordinator':'https://master:7845','tls_ca_pem':pem,'tls_ca_sha256':hashlib.sha256(pem.encode()).hexdigest(),'expires_at':time.time()+60,'token':'x'*32,'cluster_key':'y'*32}
+        # The production bundle has one certificate, not a system CA bundle.
+        begin=pem.index('-----BEGIN CERTIFICATE-----');end=pem.index('-----END CERTIFICATE-----',begin)+len('-----END CERTIFICATE-----')
+        body['tls_ca_pem']=pem[begin:end]+'\n';body['tls_ca_sha256']=hashlib.sha256(body['tls_ca_pem'].encode()).hexdigest()
+>       policy.atomic(path,body,0o600);assert enroll.read_bundle(path)['token']=='x'*32
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_enrollment_bundle_validat0/join.json')
+
+    def read_bundle(path):
+        path=Path(path);st=path.lstat()
+        if not stat.S_ISREG(st.st_mode) or st.st_mode&0o077 or st.st_uid!=0 or st.st_size>65536:
+>           raise ValueError('Enrollment file must be a root-owned regular file with mode 0600 and at most 64 KiB')
+E           ValueError: Enrollment file must be a root-owned regular file with mode 0600 and at most 64 KiB
+
+audit-runtime/aim_mesh/enrollment_v59.py:68: ValueError
+___________ test_master_routes_require_admin_and_export_is_no_store ____________
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_master_routes_require_adm0'), statuses={'aim-mesh-agent.s...ecution-llama.service'), ('is-active', '--quiet', 'ollama.service'), ('is-active', '--quiet', 'aim-os-llama.service')])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9b50747230>
+
+    def test_master_routes_require_admin_and_export_is_no_store(node,monkeypatch):
+        policy.apply('orchestrator');app=FastAPI();app.state.security=types.SimpleNamespace(verify_admin=lambda token:token=='admin')
+        api.install_role_api(app);calls=[]
+        def helper(args,**kwargs):
+            calls.append(args);return types.SimpleNamespace(returncode=0,stdout=json.dumps({'schema':'aim.enrollment.v59','token':'test-token'}))
+        monkeypatch.setattr(api,'run_helper',helper)
+        async def run():
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://test') as client:
+                assert (await client.get('/aim/v59/node/profile')).status_code==403
+                headers={'Authorization':'Bearer admin'}
+                result=await client.get('/aim/v59/node/profile',headers=headers);assert result.json()['role']=='orchestrator'
+                result=await client.post('/aim/v59/enrollment/export',headers=headers)
+                assert result.status_code==200 and result.headers['cache-control']=='no-store'
+                assert 'attachment' in result.headers['content-disposition']
+                assert (await client.post('/aim/v59/node/profile/scheduling',headers=headers,json={'scheduling':'guess'})).status_code==400
+>       asyncio.run(run());assert calls==[['enrollment','export-stdout']]
+        ^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+IAM-OS/Tests/test_v59.py:236: in run
+    result=await client.get('/aim/v59/node/profile',headers=headers);assert result.json()['role']=='orchestrator'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/httpx/_client.py:1768: in get
+    return await self.request(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/httpx/_client.py:1540: in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/httpx/_client.py:1629: in send
+    response = await self._send_handling_auth(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/httpx/_client.py:1657: in _send_handling_auth
+    response = await self._send_handling_redirects(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/httpx/_client.py:1694: in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/httpx/_client.py:1730: in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/httpx/_transports/asgi.py:170: in handle_async_request
+    await self.app(scope, receive, send)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/applications.py:1163: in __call__
+    await super().__call__(scope, receive, send)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/routing.py:670: in __call__
+    await self.middleware_stack(scope, receive, send)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/routing.py:2734: in app
+    await route.handle(scope, receive, send)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/routing.py:1281: in handle
+    await super().handle(scope, receive, send)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/routing.py:280: in handle
+    await self.app(scope, receive, send)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/routing.py:158: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/routing.py:144: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/routing.py:706: in app
+    raw_response = await run_endpoint_function(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/routing.py:352: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+audit-runtime/aim_mesh/role_api_v59.py:17: in profile
+    _require_admin(app,request);return policy.capabilities()
+                                       ^^^^^^^^^^^^^^^^^^^^^
+audit-runtime/aim_mesh/role_policy_v59.py:97: in capabilities
+    data=data if data is not None else load()
+                                       ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_master_routes_require_adm0/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+______________ test_empty_worker_pool_never_falls_back_to_master _______________
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_empty_worker_pool_never_f0'), statuses={'aim-mesh-agent.s...ecution-llama.service'), ('is-active', '--quiet', 'ollama.service'), ('is-active', '--quiet', 'aim-os-llama.service')])
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9b50747650>
+
+    def test_empty_worker_pool_never_falls_back_to_master(node,monkeypatch):
+        policy.apply('orchestrator');app=types.SimpleNamespace(state=types.SimpleNamespace())
+        executor=fabric.FabricExecutor(app,types.SimpleNamespace(snapshot=lambda:{'mode':'solo'}))
+        async def empty():return []
+        monkeypatch.setattr(executor,'refresh_workers',empty)
+>       with pytest.raises(HTTPException) as exc:asyncio.run(executor.chat('test',[{'role':'user','content':'x'}]))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+audit-runtime/aim_mesh/cluster_fabric_v06.py:1232: in chat
+    mode = node_policy.control_plane_mode(self.state.snapshot().get('mode') or 'solo')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+audit-runtime/aim_mesh/role_policy_v59.py:124: in control_plane_mode
+    data=load()
+         ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_empty_worker_pool_never_f0/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+___ test_real_pinned_tls_machine_endpoint_rejects_wrong_trust_and_web_pages ____
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_real_pinned_tls_machine_e0'), statuses={'aim-mesh-agent.s...ecution-llama.service'), ('is-active', '--quiet', 'ollama.service'), ('is-active', '--quiet', 'aim-os-llama.service')])
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_real_pinned_tls_machine_e0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9b50752690>
+
+    def test_real_pinned_tls_machine_endpoint_rejects_wrong_trust_and_web_pages(node,tmp_path,monkeypatch):
+        import socket,threading
+        from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+        policy.apply('orchestrator');monkeypatch.setattr(enroll,'TLS',tmp_path/'tls')
+>       cert=enroll.configure_tls('127.0.0.1')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:265: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+audit-runtime/aim_mesh/enrollment_v59.py:41: in configure_tls
+    data=policy.load()
+         ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_real_pinned_tls_machine_e0/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+______ test_signed_worker_tools_reject_tampering_and_duplicate_execution _______
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_signed_worker_tools_rejec0'), statuses={'aim-os-hermes-da...-os-llama.service'), ('is-active', '--quiet', 'docker.socket'), ('is-active', '--quiet', 'aim-os-open-webui.service')])
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_signed_worker_tools_rejec0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9b505ef7d0>
+
+    def test_signed_worker_tools_reject_tampering_and_duplicate_execution(node,tmp_path,monkeypatch):
+        from aim_mesh.fabric_leases import FabricLeaseSigner
+        policy.apply('collaborator',activate=False);signer=FabricLeaseSigner(tmp_path/'signer')
+        app=FastAPI();app.state.node_id='worker-one';app.state.cluster_key='cluster-test'
+        app.state.credentials=types.SimpleNamespace(fabric={'lease_public_key':str(signer.public_path)})
+        monkeypatch.setattr(api,'WORKER_TOOL_STATE',tmp_path/'tool-state');calls=[]
+        def helper(args,**kwargs):
+            calls.append(json.loads(kwargs['stdin_text']));return types.SimpleNamespace(returncode=0,stdout='{"uid":0,"hostname":"worker-one"}\n')
+        monkeypatch.setattr(api,'run_helper',helper);api.install_worker_role_api(app)
+        body={'kind':'host','tool':'aim_host_status','arguments':{}}
+        token=signer.issue(operation='worker-tool',target_node_id='worker-one',request_id='tool-once',claims={'payload_sha256':hashlib.sha256(remote.encoded(body)).hexdigest()})
+        headers={'Authorization':'Bearer cluster-test','X-AIM-Fabric-Lease':token}
+        async def run():
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://worker') as client:
+                assert (await client.post('/aim/v59/node/tools',json=body)).status_code==403
+                assert (await client.post('/aim/v59/node/tools',json={**body,'tool':'aim_host_exec'},headers=headers)).status_code==409
+                result=await client.post('/aim/v59/node/tools',json=body,headers=headers)
+                assert result.status_code==200 and result.json()['hostname']=='worker-one'
+                assert (await client.post('/aim/v59/node/tools',json=body,headers=headers)).status_code==409
+>       asyncio.run(run());assert calls==[body]
+        ^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:310: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://worker') as client:
+>           assert (await client.post('/aim/v59/node/tools',json=body)).status_code==403
+E           assert 409 == 403
+E            +  where 409 = <Response [409 Conflict]>.status_code
+
+IAM-OS/Tests/test_v59.py:305: AssertionError
+____ test_drained_worker_rejects_reservations_but_accepts_existing_renewals ____
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_drained_worker_rejects_re0'), statuses={'aim-os-hermes-da...-os-llama.service'), ('is-active', '--quiet', 'docker.socket'), ('is-active', '--quiet', 'aim-os-open-webui.service')])
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_drained_worker_rejects_re0')
+
+    def test_drained_worker_rejects_reservations_but_accepts_existing_renewals(node,tmp_path):
+        from aim_mesh import node_control_v05 as control
+        from aim_mesh.fabric_leases import FabricLeaseSigner
+>       policy.apply('collaborator',activate=False);policy.drain();signer=FabricLeaseSigner(tmp_path/'signer')
+                                                    ^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:318: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+audit-runtime/aim_mesh/role_policy_v59.py:297: in drain
+    data=load()
+         ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_drained_worker_rejects_re0/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+________ test_corrupt_stale_solo_state_is_overridden_by_explicit_master ________
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_corrupt_stale_solo_state_0'), statuses={'aim-mesh-agent.s...ecution-llama.service'), ('is-active', '--quiet', 'ollama.service'), ('is-active', '--quiet', 'aim-os-llama.service')])
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_corrupt_stale_solo_state_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9b507579b0>
+
+    def test_corrupt_stale_solo_state_is_overridden_by_explicit_master(node,tmp_path,monkeypatch):
+        policy.apply('orchestrator');path=tmp_path/'cluster.json';policy.atomic(path,{'mode':'solo','workers':{}})
+        monkeypatch.setattr(fabric,'CLUSTER_STATE_PATH',path)
+>       state=fabric.ClusterState();assert state.data['mode']=='cluster' and state.snapshot()['local_role']=='coordinator'
+              ^^^^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_v59.py:363: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+audit-runtime/aim_mesh/cluster_fabric_v06.py:347: in __init__
+    self.data['mode']=node_policy.control_plane_mode(self.data['mode'])
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+audit-runtime/aim_mesh/role_policy_v59.py:124: in control_plane_mode
+    data=load()
+         ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_corrupt_stale_solo_state_0/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+______ test_boot_recovery_queues_after_ordered_services_without_deadlock _______
+
+node = namespace(root=PosixPath('/tmp/pytest-of-agent/pytest-0/test_boot_recovery_queues_afte0'), statuses={'aim-mesh-agent.s...ecution-llama.service'), ('is-active', '--quiet', 'ollama.service'), ('is-active', '--quiet', 'aim-os-llama.service')])
+
+    def test_boot_recovery_queues_after_ordered_services_without_deadlock(node):
+        policy.apply('orchestrator')
+>       policy.apply('collaborator',activate=False,data_migrated=True)
+
+IAM-OS/Tests/test_v59.py:368: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+audit-runtime/aim_mesh/role_policy_v59.py:244: in apply
+    recover_locked();prior=load()
+                           ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_boot_recovery_queues_afte0/etc/node.json')
+
+    def load(path=None):
+        path=path or CONFIG
+        try:
+            st=path.lstat()
+            if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o022 or st.st_uid!=0:
+>               raise ValueError('Node manifest must be a root-owned regular file without group/other write access')
+E               ValueError: Node manifest must be a root-owned regular file without group/other write access
+
+audit-runtime/aim_mesh/role_policy_v59.py:84: ValueError
+________ BuilderContract.test_manifest_checksums_derived_from_contents _________
+
+self = <test_windows_dependency_map.BuilderContract testMethod=test_manifest_checksums_derived_from_contents>
+
+    def test_manifest_checksums_derived_from_contents(self):
+        manifest = json.loads((ROOT / 'builder-manifest.json').read_text())
+        shell = (ROOT / WRAPPERS[0]).read_bytes()
+        self.assertEqual(manifest['windows_wrapper_sha256'], hashlib.sha256(shell).hexdigest())
+>       entries = (ROOT / 'CHECKSUMS.sha256').read_text().splitlines()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+IAM-OS/Tests/test_windows_dependency_map.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/scratch/b0470c18ffc7/IAM-OS/CHECKSUMS.sha256')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/b0470c18ffc7/IAM-OS/CHECKSUMS.sha256'
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1013: FileNotFoundError
+=============================== warnings summary ===============================
+../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/testclient.py:53
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+test_integration_v56.py::test_worker_prepare_chat_preserves_agent_contract
+test_integration_v56.py::test_stream_rejects_wrong_bound_model_and_cleans_up
+test_leases_v56.py::test_tunnel_mutations_are_owned_and_legacy_routes_cannot_bypass
+test_v56.py::test_durable_worker_ownership_stale_release_and_warm
+test_v59.py::test_worker_embeddings_use_only_reserved_worker_backend
+  /workspace/scratch/b0470c18ffc7/audit-runtime/aim_mesh/worker_safety_v56.py:98: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('startup')
+
+test_integration_v56.py::test_worker_prepare_chat_preserves_agent_contract
+test_integration_v56.py::test_stream_rejects_wrong_bound_model_and_cleans_up
+test_leases_v56.py::test_tunnel_mutations_are_owned_and_legacy_routes_cannot_bypass
+test_v56.py::test_durable_worker_ownership_stale_release_and_warm
+test_v59.py::test_worker_embeddings_use_only_reserved_worker_backend
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/applications.py:4681: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+test_integration_v56.py::test_worker_prepare_chat_preserves_agent_contract
+test_integration_v56.py::test_stream_rejects_wrong_bound_model_and_cleans_up
+test_leases_v56.py::test_tunnel_mutations_are_owned_and_legacy_routes_cannot_bypass
+test_v56.py::test_durable_worker_ownership_stale_release_and_warm
+test_v59.py::test_worker_embeddings_use_only_reserved_worker_backend
+  /workspace/scratch/b0470c18ffc7/audit-runtime/aim_mesh/worker_safety_v56.py:122: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('shutdown')
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] IAM-OS/Tests/test_wsl_process.py:14: Requires Linux and PowerShell to emulate the native wsl.exe child
+FAILED IAM-OS/Tests/test_v59.py::test_role_capabilities_and_service_boundaries[orchestrator]
+FAILED IAM-OS/Tests/test_v59.py::test_role_capabilities_and_service_boundaries[collaborator]
+FAILED IAM-OS/Tests/test_v59.py::test_role_capabilities_and_service_boundaries[unconfigured]
+FAILED IAM-OS/Tests/test_v59.py::test_pending_collaborator_never_starts_control_or_inference
+FAILED IAM-OS/Tests/test_v59.py::test_transaction_rolls_back_manifest_environment_active_and_enabled_units
+FAILED IAM-OS/Tests/test_v59.py::test_conversion_requires_drain_and_data_migration
+FAILED IAM-OS/Tests/test_v59.py::test_drain_rejects_new_work_preserves_limits_identity_and_pins
+FAILED IAM-OS/Tests/test_v59.py::test_role_mode_overrides_stale_solo_process_state
+FAILED IAM-OS/Tests/test_v59.py::test_worker_cache_quota_evicts_old_unpinned_models
+FAILED IAM-OS/Tests/test_v59.py::test_worker_artifact_resume_and_checksum_failure
+FAILED IAM-OS/Tests/test_v59.py::test_enrollment_bundle_validates_expiry_https_and_file_permissions
+FAILED IAM-OS/Tests/test_v59.py::test_master_routes_require_admin_and_export_is_no_store
+FAILED IAM-OS/Tests/test_v59.py::test_empty_worker_pool_never_falls_back_to_master
+FAILED IAM-OS/Tests/test_v59.py::test_real_pinned_tls_machine_endpoint_rejects_wrong_trust_and_web_pages
+FAILED IAM-OS/Tests/test_v59.py::test_signed_worker_tools_reject_tampering_and_duplicate_execution
+FAILED IAM-OS/Tests/test_v59.py::test_drained_worker_rejects_reservations_but_accepts_existing_renewals
+FAILED IAM-OS/Tests/test_v59.py::test_corrupt_stale_solo_state_is_overridden_by_explicit_master
+FAILED IAM-OS/Tests/test_v59.py::test_boot_recovery_queues_after_ordered_services_without_deadlock
+FAILED IAM-OS/Tests/test_windows_dependency_map.py::BuilderContract::test_manifest_checksums_derived_from_contents
+19 failed, 269 passed, 1 skipped, 16 warnings, 2 subtests passed in 23.14s

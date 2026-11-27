@@ -1,0 +1,12 @@
+{
+  "release": "r49 RC1 HF12 / application v61",
+  "application_tests": 231,
+  "builder_suites": 14,
+  "ui_checks": 26,
+  "local_coordinator_http": "PASS",
+  "actual_hf11_late_stage_reproduction": "0700 role directory plus missing URL slashes",
+  "repair_fixture_cases": 3,
+  "iso_build": "NOT_EXECUTED",
+  "target_systemd_boot": "NOT_EXECUTED",
+  "status": "source-qualified release candidate"
+}

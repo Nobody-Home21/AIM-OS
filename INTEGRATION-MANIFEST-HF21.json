@@ -1,0 +1,56 @@
+{
+  "audio_cpp_binary_included": false,
+  "baseline": "HF19 full source",
+  "hf21_audio_supported_tasks": [
+    "text-to-speech",
+    "speech-to-text"
+  ],
+  "hf21_model_family_verified_on_target": false,
+  "inputs": [
+    {
+      "bytes": 5440006,
+      "filename": "AIM-OS-0.8.1-v65-HF19-Enrollment-Portal-and-Discovery-Fixed.zip",
+      "sha256": "24a91ff24f9b3f88042d87153d2ddad2df74d5f7c38b0fd59b2ce6357b983362"
+    },
+    {
+      "bytes": 71281,
+      "filename": "AIM-OS-HF20-Admission-Hotfix.zip",
+      "sha256": "cdcbf6e4a22687a6f884ace28fa4fdba08a117ef9f2b72d90f6c6e958222a379"
+    },
+    {
+      "bytes": 170283,
+      "filename": "AIM-OS-HF21-AudioCpp-Bridge-Hotfix.zip",
+      "sha256": "df8afb9a9047288de9ce458ad5e873b943d11f95a1de4afbd083f641d0cd2fa5"
+    }
+  ],
+  "integrated_core_py": {
+    "adaptive_fabric_v56.py": "ab05173a8853c8271dd5e348428a648c8888b8fbf62eeff6f36ebc994de3225d",
+    "audio_bridge_v21.py": "1f0b4d39bd6ea5df271a2e4c7f3a552d384ec08bd856e17a5847e4efc639fbc6",
+    "central_services_v05.py": "6a2ea69be2d5b2b7fedf6a7bb4e7abb8dae31f1dc21ec6ece7b97ca832d4a150",
+    "cluster_fabric_v06.py": "5bbc6651b535841e12666ceeb2c22a892e1dbbf4e752f72f1bea29cd6556ac89",
+    "node_control_v05.py": "0df9e9161065863c1a608ef45ca27b7c7b9469bca1e66377ff040799f0bd2229"
+  },
+  "integrated_optional_service": "core/aim-os-v05/systemd/aim-os-audio-cpp.service",
+  "live_iso_boot_qualified": false,
+  "live_worker_model_qualified": false,
+  "release": "AIM OS 0.8.1 v65 HF21 cumulative complete source",
+  "schema": "aim-os-cumulative-source-provenance-v1",
+  "status": "source release candidate; target deployment qualification outstanding",
+  "validation": {
+    "environment_supported_application_tests": {
+      "failed": 0,
+      "passed": 315,
+      "skipped": 31,
+      "subtests_passed": 2
+    },
+    "excluded_or_environment_blocked": "MCP SDK absent; Python 3.13 enrollment fixture incompatible with shutil.chown(dir_fd=); Chromium and PowerShell unavailable. No complete full-suite green claim.",
+    "source_parity_tests": {
+      "failed": 0,
+      "passed": 5
+    },
+    "targeted_hf20_hf21_tests": {
+      "failed": 0,
+      "passed": 13
+    }
+  }
+}

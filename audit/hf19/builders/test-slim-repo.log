@@ -1,0 +1,9 @@
+test_corrupt_cached_payload_is_rebuilt (__main__.SlimRepository.test_corrupt_cached_payload_is_rebuilt) ... skipped 'Needs root and Debian package tools'
+test_prohibited_archive_blocks_repository_publication (__main__.SlimRepository.test_prohibited_archive_blocks_repository_publication) ... skipped 'Needs root and Debian package tools'
+test_repository_includes_dependency_metadata_checksums_and_cache (__main__.SlimRepository.test_repository_includes_dependency_metadata_checksums_and_cache) ... skipped 'Needs root and Debian package tools'
+test_resolution_failure_does_not_publish_cache_and_cleans_workspace (__main__.SlimRepository.test_resolution_failure_does_not_publish_cache_and_cleans_workspace) ... skipped 'Needs root and Debian package tools'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK (skipped=4)

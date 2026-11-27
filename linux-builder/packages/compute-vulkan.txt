@@ -1,0 +1,9 @@
+libvulkan-dev
+vulkan-tools
+mesa-vulkan-drivers
+glslc
+glslang-tools
+firmware-amd-graphics
+nvidia-kernel-dkms
+nvidia-vulkan-icd
+nvidia-smi

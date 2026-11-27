@@ -1,0 +1,62 @@
+{
+  "changed_components": [
+    "Build-AIMOS-ISO-Windows.ps1",
+    "Build-AIMOS-ISO-Windows-r49.ps1",
+    "Build-Image-Wizard.ps1",
+    "README.md",
+    "RELEASE-R49-RC1.txt",
+    "CHANGELOG.md",
+    "HF1-GIT-COMPUTE-COMPATIBILITY.md",
+    "builder-manifest.json",
+    "CHECKSUMS.sha256",
+    "Tests/*",
+    "qualification/HF1-tests.json"
+  ],
+  "date": "2026-10-09",
+  "release": "r49 RC1 HF1 - WSL git dependency map",
+  "status": "targeted source-builder hotfix; hardware qualification outstanding",
+  "tests": {
+    "actual_iso_build": {
+      "result": "NOT_RUN"
+    },
+    "aim_installer_prerequisite_regression": {
+      "result": "PASS"
+    },
+    "aim_payload_validation_regression": {
+      "result": "PASS"
+    },
+    "checksums_sha256": {
+      "result": "PASS"
+    },
+    "linux_builder_selftest": {
+      "result": "PASS"
+    },
+    "physical_gpu_cluster": {
+      "result": "NOT_RUN"
+    },
+    "powershell_51_parser_test": {
+      "reason": "Windows PowerShell 5.1 unavailable in container; script provided for Windows",
+      "result": "NOT_RUN"
+    },
+    "runtime_regression_full": {
+      "reason": "mcp Python dependency missing during test collection",
+      "result": "BLOCKED"
+    },
+    "runtime_regression_without_optional_mcp_gateway": {
+      "result": "PASS",
+      "tests": 121,
+      "warnings": 12
+    },
+    "windows_static_git_dependency_contract": {
+      "result": "PASS",
+      "runner": "Python 3.13 portable source contract",
+      "tests": 5
+    }
+  },
+  "unchanged": [
+    "embedded-linux-builder-r49.zip",
+    "linux-builder/**",
+    "payload/AIM-OS-0.8.1-v56-RC1-Adaptive-Fabric-MCP-KV.zip",
+    "qualification/RC1.json"
+  ]
+}

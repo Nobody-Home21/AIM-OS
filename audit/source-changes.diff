@@ -1,0 +1,1394 @@
+diff --git a/Install-Linux.sh b/Install-Linux.sh
+index 9a57d9c..a3ad254 100644
+--- a/Install-Linux.sh
++++ b/Install-Linux.sh
+@@ -1,4 +1,4 @@
+ #!/usr/bin/env bash
+ set -Eeuo pipefail
+ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+-exec "$ROOT/installers/linux/Install-AIMOS-0.8-Linux.sh" "$@"
++exec bash "$ROOT/installers/linux/Install-AIMOS-0.8-Linux.sh" "$@"
+diff --git a/core/aim-os-v05/bin/aim-os-privileged-broker-v14 b/core/aim-os-v05/bin/aim-os-privileged-broker-v14
+index 544dd68..a516ad7 100644
+--- a/core/aim-os-v05/bin/aim-os-privileged-broker-v14
++++ b/core/aim-os-v05/bin/aim-os-privileged-broker-v14
+@@ -9,6 +9,7 @@ import socket
+ import struct
+ import subprocess
+ import threading
++import time
+ from pathlib import Path
+ 
+ SOCKET_PATH = Path('/run/aim-os/privileged-helper.sock')
+@@ -18,15 +19,18 @@ ALLOWED_FAMILIES = {'runtime', 'model', 'interface', 'agent', 'consumer', 'app',
+ MAX_REQUEST = 1024 * 1024
+ MAX_STDIN_BYTES = 384 * 1024
+ MAX_HELPER_TIMEOUT = 4 * 60 * 60
++CLIENT_IO_TIMEOUT = 15
++MAX_CLIENTS = 32
+ import contextlib
+ RESOURCE_LOCKS={k:threading.Lock() for k in ('compute','packages','configuration','network','security')}
+ @contextlib.contextmanager
+-def execution_locks(argv):
++def execution_locks(argv, timeout=MAX_HELPER_TIMEOUT):
+     family=argv[0];action=argv[1] if len(argv)>1 else ''
+     keys=set()
+     if 'status' not in action and action not in {'drives','probe','agent-run','agent-runs','capability-check','agent-export-training','agent-cancel','agent-verify-backup'}:
+         keys.add('compute' if family in {'compute','worker','unit','hardware'} else ('network' if family=='network' else 'security' if family=='security' else 'configuration'))
+         if action in {'install','install-server','install-gateway','uninstall','updates-install','updates-check'} or family=='hardware':keys.add('packages')
++    deadline=time.monotonic()+timeout
+     with contextlib.ExitStack() as stack:
+         if family=='system' and action in {'power-restart','power-shutdown'}:
+             for key in sorted(RESOURCE_LOCKS):
+@@ -34,7 +38,11 @@ def execution_locks(argv):
+                 if not lock.acquire(blocking=False):raise RuntimeError('Wait for active maintenance or configuration jobs before power control')
+                 stack.callback(lock.release)
+         else:
+-            for key in sorted(keys):stack.enter_context(RESOURCE_LOCKS[key])
++            for key in sorted(keys):
++                lock=RESOURCE_LOCKS[key]
++                if not lock.acquire(timeout=max(0,deadline-time.monotonic())):
++                    raise RuntimeError('Timed out waiting for privileged helper maintenance lock')
++                stack.callback(lock.release)
+         yield
+ 
+ 
+@@ -77,8 +85,9 @@ def _validate_argv(value) -> list[str]:
+ 
+ def _kill_group(proc: subprocess.Popen, sig: int) -> None:
+     try:
+-        if proc.poll() is None:
+-            os.killpg(proc.pid, sig)
++        # The session leader may have exited while a child still owns stdout.
++        # The group remains ours until its output is drained and reaped.
++        os.killpg(proc.pid, sig)
+     except ProcessLookupError:
+         pass
+     except Exception:
+@@ -92,6 +101,7 @@ def _handle(conn: socket.socket, aimmesh_uid: int) -> None:
+     hard_timer: threading.Timer | None = None
+     timed_out = False
+     try:
++        conn.settimeout(CLIENT_IO_TIMEOUT)
+         uid = _peer_uid(conn)
+         if uid not in {0, aimmesh_uid}:
+             _send(conn, {'type': 'error', 'detail': 'privileged helper broker rejected caller UID'})
+@@ -107,6 +117,8 @@ def _handle(conn: socket.socket, aimmesh_uid: int) -> None:
+         if not buf:
+             raise ValueError('empty privileged helper request')
+         req = json.loads(bytes(buf).split(b'\n', 1)[0].decode('utf-8'))
++        if not isinstance(req, dict):
++            raise ValueError('privileged helper request must be a JSON object')
+         argv = _validate_argv(req.get('argv'))
+         stdin_text = _validate_stdin(req.get('stdin'))
+         timeout = max(5, min(int(req.get('timeout') or 1800), MAX_HELPER_TIMEOUT))
+@@ -118,7 +130,10 @@ def _handle(conn: socket.socket, aimmesh_uid: int) -> None:
+             'LC_ALL': os.environ.get('LC_ALL', ''),
+         }
+         env = {k: v for k, v in env.items() if v}
+-        with execution_locks(argv):
++        started=time.monotonic()
++        with execution_locks(argv, timeout=timeout):
++            remaining=timeout-(time.monotonic()-started)
++            if remaining<=0:raise RuntimeError('Privileged helper deadline expired while waiting for maintenance')
+             proc = subprocess.Popen(
+                 [HELPER, *argv], stdin=subprocess.PIPE if stdin_text is not None else subprocess.DEVNULL,
+                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+@@ -131,7 +146,7 @@ def _handle(conn: socket.socket, aimmesh_uid: int) -> None:
+                 hard_timer = threading.Timer(5, lambda: _kill_group(proc, signal.SIGKILL))
+                 hard_timer.daemon = True
+                 hard_timer.start()
+-            timer = threading.Timer(timeout, timeout_process)
++            timer = threading.Timer(remaining, timeout_process)
+             timer.daemon = True
+             timer.start()
+             if stdin_text is not None and proc.stdin is not None:
+@@ -148,12 +163,12 @@ def _handle(conn: socket.socket, aimmesh_uid: int) -> None:
+             connected = True
+             try:
+                 if proc.stdout:
+-                    for line in proc.stdout:
++                    for line in iter(lambda: proc.stdout.readline(8192), ''):
+                         if connected:
+                             try:
+                                 for offset in range(0,len(line),8192):
+                                     _send(conn, {'type': 'output', 'line': line[offset:offset+8192]})
+-                            except BrokenPipeError:
++                            except (BrokenPipeError, ConnectionError, TimeoutError):
+                                 # A role-conversion helper may intentionally stop the
+                                 # calling AIM Mesh service. Once accepted, let the
+                                 # root-side transaction finish independently.
+@@ -166,7 +181,7 @@ def _handle(conn: socket.socket, aimmesh_uid: int) -> None:
+             if connected:
+                 if timed_out:
+                     _send(conn, {'type': 'output', 'line': f'ERROR: privileged helper exceeded the {timeout}-second timeout\n'})
+-                _send(conn, {'type': 'exit', 'returncode': rc})
++                _send(conn, {'type': 'exit', 'returncode': 124 if timed_out else rc})
+     except BrokenPipeError:
+         return
+     except Exception as exc:
+@@ -212,11 +227,22 @@ def main() -> None:
+     os.chown(SOCKET_PATH, 0, aimmesh.pw_gid)
+     os.chmod(SOCKET_PATH, 0o660)
+     server.listen(16)
++    clients = threading.BoundedSemaphore(MAX_CLIENTS)
++    def serve(conn):
++        try: _handle(conn, aimmesh.pw_uid)
++        finally: clients.release()
+     try:
+         while True:
+             conn, _ = server.accept()
+-            thread = threading.Thread(target=_handle, args=(conn, aimmesh.pw_uid), daemon=True)
+-            thread.start()
++            if not clients.acquire(blocking=False):
++                conn.close()
++                continue
++            try:
++                thread = threading.Thread(target=serve, args=(conn,), daemon=True)
++                thread.start()
++            except BaseException:
++                conn.close(); clients.release()
++                raise
+     finally:
+         server.close()
+         try:
+diff --git a/core/aim-os-v05/py/bootstrap_guard_v64.py b/core/aim-os-v05/py/bootstrap_guard_v64.py
+new file mode 100644
+index 0000000..8dfa74b
+--- /dev/null
++++ b/core/aim-os-v05/py/bootstrap_guard_v64.py
+@@ -0,0 +1,19 @@
++"""Enforce one-time administrator setup on the server, including native Mesh APIs."""
++from __future__ import annotations
++from fastapi import Request
++from fastapi.responses import JSONResponse
++SETUP_PATHS=frozenset({'/aim/v53/bootstrap/verify','/aim/v53/bootstrap/complete'})
++
++def install_bootstrap_guard(app):
++    if getattr(app.state,'bootstrap_guard_v64',False):return
++    app.state.bootstrap_guard_v64=True
++    @app.middleware('http')
++    async def temporary_key_boundary(request:Request,call_next):
++        authorization=request.headers.get('authorization','')
++        if authorization.startswith('Bearer aim-bootstrap-') and not (
++            request.method=='POST' and request.url.path in SETUP_PATHS
++        ):
++            # The root helper authenticates setup and atomically retires the key.
++            # No filesystem probe or unavailable helper can turn this into admin access.
++            return JSONResponse({'detail':'Replace the temporary administrator key through first-run setup before using management APIs'},status_code=403,headers={'Cache-Control':'no-store'})
++        return await call_next(request)
+diff --git a/core/aim-os-v05/py/cache_v56.py b/core/aim-os-v05/py/cache_v56.py
+index 581f186..968933f 100644
+--- a/core/aim-os-v05/py/cache_v56.py
++++ b/core/aim-os-v05/py/cache_v56.py
+@@ -11,9 +11,19 @@ CONFIG=Path('/var/lib/aim-os/kv-cache-v56.json')
+ WORKER=Path('/var/cache/aim-os/kv')
+ def digest(value):return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+ def config():
+- try:return {**{'enabled':False,'path':'/var/cache/aim-os/coordinator-kv','max_bytes':8*1024**3,'ttl_seconds':86400},**json.loads(CONFIG.read_text())}
+- except (OSError,ValueError):return {'enabled':False,'path':'/var/cache/aim-os/coordinator-kv','max_bytes':8*1024**3,'ttl_seconds':86400}
++ defaults={'enabled':False,'path':'/var/cache/aim-os/coordinator-kv','max_bytes':8*1024**3,'ttl_seconds':86400}
++ try:
++  raw=json.loads(CONFIG.read_text())
++  if not isinstance(raw,dict):raise ValueError('Invalid cache configuration')
++  merged={**defaults,**raw};checked=validate_config(merged)
++  uuid=merged.get('filesystem_uuid')
++  if uuid is not None:
++   if not isinstance(uuid,str) or not re.fullmatch('[A-Za-z0-9-]{1,128}',uuid):raise ValueError('Invalid filesystem identity')
++   checked['filesystem_uuid']=uuid
++  return checked
++ except (OSError,ValueError,TypeError):return defaults
+ def validate_config(body):
++ if not isinstance(body,dict):raise ValueError('Cache configuration must be a JSON object')
+  if not isinstance(body.get('enabled'),bool):raise ValueError('enabled must be a boolean')
+  p=Path(str(body.get('path') or ''))
+  if not p.is_absolute() or str(p)!=str(p.resolve()) or not re.fullmatch(r'/[A-Za-z0-9_./-]+',str(p)):raise ValueError('Use an absolute, canonical path without symlinks or spaces')
+@@ -62,7 +72,13 @@ class SnapshotCache:
+     try:
+      record=json.loads(meta.read_text())
+      if path.stat().st_size==record['size'] and re.fullmatch('[0-9a-f]{64}',record['sha256']):
+-      os.utime(path,None);self.stats['hits']+=1;return path,record
++      # Equal-size disk corruption must not be counted as a reusable snapshot.
++      h=hashlib.sha256()
++      with path.open('rb') as stream:
++       for chunk in iter(lambda:stream.read(1024**2),b''):h.update(chunk)
++      if h.hexdigest()==record['sha256']:
++       os.utime(path,None);self.stats['hits']+=1;return path,record
++     self.stats['errors']+=1
+     except (OSError,ValueError,KeyError,TypeError):self.stats['errors']+=1
+   self.stats['misses']+=1;return None
+  async def receive(self,key,stream):
+@@ -142,22 +158,25 @@ def install_worker_cache(app):
+  async def upload(rid:str,request:Request):
+   lease=_require_workload_lease(app,request,'kv-upload');owner=(getattr(app.state,'safety_v56',{}) or {}).get('owner') or {}
+   if lease.get('request_id')!=rid or owner.get('request_id')!=rid or owner.get('role')!='leader':raise HTTPException(409,'Snapshot upload does not own the execution leader')
+-  WORKER.mkdir(parents=True,exist_ok=True);path=WORKER/(digest(rid)+'.bin');tmp=path.with_suffix('.part');claims=lease.get('claims') or {};size=0;h=hashlib.sha256()
+-  if int(claims.get('size') or 0)+256*1024**2>shutil.disk_usage(WORKER).free:raise HTTPException(507,'Worker snapshot storage is full')
++  claims=lease.get('claims') or {};expected=claims.get('size');checksum=claims.get('sha256')
++  if type(expected) is not int or not 0<expected<=4*1024**3 or not isinstance(checksum,str) or not re.fullmatch('[0-9a-f]{64}',checksum):raise HTTPException(400,'Invalid signed snapshot size or SHA-256')
++  WORKER.mkdir(parents=True,exist_ok=True);path=WORKER/(digest(rid)+'.bin');tmp=WORKER/('.'+uuid.uuid4().hex+'.part');size=0;h=hashlib.sha256()
++  if expected+256*1024**2>shutil.disk_usage(WORKER).free:raise HTTPException(507,'Worker snapshot storage is full')
+   try:
+-   with tmp.open('wb') as f:
++   with tmp.open('xb') as f:
+     tmp.chmod(0o600)
+     async for chunk in request.stream():
+      size+=len(chunk)
+-     if size>min(int(claims.get('size') or 0),4*1024**3):raise HTTPException(413,'Snapshot exceeds signed size')
++     if size>expected:raise HTTPException(413,'Snapshot exceeds signed size')
+      await asyncio.to_thread(f.write,chunk);h.update(chunk)
+-   if size!=int(claims.get('size') or 0) or h.hexdigest()!=claims.get('sha256'):raise HTTPException(409,'Snapshot integrity check failed')
+-   tmp.replace(path)
++   if size!=expected or h.hexdigest()!=checksum:raise HTTPException(409,'Snapshot integrity check failed')
+    state=app.state.safety_v56
+    async with state['guard']:
+     current=state['owner']
+     if current.get('request_id')!=rid or current.get('role')!='leader' or float(current.get('expires_at') or 0)<=time.time() or current.get('cleanup_failed'):raise HTTPException(409,'Snapshot owner expired during transfer')
+-    async with httpx.AsyncClient(timeout=30) as client:
++    # Publish and restore one verified upload while retaining its ownership lock.
++    tmp.replace(path)
++    async with httpx.AsyncClient(timeout=30,trust_env=False) as client:
+      r=await client.post('http://127.0.0.1:18081/slots/0?action=restore',json={'filename':path.name})
+      if not r.is_success:return {'restored':False,'reason':'backend rejected saved slot'}
+      return {'restored':int(r.json().get('n_restored') or 0)>0}
+diff --git a/core/aim-os-v05/py/central_services_v05.py b/core/aim-os-v05/py/central_services_v05.py
+index 1b791fe..807c44b 100644
+--- a/core/aim-os-v05/py/central_services_v05.py
++++ b/core/aim-os-v05/py/central_services_v05.py
+@@ -1031,7 +1031,7 @@ def interface_agent_status() -> list[dict[str, Any]]:
+     libre=librechat_v63.status();libre_installed=bool(libre.get('installed'))
+     libre_healthy=libre_installed and _http_ok('http://127.0.0.1:3080/health',2.0)
+     items.append({'id':'librechat','name':'LibreChat','category':'interface','owner':'coordinator',
+-        'installed':libre_installed,'running':libre_healthy or bool(libre_installed and libre.get('running') and _service_active('docker.service')),
++        'installed':libre_installed,'running':libre_healthy,
+         'healthy':libre_healthy,'install_method':'docker','available_methods':['docker'],'recommended_method':'docker',
+         'requires_runtime':'docker','requires_setup':False,'launch_port':3080,'launch_path':'/',
+         'endpoint':'http://0.0.0.0:3080','description':'LibreChat with persistent MongoDB and the AIM worker broker. Docker is required; install it explicitly in Runtimes. Create your LibreChat account on first launch.',
+diff --git a/core/aim-os-v05/py/control_plane_v05.py b/core/aim-os-v05/py/control_plane_v05.py
+index 606ce80..1c841b2 100644
+--- a/core/aim-os-v05/py/control_plane_v05.py
++++ b/core/aim-os-v05/py/control_plane_v05.py
+@@ -1674,12 +1674,12 @@ CONTROL_HTML = r'''<!doctype html>
+   <div class="brand"><span class="brandmark"></span><div><div><span class="brandname">AIM OS</span><span class="version">0.8.1</span></div><div class="brandsub">AIM OS Control Center</div></div></div>
+   <nav class="nav" id="nav"></nav>
+   <div class="sidebottom">
+-    <div class="sidecluster"><div class="head"><span>Cluster</span><span class="good" id="sideHealth">● Cluster Healthy</span></div><div class="stat"><span>Workers</span><b id="sideWorkers">—</b><span>Models</span><b id="sideModels">—</b><span>Version</span><b>0.8.1</b></div><button class="viewrelease" onclick="showPage('settings')">View System Details ↗</button></div>
++    <div class="sidecluster"><div class="head"><span>Cluster</span><span class="good" id="sideHealth">● Not checked</span></div><div class="stat"><span>Workers</span><b id="sideWorkers">—</b><span>Models</span><b id="sideModels">—</b><span>Version</span><b>0.8.1</b></div><button class="viewrelease" onclick="showPage('settings')">View System Details ↗</button></div>
+     <div class="account"><div class="avatar">A</div><div><div class="acctname">admin</div><div class="acctrole">Administrator</div></div></div>
+   </div>
+ </aside>
+ <main class="main">
+-  <header class="topbar"><span class="cluster-chip" id="clusterChip">♡ <span>Cluster Healthy</span></span><div class="topspacer"></div><span class="tiny" id="syncText">Not synced</span><button class="iconbtn" title="Refresh" onclick="refreshAll()">↻</button><button class="actionbtn" onclick="showPage('settings')">Actions⌄</button></header>
++  <header class="topbar"><span class="cluster-chip" id="clusterChip">♡ <span>Not checked</span></span><div class="topspacer"></div><span class="tiny" id="syncText">Not synced</span><button class="iconbtn" title="Refresh" onclick="refreshAll()">↻</button><button class="actionbtn" onclick="showPage('settings')">Actions⌄</button></header>
+   <div class="pagehead"><h1 id="pageTitle">Overview</h1><p id="pageSub">Hardware trust · quorum HA · measured scheduling · secure stack fabric</p></div>
+   <section class="contentpage active" id="page-overview"></section>
+   <section class="contentpage" id="page-cluster"></section>
+@@ -1750,8 +1750,9 @@ function showPage(id){if(!NAV.some(x=>x[0]===id))id='overview';current=id;sessio
+ function workerMetric(w,path,fallback=0){try{let x=w;for(let p of path)x=x?.[p];let n=Number(x);return Number.isFinite(n)?n:fallback}catch{return fallback}}
+ function totalMemory(){let ram=0,vram=0;for(let w of snapshot.workers||[]){let a=w.activity||{},m=a.memory||{},d=w.resource_descriptor||{};ram+=Number(m.total_bytes||0);let acc=a.accelerators||d.accelerators||[];for(let x of acc)vram+=Number(x.memory_total_mb||x.memory_free_mb||0)*1024*1024}return {ram,vram}}
+ function activeRequests(){let f=snapshot.telemetry?.fabric||{};return Number(f.requests_processing??f.active_requests??0)}
+-function updateChrome(){let healthy=Number(snapshot.healthy_workers||0),count=Number(snapshot.worker_count||0),ok=count===0?true:healthy===count;let chip=document.getElementById('clusterChip');chip.innerHTML=`♡ <span>${ok?'Cluster Healthy':'Cluster Attention'} · ${healthy}/${count} workers</span>`;chip.style.background=ok?'#0f3b26':'#493314';document.getElementById('sideHealth').textContent=ok?'● Cluster Healthy':'● Attention';document.getElementById('sideHealth').className=ok?'good':'warn';document.getElementById('sideWorkers').textContent=`${healthy}/${count}`;document.getElementById('sideModels').textContent=snapshot.model_count??'—';document.getElementById('syncText').textContent='Synced '+stamp()}
+-function spark(color){return `<div class="spark"><svg viewBox="0 0 70 30" fill="none"><path d="M1 25 L10 21 L17 23 L24 10 L31 18 L39 6 L47 15 L55 9 L69 14" stroke="${color}" stroke-width="2"/><path d="M1 25 L10 21 L17 23 L24 10 L31 18 L39 6 L47 15 L55 9 L69 14" stroke="${color}" stroke-width="7" opacity=".06"/></svg></div>`}
++function updateChrome(){let healthy=Number(snapshot.healthy_workers||0),count=Number(snapshot.worker_count||0),ok=count>0&&healthy===count;let chip=document.getElementById('clusterChip');chip.innerHTML=`♡ <span>${count===0?'No workers available':ok?'Cluster Healthy':'Cluster Attention'} · ${healthy}/${count} workers</span>`;chip.style.background=ok?'#0f3b26':'#493314';document.getElementById('sideHealth').textContent=count===0?'● No workers':ok?'● Cluster Healthy':'● Attention';document.getElementById('sideHealth').className=ok?'good':'warn';document.getElementById('sideWorkers').textContent=`${healthy}/${count}`;document.getElementById('sideModels').textContent=snapshot.model_count??'—';document.getElementById('syncText').textContent='Synced '+stamp()}
++function spark(){return ''} // Trend charts require measured time series.
++
+ function metricCards(){let mem=totalMemory(),f=snapshot.telemetry?.fabric||{},st=snapshot.coordinator?.storage||{};let gen=f.generation_tps==null?'—':Number(f.generation_tps).toFixed(1)+' tok/s';return `<div class="topmetrics">
+ <div class="metriccard"><div class="metriclabel">COORDINATOR</div><div class="metricvalue purple">1</div><div class="metricfoot"><span class="statusdot good"></span> Online</div>${spark('#a66cff')}</div>
+ <div class="metriccard"><div class="metriclabel">WORKERS</div><div class="metricvalue blue">${snapshot.worker_count||0}</div><div class="metricfoot"><span class="statusdot ${snapshot.healthy_workers===snapshot.worker_count?'good':'warn'}"></span> ${snapshot.healthy_workers||0} online</div>${spark('#438fff')}</div>
+@@ -1770,7 +1771,7 @@ function compatibilityLabel(x){return `<span class="fitpill ${esc(x.compatibilit
+ function modelRows(items,compact=false){if(modelLoading)return `<tr><td colspan="5" class="muted" style="text-align:center;padding:24px"><span class="spinner"></span> Refreshing compatible ${modelRuntime==='ollama'?'Ollama':'GGUF'} models…</td></tr>`;if(!items?.length){let d=modelData.diagnostics||{},fit=modelData.fit||{},hw=modelCompute==='gpu'?'GPU-accelerated':(modelCompute==='cpu'?'CPU-friendly':''),msg=modelData.error?`Model discovery failed: ${modelData.error}`:(Number(fit.worker_count||0)===0?'No healthy execution worker is currently reporting usable compute capacity.':(modelCompute==='gpu'&&Number(fit.total_vram_gb||0)<=0?'GPU-accelerated filtering is active, but no healthy AIM OS execution worker is reporting usable GPU/VRAM capacity.':(d.candidate_count&&d.usable_models===0?`AIM OS inspected ${d.candidate_count} GGUF candidates; none passed the current ${hw?hw+' ':''}storage, memory and throughput gates. Try a different category/search or compute filter.`:`No ${modelRuntime==='ollama'?'Ollama':'GGUF'} models matching this ${hw?hw+' ':''}filter currently meet the hardware fit/performance policy.`)));return `<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">${esc(msg)}</td></tr>`}return items.slice(0,compact?3:18).map((m,idx)=>{let head=pct(m.headroom_percent),bar=Math.max(8,Math.min(100,head*2.4));let q=(m.available_quants||[]).map(q=>`<option ${String(q.quant)===String(m.recommended_quant)?'selected':''}>${esc(q.quant)}</option>`).join('');return `<tr><td><div class="modelrow-title">${esc(m.name)}</div><div class="modelmeta">by ${esc(m.author)} · ${(m.categories||[]).filter(x=>x!=='all').slice(0,3).map(esc).join(' · ')}</div><div class="modelmeta">${modelRuntime==='ollama'?'Ollama Library':'Hugging Face GGUF'} · ${esc(m.execution_engine||'')}</div></td><td><div class="fitline">${compatibilityLabel(m)} <span class="good">Fits current fabric</span></div><div class="modelmeta">${fmtBytes(m.estimated_required_bytes)} · ${esc(m.fit_mode||'single-worker')} · ${esc(m.compute_profile||'auto compute')}</div><div class="progress"><i style="width:${bar}%"></i></div></td><td><b>~${esc(m.estimated_tps)} tok/s</b><div class="modelmeta">estimated · benchmark after install</div></td><td><select class="quantselect" id="quant-${idx}-${compact?'c':'f'}">${q}</select><div class="modelmeta">${esc(m.recommended_quant)} recommended</div></td><td><button class="downloadbtn" title="Auto-optimize & install" onclick="installModel('${esc(m.repo)}','quant-${idx}-${compact?'c':'f'}')">⇩</button></td></tr>`}).join('')}
+ function filterBar(compact=false){let cats=['all','chat','coding','vision','reasoning','roleplay','agentic','embeddings','pentest','unrestricted'],rt=snapshot.coordinator?.runtimes||[],ollama=rt.find(x=>x.id==='ollama'),ollamaNote=ollama?.installed?(ollama?.healthy?'':' · runtime starts on install'):' · install explicitly in Runtimes first',displayGgufOnly=modelRuntime==='ollama'?true:modelGgufOnly;return `<div class="modeltools"><div class="filterchips"><button type="button" class="chip ${modelRuntime==='llama_cpp'?'active':''}" aria-pressed="${modelRuntime==='llama_cpp'?'true':'false'}" onclick="setModelRuntime('llama_cpp')" title="Browse Hugging Face GGUF-compatible models; runtime management is converged when required.">llama.cpp / HF</button><button type="button" class="chip ${modelRuntime==='ollama'?'active':''}" aria-pressed="${modelRuntime==='ollama'?'true':'false'}" onclick="setModelRuntime('ollama')" title="Browse the public Ollama Library even before Ollama is installed${ollamaNote}.">Ollama Library</button>${cats.map(c=>`<button type="button" class="chip ${modelCategory===c?'active':''}" aria-pressed="${modelCategory===c?'true':'false'}" onclick="setModelCategory('${c}')">${c==='all'?'All':c[0].toUpperCase()+c.slice(1)}</button>`).join('')}<button type="button" class="chip ${modelCompute==='cpu'?'active':''}" aria-pressed="${modelCompute==='cpu'?'true':'false'}" onclick="setModelCompute('cpu')">CPU-friendly</button><button type="button" class="chip ${modelCompute==='gpu'?'active':''}" aria-pressed="${modelCompute==='gpu'?'true':'false'}" onclick="setModelCompute('gpu')">GPU-accelerated</button></div><div class="panelspacer"></div><button type="button" class="gguftoggle" ${modelRuntime==='ollama'?'disabled':''} aria-pressed="${displayGgufOnly?'true':'false'}" onclick="toggleGgufOnly()" title="${modelRuntime==='ollama'?'Ollama catalog entries are GGUF-backed by runtime design.':'On: require the Hugging Face GGUF tag. Off: broaden repository discovery, then admit only repositories with real deployable GGUF artifacts.'}"><span class="switch ${displayGgufOnly?'':'off'}"></span> ${modelRuntime==='ollama'?'GGUF-backed (required)':'GGUF only'}</button>${compact?'':`<div class="modelsearch"><input class="input" id="modelSearchInput" value="${esc(modelSearch)}" placeholder="${modelRuntime==='ollama'?'Search Ollama Library':'Search Hugging Face'}"><button class="secondarybtn" onclick="searchModels()">Search</button></div>`}</div>`}
+ function modelPanel(compact=true){return `<div id="${compact?'overview-model-browser':'model-browser'}" class="panel"><div class="panelhead"><span class="paneltitle">${modelRuntime==='ollama'?'Ollama Model Browser':'Hugging Face GGUF Browser'}</span><span class="info">i</span><span class="panelspacer"></span>${compact?'<button class="secondarybtn" style="padding:5px 8px" onclick="showPage(\'models\')">Browse All ↗</button>':''}</div>${filterBar(compact)}<table class="modeltable"><thead><tr><th>Model</th><th>Compatibility</th><th>Est. Performance</th><th>Recommended Quant</th><th></th></tr></thead><tbody>${modelRows(modelData.items,compact)}</tbody></table><div class="modelbottom"><span class="tiny">Same fit intelligence for both catalogs: AIM OS shows only models expected to fit and perform on the actual participating hardware.</span><button class="primarybtn" onclick="autoOptimizeModel()">✦ Auto Optimize</button></div></div>`}
+-function optPanel(){let o=optData||{};let w=o.worker_assignment||{},fit=o.fit||{};let rows=[['▣','Quantization Choice','Select highest-quality quant with memory headroom',o.quantization?.policy||'Hardware fit'],['◎','Context Fitting','No AIM OS token ceiling; runtime-authoritative fit',o.context?.mode||'Auto'],['▦','Scheduling','Token-aware request scheduling',o.scheduling?.mode||'Fair queue'],['♙','Worker Assignment','Route to the best healthy execution worker',`${w.available_workers||0} workers available`],['♨','Thermal / Power Aware','Avoid loaded workers and resource pressure',o.thermal_power?.mode||'Load-aware']];return `<div class="panel"><div class="panelhead"><span class="paneltitle">Smart Optimization</span><span class="info">i</span><span class="panelspacer"></span><button class="primarybtn" style="padding:6px 9px;font-size:10px" onclick="autoOptimizeModel()">✦ Run Optimization</button></div><div class="optlist">${rows.map(r=>`<div class="optrow"><span class="optico">${r[0]}</span><div><div class="optname">${esc(r[1])}</div><div class="optdetail">${esc(r[2])}</div></div><div class="optvalue">${esc(r[3])}</div><div class="optimal">Optimal</div></div>`).join('')}</div></div>`}
++function optPanel(){let o=optData||{},w=o.worker_assignment||{};let rows=[['▣','Quantization Choice','Select highest-quality quant with memory headroom',o.quantization?.policy||'Hardware fit','quantization'],['◎','Context Fitting','Runtime-authoritative context fitting',o.context?.mode||'Auto','context'],['▦','Scheduling','Token-aware request scheduling',o.scheduling?.mode||'Fair queue','scheduling'],['♙','Worker Assignment','Route to a healthy execution worker',`${w.available_workers||0} workers available`,'worker_assignment'],['♨','Load-aware Placement','Uses worker load and resource pressure',o.thermal_power?.mode||'Load-aware','thermal_power']];return `<div class="panel"><div class="panelhead"><span class="paneltitle">Smart Optimization</span><span class="panelspacer"></span><button class="primarybtn" style="padding:6px 9px;font-size:10px" onclick="autoOptimizeModel()">Run Optimization</button></div><div class="optlist">${rows.map(r=>{let status=o[r[4]]?.status,ready=!o.error&&status==='optimal',label=o.error?'Unavailable':ready?'Configured':status==='attention'?'Attention':'Not checked';return `<div class="optrow"><span class="optico">${r[0]}</span><div><div class="optname">${esc(r[1])}</div><div class="optdetail">${esc(r[2])}</div></div><div class="optvalue">${esc(r[3])}</div><div class="${ready?'good':'warn'}">${label}</div></div>`}).join('')}</div></div>`}
+ function nodeCpu(w){return workerMetric(w,['activity','cpu','utilization_percent'],workerMetric(w,['resources','cpu_percent'],0))}
+ function nodeRam(w){let m=w.activity?.memory||{};let t=Number(m.total_bytes||0),a=Number(m.available_bytes||0);return t?100*(t-a)/t:0}
+ function topologyPanel(full=false){let all=snapshot.workers||[],ws=full?all:all.slice(0,3),cs=snapshot.coordinator?.storage||{};let cards=[{name:'Coordinator',ip:(networkData.items||[])[0]?((primaryIface(networkData.items[0]).ipv4||[])[0]||'control-storage'):'control-storage',healthy:true,cpu:0,ram:0,disk:`${fmtBytes(cs.free_bytes||0)} free`,coord:true},...ws.map(w=>({name:w.name||w.node_id,ip:String(w.fabric_endpoint||w.agent_url||'').replace(/^https?:\/\//,'').split('/')[0],healthy:!!w.healthy,cpu:nodeCpu(w),ram:nodeRam(w),disk:`${fmtBytes(w.activity?.disk?.free_bytes||0)} free`}))];if(!full)while(cards.length<4)cards.push({name:'Worker slot',ip:'not enrolled',healthy:false,cpu:0,ram:0,disk:'—'});let shown=full?cards:cards.slice(0,4),action=full?'':`<button class="secondarybtn" style="padding:5px 8px" onclick="openFullTopology()">View Full Topology</button>`;return `<div class="panel" ${full?'id="cluster-full-topology"':''}><div class="panelhead"><span class="paneltitle">${full?'Full Cluster Topology':'Cluster Topology'}</span><span class="info">i</span><span class="panelspacer"></span>${action}</div><div class="topology"><div class="topologyrow ${full?'full':''}">${shown.map(n=>`<div class="nodecard"><div class="nodehead"><span class="${n.coord?'purple':'blue'}">${esc(n.name)}</span><span class="statusdot ${n.healthy?'good':'bad'}"></span></div><div class="nodeip">${esc(n.ip)}</div><div class="meterline"><span>CPU</span><div class="meter"><span style="width:${pct(n.cpu)}%"></span></div></div><div class="meterline"><span>RAM</span><div class="meter ram"><span style="width:${pct(n.ram)}%"></span></div></div><div class="nodeip">Disk ${esc(n.disk)}</div></div>`).join('')}</div><div class="legend"><span><i class="statusdot good"></i> Healthy</span><span><i class="statusdot warn"></i> Warning</span><span><i class="statusdot bad"></i> Offline</span><span>-- secure fabric</span>${full?`<span>${all.length} worker${all.length===1?'':'s'} enrolled</span>`:''}</div></div></div>`}
+@@ -1908,6 +1909,8 @@ def install_control_plane_v05(app) -> None:
+     if getattr(app.state, 'aim_v05_control_installed', False):
+         return
+     app.state.aim_v05_control_installed = True
++    from .bootstrap_guard_v64 import install_bootstrap_guard
++    install_bootstrap_guard(app)
+     app.state.autopilot_v05 = AutopilotStore()
+     app.state.autopilot_task_v05 = None
+     app.state.telemetry_v05 = TelemetryStore()
+diff --git a/core/aim-os-v05/py/librechat_v63.py b/core/aim-os-v05/py/librechat_v63.py
+index 1858a54..79b4166 100644
+--- a/core/aim-os-v05/py/librechat_v63.py
++++ b/core/aim-os-v05/py/librechat_v63.py
+@@ -1,6 +1,6 @@
+ """On-demand LibreChat Docker stack; no local LLM engine is deployed."""
+ from __future__ import annotations
+-import fcntl,json,os,secrets,subprocess,tempfile,time,urllib.request
++import contextlib,fcntl,json,os,secrets,tempfile,time,urllib.request
+ from pathlib import Path
+ ROOT=Path('/var/lib/aim-os/apps/librechat')
+ AIM_ENV=Path('/etc/aim-mesh/aim.env')
+@@ -42,14 +42,28 @@ def compose():
+ def command(*args):return ['docker','compose','--project-name',PROJECT,'--project-directory',str(ROOT),'-f',str(ROOT/'compose.json'),*args]
+ 
+ def status():
+-    try:return json.loads((ROOT/'manifest.installed.json').read_text())
+-    except (OSError,ValueError):return {'installed':False,'running':False}
++    try:
++        value=json.loads((ROOT/'manifest.installed.json').read_text())
++        if not isinstance(value,dict) or any(type(value.get(k)) is not bool for k in ('installed','running')):
++            raise ValueError('Invalid LibreChat installation receipt')
++        return value
++    except FileNotFoundError:return {'installed':False,'running':False}
++    except (OSError,ValueError) as exc:
++        return {'installed':(ROOT/'compose.json').is_file(),'running':False,'error':str(exc)}
+ 
+-def receipt(installed,running):
++def receipt(installed,running,health_error=None):
+     write(ROOT/'manifest.installed.json',json.dumps({'id':'librechat','name':'LibreChat','installed':installed,'running':running,
+         'install_method':'docker','port':PORT,'owner':'coordinator','container':'aimapp-librechat','updated_at':time.time(),
++        'health_error':health_error,
+         'data_policy':'Compose named volumes and credentials survive removal'},indent=2)+'\n',0o644)
+ 
++@contextlib.contextmanager
++def lifecycle_lock():
++    ROOT.mkdir(parents=True,exist_ok=True);ROOT.chmod(0o755)
++    with (ROOT/'.lifecycle.lock').open('a') as lock:
++        fcntl.flock(lock,fcntl.LOCK_EX)
++        yield
++
+ def configure():
+     ROOT.mkdir(parents=True,exist_ok=True);ROOT.chmod(0o755)
+     old={k:v.replace('$$','$') for k,v in read_env(ROOT/'.env').items()};aim=read_env(AIM_ENV);key=aim.get('AIM_INTERFACE_KEY','')
+@@ -81,8 +95,7 @@ def wait_ready(seconds=120):
+ def action(verb,run):
+     if verb not in {'install','start','stop','restart','uninstall'}:raise ValueError('Unsupported LibreChat action')
+     ROOT.mkdir(parents=True,exist_ok=True);ROOT.chmod(0o755)
+-    with (ROOT/'.lifecycle.lock').open('a') as lock:
+-        fcntl.flock(lock,fcntl.LOCK_EX)
++    with lifecycle_lock():
+         if verb=='install':
+             try:from . import runtime_policy_v62 as runtime
+             except ImportError:import runtime_policy_v62 as runtime
+@@ -101,13 +114,26 @@ def action(verb,run):
+         else:
+             if (ROOT/'compose.json').is_file():run(command('down','--remove-orphans'))
+             receipt(False,False);return {'removed':True,'data_preserved':True}
+-        # Persist installed state even if startup fails, keeping Stop/Remove controls available.
+-        receipt(True,True);wait_ready()
++        # Availability is established by a completed probe, never by a start request.
++        receipt(True,False)
++        try:wait_ready()
++        except BaseException:
++            receipt(True,False,'LibreChat readiness failed; inspect container logs and retry Start')
++            raise
++        receipt(True,True)
+         return {'installed':True,'running':True,'healthy':True,'port':PORT,'data_preserved':True}
+ 
+ def sync(run):
+-    current=status()
+-    if not current.get('installed'):return {'installed':False}
+-    changed=configure()
+-    if changed and current.get('running'):run(command('up','-d','--force-recreate','api'))
+-    return {'installed':True,'updated':changed}
++    with lifecycle_lock():
++        current=status()
++        if not current.get('installed'):return {'installed':False}
++        changed=configure()
++        if changed and current.get('running'):
++            try:
++                run(command('up','-d','--force-recreate','api'))
++                wait_ready()
++            except BaseException:
++                receipt(True,False,'LibreChat readiness failed after configuration change')
++                raise
++            receipt(True,True)
++        return {'installed':True,'updated':changed}
+diff --git a/core/aim-os-v05/py/model_store_v59.py b/core/aim-os-v05/py/model_store_v59.py
+index 9655c00..88f9c83 100644
+--- a/core/aim-os-v05/py/model_store_v59.py
++++ b/core/aim-os-v05/py/model_store_v59.py
+@@ -83,11 +83,13 @@ def remove(name):
+ def inventory():
+     out=[];base=ROOT/'manifests'/'registry.ollama.ai'
+     for path in base.glob('*/*/*'):
+-        if not path.is_file() or path.is_symlink():continue
+-        ns,model,tag=path.relative_to(base).parts
+         try:
+-            data=json.loads(path.read_text());size=sum(int(x.get('size',0)) for x in data.get('layers',[]))
+-        except (ValueError,OSError,TypeError):continue
+-        out.append({'name':('' if ns=='library' else ns+'/')+model+':'+tag,'size':size,
+-                    'digest':hashlib.sha256(path.read_bytes()).hexdigest(),'modified_at':path.stat().st_mtime,'details':{}})
++            if not path.is_file() or path.is_symlink():continue
++            ns,model,tag=path.relative_to(base).parts
++            raw=path.read_bytes();data=json.loads(raw);layers=data.get('layers')
++            if not isinstance(layers,list) or not layers or any(not isinstance(x,dict) or type(x.get('size')) is not int or x['size']<=0 for x in layers):continue
++            size=sum(x['size'] for x in layers)
++            out.append({'name':('' if ns=='library' else ns+'/')+model+':'+tag,'size':size,
++                        'digest':hashlib.sha256(raw).hexdigest(),'modified_at':path.stat().st_mtime,'details':{}})
++        except (ValueError,OSError,TypeError,AttributeError):continue
+     return out
+diff --git a/core/aim-os-v05/py/privileged_client_v14.py b/core/aim-os-v05/py/privileged_client_v14.py
+index e7a3a3a..e8b0cdf 100644
+--- a/core/aim-os-v05/py/privileged_client_v14.py
++++ b/core/aim-os-v05/py/privileged_client_v14.py
+@@ -2,6 +2,7 @@ from __future__ import annotations
+ 
+ import json
+ import socket
++from collections import deque
+ from dataclasses import dataclass
+ from pathlib import Path
+ from typing import Callable
+@@ -9,6 +10,7 @@ from typing import Callable
+ SOCKET_PATH = Path('/run/aim-os/privileged-helper.sock')
+ MAX_STDIN_BYTES = 384 * 1024
+ MAX_HELPER_TIMEOUT = 4 * 60 * 60
++MAX_CAPTURE_CHARS = 32 * 1024 * 1024
+ 
+ 
+ @dataclass
+@@ -29,7 +31,8 @@ def _invoke(argv: list[str], *, timeout: float = 1800, on_line: Callable[[str],
+     if stdin_text is not None:
+         payload['stdin'] = stdin_text
+     request = json.dumps(payload, separators=(',', ':'), ensure_ascii=False).encode('utf-8') + b'\n'
+-    output: list[str] = []
++    output = deque()
++    captured = 0
+     rc: int | None = None
+     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+         sock.settimeout(timeout + 10)
+@@ -44,16 +47,25 @@ def _invoke(argv: list[str], *, timeout: float = 1800, on_line: Callable[[str],
+                     event = json.loads(raw)
+                 except Exception as exc:
+                     raise RuntimeError(f'Invalid privileged helper broker response: {raw[:240]!r}') from exc
++                if not isinstance(event, dict):
++                    raise RuntimeError('Invalid privileged helper broker response object')
+                 kind = str(event.get('type') or '')
+                 if kind == 'output':
+                     line = str(event.get('line') or '')
+                     output.append(line)
++                    captured += len(line)
++                    if captured > MAX_CAPTURE_CHARS and on_line is None:
++                        raise RuntimeError('Privileged helper output exceeds capture limit; use streaming for large logs')
++                    while captured > MAX_CAPTURE_CHARS:
++                        captured -= len(output.popleft())
+                     if on_line is not None:
+                         on_line(line)
+                 elif kind == 'error':
+                     raise RuntimeError(str(event.get('detail') or 'privileged helper broker error'))
+                 elif kind == 'exit':
+-                    rc = int(event.get('returncode') or 0)
++                    if type(event.get('returncode')) is not int:
++                        raise RuntimeError('Privileged helper broker omitted a valid exit status')
++                    rc = event['returncode']
+                     break
+     if rc is None:
+         raise RuntimeError('AIM OS privileged helper broker closed without an exit status')
+diff --git a/core/aim-os-v05/py/secure_tunnel_v56.py b/core/aim-os-v05/py/secure_tunnel_v56.py
+index f0e878e..4706360 100644
+--- a/core/aim-os-v05/py/secure_tunnel_v56.py
++++ b/core/aim-os-v05/py/secure_tunnel_v56.py
+@@ -118,6 +118,11 @@ class SecureRPCTunnelServer:
+             except Exception:
+                 pass
+         finally:
++            # Cancellation may happen during authentication or target connect,
++            # before either relay owns this TLS writer.
++            writer.close()
++            try: await asyncio.wait_for(writer.wait_closed(), 2)
++            except (Exception, asyncio.CancelledError): pass
+             self.connections = max(0, self.connections - 1)
+             self.tasks.discard(task)
+ 
+diff --git a/core/aim-os-v05/py/system_power_v63.py b/core/aim-os-v05/py/system_power_v63.py
+index 6587125..0719800 100644
+--- a/core/aim-os-v05/py/system_power_v63.py
++++ b/core/aim-os-v05/py/system_power_v63.py
+@@ -3,22 +3,22 @@ from __future__ import annotations
+ import fcntl,json,os,subprocess,time
+ from pathlib import Path
+ UNIT='aim-os-power-transition'
++FIRSTBOOT_LOCK=Path('/run/aim-os-firstboot.lock')
+ 
+ def schedule(action,run,busy=lambda:False):
+     if os.geteuid()!=0:raise PermissionError('Power control requires the privileged root helper')
+     if action not in {'restart','shutdown'}:raise ValueError('Choose restart or shutdown')
+     if busy():raise ValueError('Active workloads must finish or be drained before power control')
+-    lock_path=Path('/run/aim-os-firstboot.lock')
+-    if lock_path.exists():
+-        with lock_path.open('a') as firstboot:
+-            try:fcntl.flock(firstboot,fcntl.LOCK_EX|fcntl.LOCK_NB)
+-            except BlockingIOError:raise ValueError('Initial installation is still in progress')
+-    for suffix in ('.timer','.service'):
+-
+-        if subprocess.run(['systemctl','is-active','--quiet',UNIT+suffix],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:
+-            raise ValueError('A power transition is already pending')
+-    verb='reboot' if action=='restart' else 'poweroff'
+-    run(['systemd-run','--unit='+UNIT,'--on-active=8s','--timer-property=AccuracySec=1s','/usr/bin/systemctl',verb])
++    fd=os.open(FIRSTBOOT_LOCK,os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
++    with os.fdopen(fd,'a') as firstboot:
++        try:fcntl.flock(firstboot,fcntl.LOCK_EX|fcntl.LOCK_NB)
++        except BlockingIOError:raise ValueError('Initial installation or another power request is still in progress')
++        if busy():raise ValueError('Active workloads must finish or be drained before power control')
++        for suffix in ('.timer','.service'):
++            if subprocess.run(['systemctl','is-active','--quiet',UNIT+suffix],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:
++                raise ValueError('A power transition is already pending')
++        verb='reboot' if action=='restart' else 'poweroff'
++        run(['systemd-run','--unit='+UNIT,'--on-active=8s','--timer-property=AccuracySec=1s','/usr/bin/systemctl',verb])
+     return {'accepted':True,'action':action,'scope':'this-node','delay_seconds':8,'scheduled_at':time.time()}
+ 
+ def install_api(app,require_admin):
+diff --git a/core/aim-os-v05/py/worker_cache_v59.py b/core/aim-os-v05/py/worker_cache_v59.py
+index 1c5b635..a194e7c 100644
+--- a/core/aim-os-v05/py/worker_cache_v59.py
++++ b/core/aim-os-v05/py/worker_cache_v59.py
+@@ -40,13 +40,12 @@ async def stage(request,lease,target,guard):
+     digest=target.stem;claims=lease.get('claims') or {};expected=claims.get('size')
+     if claims.get('sha256')!=digest or type(expected) is not int or expected<=0:raise HTTPException(409,'Invalid signed artifact identity/size')
+     async with guard:
++        if target.is_symlink():raise HTTPException(409,'Invalid cache target symlink')
+         if target.is_file() and target.stat().st_size==expected:
+             from .node_control_v05 import _verified_digest
+             if await asyncio.to_thread(_verified_digest,target)==digest:
+                 os.utime(target,None);return {'staged':True,'cached':True,'sha256':digest,'size':expected,'path':str(target)}
+             target.unlink()
+-        try:await asyncio.to_thread(make_room,target.parent,expected,digest)
+-        except ValueError as exc:raise HTTPException(507,str(exc))
+         partial=target.parent/('.'+digest+'.part')
+         if partial.is_symlink():raise HTTPException(409,'Invalid cache partial file')
+         try:offset=int(request.headers.get('X-AIM-Artifact-Offset','0'))
+@@ -54,6 +53,9 @@ async def stage(request,lease,target,guard):
+         if offset<0 or offset>=expected:raise HTTPException(400,'Artifact offset is out of range')
+         actual=partial.stat().st_size if partial.is_file() else 0
+         if offset and actual!=offset:raise HTTPException(409,'Partial cache changed; retry from reported offset')
++        # Reject a bad resume before evicting unrelated usable model files.
++        try:await asyncio.to_thread(make_room,target.parent,expected,digest)
++        except ValueError as exc:raise HTTPException(507,str(exc))
+         h=hashlib.sha256();total=offset
+         if offset:
+             def prefix_hash():
+@@ -63,10 +65,13 @@ async def stage(request,lease,target,guard):
+                 return value
+             h=await asyncio.to_thread(prefix_hash)
+         try:
+-            with partial.open('ab' if offset else 'wb') as stream:
++            flags=os.O_WRONLY|os.O_CREAT|os.O_NOFOLLOW|(os.O_APPEND if offset else os.O_TRUNC)
++            with os.fdopen(os.open(partial,flags,0o600),'ab' if offset else 'wb') as stream:
+                 async for chunk in request.stream():
+                     total+=len(chunk)
+-                    if total>expected:raise HTTPException(413,'Model exceeded signed size')
++                    if total>expected:
++                        stream.close();partial.unlink(missing_ok=True)
++                        raise HTTPException(413,'Model exceeded signed size')
+                     await asyncio.to_thread(stream.write,chunk);h.update(chunk)
+                 await asyncio.to_thread(stream.flush);await asyncio.to_thread(os.fsync,stream.fileno())
+             if total!=expected:raise HTTPException(409,'Incomplete model; retry from cached partial offset')
+diff --git a/linux-builder/installer/aim-os-update.service b/linux-builder/installer/aim-os-update.service
+index 856cb55..d3fe00c 100644
+--- a/linux-builder/installer/aim-os-update.service
++++ b/linux-builder/installer/aim-os-update.service
+@@ -1,5 +1,5 @@
+ [Unit]
+-Description=AIM OS background package update
++Description=AIM OS background baseline convergence and package update check
+ After=network-online.target aim-os-network-repair.service aim-os-firstboot.service
+ Wants=aim-os-network-repair.service
+ 
+diff --git a/linux-builder/installer/aim-os-update.sh b/linux-builder/installer/aim-os-update.sh
+index e2adf8f..c6d8c42 100644
+--- a/linux-builder/installer/aim-os-update.sh
++++ b/linux-builder/installer/aim-os-update.sh
+@@ -28,8 +28,10 @@ ip -4 -o addr show scope global 2>/dev/null | grep -q ' inet ' || exit 0
+ if [[ -x /usr/local/sbin/aim-os-network-repair ]]; then /usr/local/sbin/aim-os-network-repair >/dev/null 2>&1 || true; fi
+ if [[ -x /usr/local/sbin/aim-os-trust-repair ]]; then /usr/local/sbin/aim-os-trust-repair >/dev/null 2>&1 || true; fi
+ export DEBIAN_FRONTEND=noninteractive
+-if timeout 60s apt-get -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update >/var/log/aim-os-background-update.log 2>&1; then
+-  # Keep routine updates in the second plane. Avoid full-upgrade here: kernel/driver
+-  # transitions remain under explicit AIM hardware/maintenance lifecycle control.
+-  timeout 30m apt-get -y -o DPkg::Lock::Timeout=120 -o Dpkg::Options::=--force-confold upgrade >>/var/log/aim-os-background-update.log 2>&1 || true
++# Keep package installation under explicit per-node administrator jobs. The old
++# daily timer ran apt upgrade despite automatic_install=false in the release.
++if [[ -x /usr/local/sbin/aim-os-node-helper-v05 ]]; then
++  timeout 5m /usr/local/sbin/aim-os-node-helper-v05 system updates-check >/var/log/aim-os-background-update.log 2>&1 || true
++else
++  timeout 60s apt-get -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update >/var/log/aim-os-background-update.log 2>&1 || true
+ fi
+diff --git a/linux-builder/installer/aim-os-update.timer b/linux-builder/installer/aim-os-update.timer
+index 79570fa..933266e 100644
+--- a/linux-builder/installer/aim-os-update.timer
++++ b/linux-builder/installer/aim-os-update.timer
+@@ -1,5 +1,5 @@
+ [Unit]
+-Description=AIM OS background package update timer
++Description=AIM OS background baseline convergence and package check timer
+ 
+ [Timer]
+ OnBootSec=20min
+diff --git a/linux-builder/tools/test-installer-startup.py b/linux-builder/tools/test-installer-startup.py
+index f1e0b5f..5349b6d 100644
+--- a/linux-builder/tools/test-installer-startup.py
++++ b/linux-builder/tools/test-installer-startup.py
+@@ -47,6 +47,8 @@ class Startup(unittest.TestCase):
+                 f=root/'bin'/command
+                 f.write_text('#!/bin/sh\nprintf \'%s\\n\' "'+command+' $*" >> '+shlex.quote(str(commands))+'\nexit 0\n');f.chmod(0o755)
+             source=repair.read_text().replace('/etc/',td+'/etc/').replace('/var/',td+'/var/').replace('/run/',td+'/run/')
++            # All paths/commands are private fixtures; emulate only the root entry gate.
++            source=source.replace('[[ ${EUID:-$(id -u)} == 0 ]]', 'true')
+             p=subprocess.run(['bash','-s','--','--diagnose' if diagnose else '--repair'],input=source,env={**os.environ,'PATH':str(root/'bin')+':'+os.environ['PATH']},capture_output=True,text=True,timeout=8)
+             self.assertEqual(p.returncode,0,p.stderr)
+             calls=commands.read_text()
+diff --git a/linux-builder/tools/validate-aim-payload.py b/linux-builder/tools/validate-aim-payload.py
+index be6ace0..f1f8a1a 100644
+--- a/linux-builder/tools/validate-aim-payload.py
++++ b/linux-builder/tools/validate-aim-payload.py
+@@ -152,16 +152,22 @@ def validate_sealed_shared_cores(zf: zipfile.ZipFile, members: dict[str, zipfile
+             required.add("aim-os-v05/py/runtime_policy_v62.py")
+         if revision.isdigit() and int(revision)>=63:
+             required.update({"aim-os-v05/py/librechat_v63.py","aim-os-v05/py/system_power_v63.py"})
++        if revision.isdigit() and int(revision)>=64:
++            required.add("aim-os-v05/py/bootstrap_guard_v64.py")
+     result: dict[str, object] = {}
++    linux_files = None
+     linux_name = join_root(root, "installers/linux/payload/aim-os-shared-core-v08.tar.gz")
+     if linux_name in members and not members[linux_name].is_dir():
+         raw = zf.read(members[linux_name])
+         try:
+             with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
+                 names: set[str] = set()
++                linux_files = {}
+                 total = 0
+                 for member in tf.getmembers():
+                     name = normalize_name(member.name.rstrip("/") or member.name)
++                    if name in names:
++                        raise ValidationError(f"sealed Linux shared core has a duplicate path: {name}")
+                     if name.startswith("core/"):
+                         raise ValidationError("sealed Linux shared core uses obsolete core/ archive prefix")
+                     if member.issym() or member.islnk() or member.isdev():
+@@ -170,6 +176,11 @@ def validate_sealed_shared_cores(zf: zipfile.ZipFile, members: dict[str, zipfile
+                         total += member.size
+                         if total > 512 * 1024 * 1024:
+                             raise ValidationError("sealed Linux shared core expanded size exceeds 512 MiB")
++                        content = tf.extractfile(member).read()
++                        linux_files[name] = hashlib.sha256(content).hexdigest()
++                        source = join_root(root, "core/" + name)
++                        if source in members and zf.read(members[source]) != content:
++                            raise ValidationError(f"sealed Linux shared core differs from source: {name}")
+                     names.add(name)
+         except (tarfile.TarError, OSError) as exc:
+             raise ValidationError(f"sealed Linux shared core is invalid: {exc}") from exc
+@@ -185,6 +196,17 @@ def validate_sealed_shared_cores(zf: zipfile.ZipFile, members: dict[str, zipfile
+             with zipfile.ZipFile(io.BytesIO(raw), "r") as inner:
+                 inner_members = index_zip(inner, "sealed Windows shared core")
+                 names = set(inner_members)
++                windows_files = {}
++                for name, info in inner_members.items():
++                    if info.is_dir():
++                        continue
++                    content = inner.read(info)
++                    windows_files[name] = hashlib.sha256(content).hexdigest()
++                    source = join_root(root, "core/" + name)
++                    if source in members and zf.read(members[source]) != content:
++                        raise ValidationError(f"sealed Windows shared core differs from source: {name}")
++                if linux_files is not None and linux_files != windows_files:
++                    raise ValidationError("sealed Linux and Windows shared core contents differ")
+         except zipfile.BadZipFile as exc:
+             raise ValidationError(f"sealed Windows shared core is invalid: {exc}") from exc
+         if any(name.startswith("core/") for name in names):
+diff --git a/Tests/Test-Windows-DependencyMap.ps1 b/tests/Test-Windows-DependencyMap.ps1
+similarity index 100%
+rename from Tests/Test-Windows-DependencyMap.ps1
+rename to tests/Test-Windows-DependencyMap.ps1
+diff --git a/Tests/Test-WslProcess.ps1 b/tests/Test-WslProcess.ps1
+similarity index 100%
+rename from Tests/Test-WslProcess.ps1
+rename to tests/Test-WslProcess.ps1
+diff --git a/Tests/pytest.ini b/tests/pytest.ini
+similarity index 100%
+rename from Tests/pytest.ini
+rename to tests/pytest.ini
+diff --git a/tests/requirements-audit-v64.txt b/tests/requirements-audit-v64.txt
+new file mode 100644
+index 0000000..bc09890
+--- /dev/null
++++ b/tests/requirements-audit-v64.txt
+@@ -0,0 +1,15 @@
++# Fresh v64 validation environment; historical requirements-tested.txt describes HF14.
++pytest==9.2.0
++fastapi==0.141.1
++starlette==1.6.0
++httpx==0.28.1
++httpx2==2.16.0
++pydantic==2.13.4
++cryptography==50.0.0
++mcp==1.29.0
++PyJWT==2.13.0
++PyYAML==6.0.3
++psutil==7.2.2
++zeroconf==0.154.0
++huggingface_hub==2.4.0
++pyflakes==4.1.0
+diff --git a/Tests/requirements-tested.txt b/tests/requirements-tested.txt
+similarity index 100%
+rename from Tests/requirements-tested.txt
+rename to tests/requirements-tested.txt
+diff --git a/Tests/run-regressions.py b/tests/run-regressions.py
+similarity index 91%
+rename from Tests/run-regressions.py
+rename to tests/run-regressions.py
+index 999f85f..ad66157 100644
+--- a/Tests/run-regressions.py
++++ b/tests/run-regressions.py
+@@ -17,6 +17,6 @@ with tempfile.TemporaryDirectory(prefix='aim-regressions-') as tmp:
+  for f in (root/'core/aim-os-v05/py').glob('*.py'):
+   name={'distributed_v56.py':'distributed.py','secure_tunnel_v56.py':'secure_tunnel.py'}.get(f.name,f.name)
+   shutil.copy2(f,tmp/'runtime/aim_mesh'/name)
+- env={**os.environ,'PYTHONPATH':str(tmp/'runtime')}
++ env={**os.environ,'PYTHONPATH':os.pathsep.join(filter(None,[str(tmp/'runtime'),os.environ.get('PYTHONPATH','')]))}
+  command=[sys.executable,'-m','pytest','-c',str(root/'tests/pytest.ini'),str(root/'tests'),str(mesh/'tests'),'-q',*sys.argv[1:]]
+  raise SystemExit(subprocess.call(command,env=env))
+diff --git a/tests/test_audit_ui_v64.cjs b/tests/test_audit_ui_v64.cjs
+new file mode 100644
+index 0000000..ccfdc4b
+--- /dev/null
++++ b/tests/test_audit_ui_v64.cjs
+@@ -0,0 +1,19 @@
++const assert=require('node:assert/strict'),fs=require('node:fs'),{JSDOM}=require('jsdom');
++const html=fs.readFileSync(process.argv[2],'utf8').match(/CONTROL_HTML = r'''([\s\S]*?)'''/)[1];
++const dom=new JSDOM(html,{url:'http://localhost',runScripts:'outside-only'}),w=dom.window;
++w.setInterval=()=>0;w.setTimeout=()=>0;
++assert.equal(w.document.getElementById('sideHealth').textContent,'● Not checked');
++w.eval(html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/boot\(\);?\s*$/,'')+'\nwindow.setSnapshot=value=>{snapshot=value};window.setOptData=value=>{optData=value};');
++w.setSnapshot({worker_count:0,healthy_workers:0});w.updateChrome();
++assert(w.document.getElementById('clusterChip').textContent.includes('No workers available'));
++assert(!w.document.getElementById('sideHealth').textContent.includes('Healthy'));
++w.setSnapshot({worker_count:2,healthy_workers:1});w.updateChrome();
++assert(w.document.getElementById('clusterChip').textContent.includes('Attention'));
++w.setSnapshot({worker_count:2,healthy_workers:2});w.updateChrome();
++assert(w.document.getElementById('clusterChip').textContent.includes('Healthy'));
++w.setOptData({});assert(w.optPanel().includes('Not checked'));
++w.setOptData({worker_assignment:{status:'attention'}});assert(w.optPanel().includes('Attention'));
++w.setOptData({error:'offline'});assert(!w.optPanel().includes('>Optimal<'));assert(w.optPanel().includes('Unavailable'));
++w.setOptData({quantization:{status:'optimal'}});assert(w.optPanel().includes('Configured'));
++assert.equal(w.eval("spark('#fff')"),'');
++console.log('11 telemetry honesty UI checks passed');dom.window.close();
+diff --git a/tests/test_audit_v64.py b/tests/test_audit_v64.py
+new file mode 100644
+index 0000000..306f5e9
+--- /dev/null
++++ b/tests/test_audit_v64.py
+@@ -0,0 +1,267 @@
++"""Failure injection for the v64 source audit; no host installs or power actions."""
++import asyncio
++import hashlib
++import importlib.machinery
++import importlib.util
++import json
++import os
++import signal
++import subprocess
++import threading
++from pathlib import Path
++from types import SimpleNamespace
++import pytest
++from aim_mesh import cache_v56 as cache, librechat_v63 as libre, model_store_v59 as models
++
++ROOT = Path(__file__).resolve().parents[1]
++
++def broker():
++    loader = importlib.machinery.SourceFileLoader('audit_broker', str(ROOT/'core/aim-os-v05/bin/aim-os-privileged-broker-v14'))
++    spec = importlib.util.spec_from_loader(loader.name, loader)
++    module = importlib.util.module_from_spec(spec);loader.exec_module(module)
++    return module
++
++@pytest.fixture
++def chat(tmp_path, monkeypatch):
++    monkeypatch.setattr(libre, 'ROOT', tmp_path/'chat')
++    monkeypatch.setattr(libre, 'AIM_ENV', tmp_path/'aim.env')
++    libre.AIM_ENV.write_text('AIM_INTERFACE_KEY=fixture-key-123456789\n')
++    from aim_mesh import runtime_policy_v62 as runtime
++    monkeypatch.setattr(runtime, 'require_exclusive', lambda *a, **k: None)
++    monkeypatch.setattr(libre, 'wait_ready', lambda: None)
++
++def test_linux_wrapper_works_after_windows_extraction():
++    result = subprocess.run(['bash', str(ROOT/'Install-Linux.sh'), '--help'], capture_output=True, text=True, timeout=10)
++    assert result.returncode == 0, result.stderr
++
++@pytest.mark.parametrize('verb', ['install', 'start', 'restart'])
++def test_chat_health_failure_does_not_report_running(chat, monkeypatch, verb):
++    if verb != 'install':libre.configure();libre.receipt(True, True)
++    monkeypatch.setattr(libre, 'wait_ready', lambda: (_ for _ in ()).throw(RuntimeError('not ready')))
++    with pytest.raises(RuntimeError, match='not ready'):libre.action(verb, lambda a: None)
++    assert libre.status()['installed'] and not libre.status()['running']
++    assert libre.status().get('health_error')
++
++def test_chat_sync_waits_for_readiness(chat, monkeypatch):
++    libre.action('install', lambda a: None)
++    libre.AIM_ENV.write_text('AIM_INTERFACE_KEY=rotated-key-123456789\n')
++    monkeypatch.setattr(libre, 'wait_ready', lambda: (_ for _ in ()).throw(RuntimeError('new credentials failed')))
++    with pytest.raises(RuntimeError, match='new credentials failed'):libre.sync(lambda a: None)
++
++def test_chat_sync_and_lifecycle_share_lock(chat):
++    libre.action('install', lambda a: None)
++    libre.AIM_ENV.write_text('AIM_INTERFACE_KEY=rotated-key-123456789\n')
++    import fcntl
++    entered=threading.Event();errors=[]
++    def sync():
++        try:libre.sync(lambda a: entered.set())
++        except BaseException as exc:errors.append(exc)
++    with (libre.ROOT/'.lifecycle.lock').open('a') as lock:
++        fcntl.flock(lock, fcntl.LOCK_EX)
++        thread=threading.Thread(target=sync);thread.start()
++        try:assert not entered.wait(.1)
++        finally:fcntl.flock(lock, fcntl.LOCK_UN)
++    thread.join(5)
++    assert not thread.is_alive() and not errors and entered.is_set()
++
++@pytest.mark.parametrize('bad', ['[]', 'null', '42'])
++def test_chat_malformed_receipt_is_diagnostic(chat, bad):
++    libre.ROOT.mkdir();(libre.ROOT/'manifest.installed.json').write_text(bad)
++    status=libre.status()
++    assert isinstance(status, dict) and not status['running'] and status.get('error')
++
++def test_broker_kills_descendant_group_after_leader_exits(monkeypatch):
++    module=broker();calls=[]
++    monkeypatch.setattr(module.os, 'killpg', lambda *args: calls.append(args))
++    module._kill_group(SimpleNamespace(pid=12345,poll=lambda:0), signal.SIGKILL)
++    assert calls == [(12345, signal.SIGKILL)]
++
++def test_broker_sets_client_io_deadline(monkeypatch):
++    module=broker();timeouts=[]
++    class Connection:
++        def settimeout(self, value):timeouts.append(value)
++        def recv(self, size):raise TimeoutError('idle')
++        def sendall(self, value):pass
++        def close(self):pass
++    monkeypatch.setattr(module, '_peer_uid', lambda c: 1000)
++    module._handle(Connection(),1000)
++    assert timeouts and 0 < timeouts[0] <= 30
++
++@pytest.mark.parametrize('raw', ['[]', 'null', '"wrong"'])
++def test_cache_corrupt_configuration_fails_closed(tmp_path, monkeypatch, raw):
++    path=tmp_path/'cache.json';path.write_text(raw);monkeypatch.setattr(cache,'CONFIG',path)
++    assert not cache.config()['enabled']
++
++def test_cache_rejects_unsafe_persisted_path(tmp_path, monkeypatch):
++    path=tmp_path/'cache.json';path.write_text(json.dumps({'enabled':True,'path':'/etc'}));monkeypatch.setattr(cache,'CONFIG',path)
++    assert not cache.config()['enabled']
++
++def test_cache_lookup_rejects_equal_length_corruption(tmp_path, monkeypatch):
++    monkeypatch.setattr(cache, 'config', lambda:{'enabled':True,'path':str(tmp_path),'max_bytes':1024,'ttl_seconds':60})
++    key=cache.digest(['scope',{},[{'role':'user','content':'hello'}],{}]);path=tmp_path/(key+'.bin')
++    path.write_bytes(b'corrupt!');path.with_suffix('.json').write_text(json.dumps({'size':8,'sha256':hashlib.sha256(b'original').hexdigest()}))
++    assert cache.SnapshotCache().lookup('scope',{},[{'role':'user','content':'hello'}],{}) is None
++
++@pytest.mark.parametrize('raw',['[]','null','{"layers":[null]}'])
++def test_model_inventory_skips_malformed_manifest(tmp_path, monkeypatch, raw):
++    monkeypatch.setattr(models,'ROOT',tmp_path)
++    path=models.manifest('fixture');path.parent.mkdir(parents=True);path.write_text(raw)
++    assert models.inventory()==[]
++
++def test_broker_reaps_real_descendant_and_reports_timeout(tmp_path, monkeypatch):
++    import socket,sys
++    module=broker();helper=tmp_path/'helper'
++    helper.write_text('#!'+sys.executable+'\nimport os,time\nif os.fork()==0: time.sleep(30)\nelse: os._exit(0)\n')
++    helper.chmod(0o755);monkeypatch.setattr(module,'HELPER',str(helper))
++    original=threading.Timer
++    monkeypatch.setattr(module.threading,'Timer',lambda interval, fn:original(.1,fn))
++    server,client=socket.socketpair();client.settimeout(3)
++    thread=threading.Thread(target=module._handle,args=(server,os.getuid()),daemon=True);thread.start()
++    try:
++        client.sendall(b'{"argv":["system","status"],"timeout":5}\n')
++        with client.makefile('r') as stream:events=[json.loads(line) for line in stream]
++        assert events[-1]=={'type':'exit','returncode':124}
++    finally:client.close();thread.join(3)
++    assert not thread.is_alive()
++
++def test_broker_real_idle_connection_expires(monkeypatch):
++    import socket
++    module=broker();monkeypatch.setattr(module,'CLIENT_IO_TIMEOUT',.05)
++    server,client=socket.socketpair();client.settimeout(1)
++    thread=threading.Thread(target=module._handle,args=(server,os.getuid()),daemon=True);thread.start()
++    try:assert json.loads(client.recv(4096))['type']=='error'
++    finally:client.close();thread.join(2)
++    assert not thread.is_alive()
++
++def test_invalid_worker_resume_does_not_evict_existing_models(tmp_path,monkeypatch):
++    from aim_mesh import worker_cache_v59 as worker
++    evictions=[];monkeypatch.setattr(worker,'make_room',lambda *a:evictions.append(a))
++    digest='a'*64;target=tmp_path/(digest+'.gguf')
++    class Request:
++        headers={'X-AIM-Artifact-Offset':'999'}
++    from fastapi import HTTPException
++    with pytest.raises(HTTPException) as exc:
++        asyncio.run(worker.stage(Request(),{'claims':{'sha256':digest,'size':100}},target,asyncio.Lock()))
++    assert exc.value.status_code==400 and not evictions
++
++def test_oversized_worker_upload_removes_poisoned_partial(tmp_path,monkeypatch):
++    from aim_mesh import worker_cache_v59 as worker
++    from fastapi import HTTPException
++    monkeypatch.setattr(worker,'make_room',lambda *a:None)
++    digest='a'*64;target=tmp_path/(digest+'.gguf')
++    class Request:
++        headers={}
++        async def stream(self):yield b'larger than three'
++    with pytest.raises(HTTPException) as exc:
++        asyncio.run(worker.stage(Request(),{'claims':{'sha256':digest,'size':3}},target,asyncio.Lock()))
++    assert exc.value.status_code==413 and not target.exists() and not list(tmp_path.glob('*.part'))
++
++def test_daily_maintenance_checks_without_installing_packages():
++    # Execute the actual routine update branch with a command-recording timeout.
++    source=(ROOT/'linux-builder/installer/aim-os-update.sh').read_text()
++    begin=source.index('if [[ -x /usr/local/sbin/aim-os-node-helper-v05 ]]')
++    script='set -eu\ntimeout(){ printf "%s\\n" "$*"; }\n'+source[begin:]
++    script=script.replace('>/var/log/aim-os-background-update.log 2>&1','')
++    result=subprocess.run(['bash','-c',script],text=True,capture_output=True,timeout=5)
++    assert result.returncode==0 and ('updates-check' in result.stdout or ' update' in result.stdout)
++    assert ' upgrade' not in result.stdout and ' install' not in result.stdout
++
++def test_power_keeps_firstboot_lock_until_schedule_returns(tmp_path,monkeypatch):
++    from aim_mesh import system_power_v63 as power
++    import fcntl
++    monkeypatch.setattr(power,'FIRSTBOOT_LOCK',tmp_path/'firstboot.lock')
++    monkeypatch.setattr(power.os,'geteuid',lambda:0)
++    monkeypatch.setattr(power.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=3))
++    def run(args):
++        with power.FIRSTBOOT_LOCK.open('a') as lock:
++            with pytest.raises(BlockingIOError):fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
++    assert power.schedule('restart',run)['accepted']
++
++def test_broker_queued_request_respects_deadline():
++    module=broker();lock=module.RESOURCE_LOCKS['configuration'];lock.acquire()
++    try:
++        with pytest.raises(RuntimeError,match='maintenance lock'):
++            with module.execution_locks(['model','pull'],timeout=.01):pytest.fail('Must not execute')
++    finally:lock.release()
++
++@pytest.mark.parametrize('event',[{'type':'exit'}, {'type':'exit','returncode':False}, []])
++def test_client_rejects_malformed_broker_exit(monkeypatch,event):
++    from aim_mesh import privileged_client_v14 as client
++    import io
++    class FakeSocket:
++        def __enter__(self):return self
++        def __exit__(self,*a):pass
++        def settimeout(self,*a):pass
++        def connect(self,*a):pass
++        def sendall(self,*a):pass
++        def makefile(self,*a,**k):return io.StringIO(json.dumps(event)+'\n')
++    monkeypatch.setattr(client.socket,'socket',lambda *a:FakeSocket())
++    with pytest.raises(RuntimeError):client.run_helper(['system','status'])
++
++@pytest.mark.parametrize('path',['/aim/v05/overview','/aim/v1/enrollment-tokens','/aim/v63/system/power/shutdown'])
++def test_bootstrap_key_cannot_call_management_or_native_mesh_routes(path):
++    from fastapi import FastAPI
++    from fastapi.testclient import TestClient
++    from aim_mesh.bootstrap_guard_v64 import install_bootstrap_guard
++    app=FastAPI();executions=[]
++    @app.post(path)
++    def operation():executions.append(True);return {'accepted':True}
++    install_bootstrap_guard(app);install_bootstrap_guard(app)
++    with TestClient(app) as client:
++        result=client.post(path,headers={'Authorization':'Bearer aim-bootstrap-'+'a'*32})
++        assert result.status_code==403 and not executions
++        assert client.post(path,headers={'Authorization':'Bearer permanent-test-key'}).status_code==200
++
++@pytest.mark.parametrize('path',['/aim/v53/bootstrap/verify','/aim/v53/bootstrap/complete'])
++def test_bootstrap_guard_allows_setup_to_authenticate_itself(path):
++    from fastapi import FastAPI
++    from fastapi.testclient import TestClient
++    from aim_mesh.bootstrap_guard_v64 import install_bootstrap_guard
++    app=FastAPI()
++    @app.post(path)
++    def setup():return {'delegated_to_setup_authentication':True}
++    install_bootstrap_guard(app)
++    with TestClient(app) as client:
++        assert client.post(path,headers={'Authorization':'Bearer aim-bootstrap-'+'a'*32}).json()['delegated_to_setup_authentication']
++
++@pytest.mark.parametrize('size',[0,-1,True,'4',4*1024**3+1])
++def test_worker_snapshot_rejects_invalid_signed_size(tmp_path,monkeypatch,size):
++    import httpx
++    from fastapi import FastAPI
++    from aim_mesh import node_control_v05 as node
++    monkeypatch.setattr(cache,'WORKER',tmp_path/'kv')
++    monkeypatch.setattr(node,'_require_workload_lease',lambda *a:{'request_id':'owner','claims':{'size':size,'sha256':'a'*64}})
++    async def run():
++        app=FastAPI();app.state.safety_v56={'owner':{'request_id':'owner','role':'leader'},'guard':asyncio.Lock()}
++        cache.install_worker_cache(app)
++        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://fixture') as client:
++            result=await client.post('/aim/v56/node/kv/owner',content=b'data')
++            assert result.status_code==400 and not cache.WORKER.exists()
++    asyncio.run(run())
++
++def test_concurrent_worker_snapshots_restore_their_own_verified_bytes(tmp_path,monkeypatch):
++    import httpx,time
++    from fastapi import FastAPI
++    from aim_mesh import node_control_v05 as node
++    monkeypatch.setattr(cache,'WORKER',tmp_path/'kv');restored=[]
++    def lease(app,request,operation):
++        return {'request_id':'owner','claims':{'size':5,'sha256':request.headers['X-Fixture-Checksum']}}
++    monkeypatch.setattr(node,'_require_workload_lease',lease)
++    class Backend:
++        def __init__(self,**kwargs):assert kwargs['trust_env'] is False
++        async def __aenter__(self):return self
++        async def __aexit__(self,*a):pass
++        async def post(self,url,json):
++            await asyncio.sleep(.01)
++            restored.append((cache.WORKER/json['filename']).read_bytes())
++            return SimpleNamespace(is_success=True,json=lambda:{'n_restored':5})
++    monkeypatch.setattr(cache,'httpx',SimpleNamespace(AsyncClient=Backend))
++    async def run():
++        app=FastAPI();app.state.safety_v56={'owner':{'request_id':'owner','role':'leader','expires_at':time.time()+60},'guard':asyncio.Lock()}
++        cache.install_worker_cache(app)
++        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://fixture') as client:
++            responses=await asyncio.gather(*(client.post('/aim/v56/node/kv/owner',content=data,headers={'X-Fixture-Checksum':hashlib.sha256(data).hexdigest()}) for data in [b'alpha',b'bravo']))
++            assert all(r.status_code==200 and r.json()['restored'] for r in responses)
++        assert sorted(restored)==[b'alpha',b'bravo']
++        assert not list(cache.WORKER.glob('*.part'))
++    asyncio.run(run())
+diff --git a/Tests/test_control_apps_v63.py b/tests/test_control_apps_v63.py
+similarity index 99%
+rename from Tests/test_control_apps_v63.py
+rename to tests/test_control_apps_v63.py
+index 0c0e563..b3d9827 100644
+--- a/Tests/test_control_apps_v63.py
++++ b/tests/test_control_apps_v63.py
+@@ -102,7 +102,8 @@ def test_power_busy_then_exact_helper_dispatch(power_api,action):
+     assert c.post('/aim/v63/system/power/'+action,headers=h,json=body).status_code==202
+     assert calls==[['system','power-'+action]]
+ 
+-def test_root_power_is_delayed_and_blocks_active_work(monkeypatch):
++def test_root_power_is_delayed_and_blocks_active_work(monkeypatch,tmp_path):
++    monkeypatch.setattr(power,'FIRSTBOOT_LOCK',tmp_path/'firstboot.lock')
+     calls=[];monkeypatch.setattr(power.os,'geteuid',lambda:0)
+     monkeypatch.setattr(power.subprocess,'run',lambda *a,**k:types.SimpleNamespace(returncode=3))
+     with pytest.raises(ValueError,match='Active workloads'):power.schedule('restart',calls.append,busy=lambda:True)
+diff --git a/tests/test_coordinator_smoke_v64.py b/tests/test_coordinator_smoke_v64.py
+new file mode 100644
+index 0000000..ca7fece
+--- /dev/null
++++ b/tests/test_coordinator_smoke_v64.py
+@@ -0,0 +1,36 @@
++"""Full canonical coordinator plus production overlays; isolated ASGI route smoke.
++
++Does not start background daemons, install runtimes, or certify systemd startup.
++"""
++from pathlib import Path
++from fastapi.testclient import TestClient
++
++def test_full_coordinator_routes_and_temporary_key_boundary(tmp_path,monkeypatch):
++    monkeypatch.setenv('AIM_MESH_STATE_DIR',str(tmp_path/'mesh'))
++    monkeypatch.setenv('AIM_OS_MODE','cluster')
++    from aim_mesh import central_services_v05 as central,cluster_fabric_v06 as cluster
++    from aim_mesh import commercial_fabric_v08 as commercial,role_policy_v59 as policy
++    from aim_mesh.coordinator import create_coordinator
++    from aim_mesh.control_plane_v05 import install_control_plane_v05
++    monkeypatch.setattr(central,'STATE_ROOT',tmp_path/'os')
++    monkeypatch.setattr(cluster,'CLUSTER_STATE_PATH',tmp_path/'mesh/cluster-v06.json')
++    monkeypatch.setattr(commercial,'OS_STATE',tmp_path/'os')
++    monkeypatch.setattr(policy,'CONFIG',tmp_path/'etc/node.json')
++    key='aim-bootstrap-'+'a'*32
++    app=create_coordinator(admin_key=key,cluster_key='fixture-cluster-key')
++    install_control_plane_v05(app)
++    client=TestClient(app)
++    assert client.get('/control').status_code==200
++    assert client.get('/health').status_code==200
++    assert client.get('/aim/v05/runtimes').status_code==403
++    assert client.get('/aim/v05/runtimes',headers={'Authorization':'Bearer '+key}).status_code==403
++    # Native Mesh admin routes use the same server boundary.
++    assert client.post('/aim/v1/enrollment-tokens',json={},headers={'Authorization':'Bearer '+key}).status_code==403
++    # In-memory completion uses the same reload behavior as the real setup route.
++    import hashlib
++    app.state.security.data['admin_key_hash']=hashlib.sha256(b'permanent-fixture-key').hexdigest()
++    headers={'Authorization':'Bearer permanent-fixture-key'}
++    assert client.get('/aim/v05/runtimes',headers=headers).status_code==200
++    response=client.get('/aim/v05/interfaces-agents',headers=headers)
++    assert response.status_code==200
++    assert any(row['id']=='librechat' for row in response.json()['items'])
+diff --git a/Tests/test_gateway_v56.py b/tests/test_gateway_v56.py
+similarity index 100%
+rename from Tests/test_gateway_v56.py
+rename to tests/test_gateway_v56.py
+diff --git a/Tests/test_hardware_headless_v60.py b/tests/test_hardware_headless_v60.py
+similarity index 100%
+rename from Tests/test_hardware_headless_v60.py
+rename to tests/test_hardware_headless_v60.py
+diff --git a/Tests/test_integration_v56.py b/tests/test_integration_v56.py
+similarity index 100%
+rename from Tests/test_integration_v56.py
+rename to tests/test_integration_v56.py
+diff --git a/Tests/test_leases_v56.py b/tests/test_leases_v56.py
+similarity index 100%
+rename from Tests/test_leases_v56.py
+rename to tests/test_leases_v56.py
+diff --git a/tests/test_payload_parity_v64.py b/tests/test_payload_parity_v64.py
+new file mode 100644
+index 0000000..a310e5c
+--- /dev/null
++++ b/tests/test_payload_parity_v64.py
+@@ -0,0 +1,36 @@
++"""Reject stale/tampered sealed archives before creating installation media."""
++import hashlib,importlib.util,io,tarfile,zipfile
++from pathlib import Path
++import pytest
++ROOT=Path(__file__).resolve().parents[1]
++spec=importlib.util.spec_from_file_location('audit_payload',ROOT/'linux-builder/tools/validate-aim-payload.py')
++validator=importlib.util.module_from_spec(spec);spec.loader.exec_module(validator)
++REQUIRED=['aim-os-v05/bin/aim-os-node-helper-v05','aim-os-v05/patch-aim-mesh-v05.py','patches/patch-enrollment-http-v8.py']
++
++def archive(tmp_path,source=b'code',windows=b'code',duplicate=False):
++    tar=io.BytesIO()
++    with tarfile.open(fileobj=tar,mode='w:gz') as sealed:
++        for name in REQUIRED+([REQUIRED[0]] if duplicate else []):
++            item=tarfile.TarInfo(name);item.size=4;sealed.addfile(item,io.BytesIO(b'code'))
++    win=io.BytesIO()
++    with zipfile.ZipFile(win,'w') as sealed:
++        for name in REQUIRED:sealed.writestr(name,windows)
++    path=tmp_path/'payload.zip'
++    with zipfile.ZipFile(path,'w') as outer:
++        outer.writestr('installers/linux/payload/aim-os-shared-core-v08.tar.gz',tar.getvalue())
++        outer.writestr('installers/windows-vm/payload/aim-os-shared-core-v08.zip',win.getvalue())
++        outer.writestr('core/'+REQUIRED[0],source)
++    return path
++
++@pytest.mark.parametrize('source,windows,message',[(b'stale',b'code','differs from source'),(b'code',b'new!','differs from source')])
++def test_sealed_core_must_match_checked_source(tmp_path,source,windows,message):
++    with zipfile.ZipFile(archive(tmp_path,source,windows)) as z:
++        with pytest.raises(validator.ValidationError,match=message):validator.validate_sealed_shared_cores(z,validator.index_zip(z,'fixture'),'')
++
++def test_duplicate_linux_member_is_rejected(tmp_path):
++    with zipfile.ZipFile(archive(tmp_path,duplicate=True)) as z:
++        with pytest.raises(validator.ValidationError,match='duplicate path'):validator.validate_sealed_shared_cores(z,validator.index_zip(z,'fixture'),'')
++
++def test_matching_seals_are_accepted(tmp_path):
++    with zipfile.ZipFile(archive(tmp_path)) as z:
++        assert set(validator.validate_sealed_shared_cores(z,validator.index_zip(z,'fixture'),''))=={'linux','windows'}
+diff --git a/Tests/test_roles_v59.cjs b/tests/test_roles_v59.cjs
+similarity index 100%
+rename from Tests/test_roles_v59.cjs
+rename to tests/test_roles_v59.cjs
+diff --git a/Tests/test_runtime_lifecycle_v62.py b/tests/test_runtime_lifecycle_v62.py
+similarity index 100%
+rename from Tests/test_runtime_lifecycle_v62.py
+rename to tests/test_runtime_lifecycle_v62.py
+diff --git a/Tests/test_runtime_ui_v62.cjs b/tests/test_runtime_ui_v62.cjs
+similarity index 100%
+rename from Tests/test_runtime_ui_v62.cjs
+rename to tests/test_runtime_ui_v62.cjs
+diff --git a/Tests/test_settings_apps_v63.cjs b/tests/test_settings_apps_v63.cjs
+similarity index 98%
+rename from Tests/test_settings_apps_v63.cjs
+rename to tests/test_settings_apps_v63.cjs
+index 62756e9..2ce1425 100644
+--- a/Tests/test_settings_apps_v63.cjs
++++ b/tests/test_settings_apps_v63.cjs
+@@ -7,6 +7,7 @@ w.eval(html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/boot\(\);?\s*$/,''
+ let generation=0;
+ w.mockApi=async(path,options)=>{requests.push({path,options});if(path==='/aim/v05/jobs')return {items:[{state:'done',kind:'fixture',message:String(++generation)}]};if(path==='/aim/v33/security/api-key')return {configured:true,fingerprint:'fp'+generation};if(path==='/aim/v59/node/profile')return {role:'orchestrator',explicit:true,inference:false,scheduling:'independent'};if(path==='/aim/v48/security/ssh')return {items:[]};if(path.startsWith('/aim/v63/system/power/'))return {accepted:true};return {items:[]}};
+ (async()=>{
++ w.document.getElementById('page-settings').classList.add('active');
+  await w.renderSettings();let input=w.document.getElementById('newInterfaceKey'),confirm=w.document.getElementById('confirmInterfaceKey'),select=w.document.getElementById('nodeScheduling'),restart=w.document.getElementById('systemRestart');
+  assert(restart&&w.document.getElementById('systemShutdown'));
+  input.value='private-draft';confirm.value='private-draft';input.focus();input.setSelectionRange(2,7);
+diff --git a/Tests/test_tunnel_v56.py b/tests/test_tunnel_v56.py
+similarity index 100%
+rename from Tests/test_tunnel_v56.py
+rename to tests/test_tunnel_v56.py
+diff --git a/Tests/test_ui_v56.cjs b/tests/test_ui_v56.cjs
+similarity index 100%
+rename from Tests/test_ui_v56.cjs
+rename to tests/test_ui_v56.cjs
+diff --git a/Tests/test_v56.py b/tests/test_v56.py
+similarity index 98%
+rename from Tests/test_v56.py
+rename to tests/test_v56.py
+index 7cbe5ec..57153c3 100644
+--- a/Tests/test_v56.py
++++ b/tests/test_v56.py
+@@ -1,4 +1,4 @@
+-import asyncio,base64,io,json,os,sys,time,zipfile
++import asyncio,base64,hashlib,io,json,os,sys,time,zipfile
+ from pathlib import Path
+ from types import SimpleNamespace as NS
+ import httpx,pytest
+@@ -76,7 +76,7 @@ def test_cache_locations(path):
+  with pytest.raises(ValueError):cache.validate_config({'enabled':True,'path':path,'max_bytes':G,'ttl_seconds':3600})
+ def test_cache_scope_model_topology_and_lru(tmp_path,monkeypatch):
+  c={'enabled':True,'path':str(tmp_path),'max_bytes':64,'ttl_seconds':60};monkeypatch.setattr(cache,'config',lambda:c);store=cache.SnapshotCache();messages=[{'role':'user','content':'private'}];compat={'model':'x','context':100}
+- key=cache.digest(['tenant-a',compat,messages,{}]);p=tmp_path/(key+'.bin');p.write_bytes(b'snapshot');p.with_suffix('.json').write_text(json.dumps({'size':8,'sha256':'a'*64}))
++ key=cache.digest(['tenant-a',compat,messages,{}]);p=tmp_path/(key+'.bin');p.write_bytes(b'snapshot');p.with_suffix('.json').write_text(json.dumps({'size':8,'sha256':hashlib.sha256(b'snapshot').hexdigest()}))
+  assert store.lookup('tenant-a',compat,messages+[{'role':'user','content':'next'}],{})
+  assert not store.lookup('tenant-b',compat,messages,{})
+  assert not store.lookup('tenant-a',{'model':'y','context':100},messages,{})
+diff --git a/Tests/test_v57.py b/tests/test_v57.py
+similarity index 100%
+rename from Tests/test_v57.py
+rename to tests/test_v57.py
+diff --git a/Tests/test_v58.py b/tests/test_v58.py
+similarity index 100%
+rename from Tests/test_v58.py
+rename to tests/test_v58.py
+diff --git a/Tests/test_v59.py b/tests/test_v59.py
+similarity index 96%
+rename from Tests/test_v59.py
+rename to tests/test_v59.py
+index d7cea58..e7f4387 100644
+--- a/Tests/test_v59.py
++++ b/tests/test_v59.py
+@@ -7,11 +7,27 @@ from aim_mesh import worker_cache_v59 as cache,central_services_v05 as central,c
+ from aim_mesh import extensions_v56 as extensions,role_api_v59 as api,remote_tools_v59 as remote
+ from test_integration_v56 import worker_api
+ 
++@pytest.fixture(autouse=True)
++def root_owned_fixture_files(tmp_path,monkeypatch):
++    """Emulate root ownership only for this test's private files on non-root CI.
++
++    Production admission still checks UID 0. File types, permissions, symlinks,
++    locks and all runtime operations retain their real filesystem behavior.
++    """
++    original=Path.lstat;uid=os.getuid()
++    def lstat(path,*args,**kwargs):
++        result=original(path,*args,**kwargs)
++        if uid and path.is_relative_to(tmp_path) and result.st_uid==uid:
++            return types.SimpleNamespace(**{name:(0 if name=='st_uid' else getattr(result,name)) for name in dir(result) if name.startswith('st_')})
++        return result
++    monkeypatch.setattr(Path,'lstat',lstat)
++
+ @pytest.fixture
+ def node(tmp_path,monkeypatch):
+     monkeypatch.setattr(policy,'CONFIG',tmp_path/'etc/node.json');monkeypatch.setattr(policy,'ENV',tmp_path/'etc/aim.env')
+     monkeypatch.setattr(policy,'STATE',tmp_path/'state');monkeypatch.setattr(policy,'SYSTEMD',tmp_path/'systemd')
+     monkeypatch.setattr(policy,'owner_busy',lambda:False)
++    monkeypatch.setattr(policy.os,'geteuid',lambda:0)  # root CLI dispatch, private fixture paths only
+     statuses={};enabled={};events=[]
+     def ctl(*args,check=True):
+         verb,name=args[0],args[-1];events.append(args)
+diff --git a/Tests/test_web_startup_v61.py b/tests/test_web_startup_v61.py
+similarity index 100%
+rename from Tests/test_web_startup_v61.py
+rename to tests/test_web_startup_v61.py
+diff --git a/Tests/test_windows_dependency_map.py b/tests/test_windows_dependency_map.py
+similarity index 99%
+rename from Tests/test_windows_dependency_map.py
+rename to tests/test_windows_dependency_map.py
+index f22ff4e..ba72de7 100644
+--- a/Tests/test_windows_dependency_map.py
++++ b/tests/test_windows_dependency_map.py
+@@ -131,7 +131,7 @@ class BuilderContract(unittest.TestCase):
+             digest, path = row.split('  ', 1)
+             self.assertNotIn(path, checks)
+             checks[path] = digest
+-        files = {str(p.relative_to(ROOT)).replace('\\', '/') for p in ROOT.rglob('*') if p.is_file() and p.name != 'CHECKSUMS.sha256' and '__pycache__' not in p.parts}
++        files = {str(p.relative_to(ROOT)).replace('\\', '/') for p in ROOT.rglob('*') if p.is_file() and p.name != 'CHECKSUMS.sha256' and not {'__pycache__','.git','.pytest_cache'} & set(p.parts)}
+         self.assertEqual(set(checks), files)
+         for path, digest in checks.items():
+             self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), digest, path)
+diff --git a/Tests/test_wsl_process.py b/tests/test_wsl_process.py
+similarity index 100%
+rename from Tests/test_wsl_process.py
+rename to tests/test_wsl_process.py
+diff --git a/tools/rebuild-release.py b/tools/rebuild-release.py
+new file mode 100644
+index 0000000..ea1960c
+--- /dev/null
++++ b/tools/rebuild-release.py
+@@ -0,0 +1,103 @@
++#!/usr/bin/env python3
++"""Rebuild v64 seals and nested payloads from source; never install or modify the OS.
++
++Run from an extracted complete master bundle: python3 tools/rebuild-release.py.
++Generated archives use stable ordering, timestamps and permissions. Run validation
++separately; recreating checksums is not a substitute for running the tests.
++"""
++from __future__ import annotations
++import base64,gzip,hashlib,io,json,re,stat,subprocess,sys,tarfile,zipfile
++from pathlib import Path
++ROOT=Path(__file__).resolve().parents[1]
++APP_NAME='AIM-OS-0.8.1-v64-HF15-Surgical-Audit.zip'
++APP_ROOT='AIM-OS-0.8.1-v64-HF15'
++EXCLUDE={'.git','.pytest_cache','__pycache__'}
++
++def files(base):
++    for path in sorted(base.rglob('*')):
++        if EXCLUDE.intersection(path.relative_to(base).parts):continue
++        if path.is_symlink():raise ValueError('Release source contains symlink: '+str(path))
++        if path.is_file():yield path
++
++def sha(data):return hashlib.sha256(data).hexdigest()
++def digest(path):return sha(path.read_bytes())
++def dump(value):return json.dumps(value,indent=2,sort_keys=True)+'\n'
++def mode(name):return 0o755 if name.endswith('.sh') or '/bin/' in '/'+name else 0o644
++
++def zip_bytes(entries):
++    output=io.BytesIO()
++    with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
++        for name,data in sorted(entries.items()):
++            info=zipfile.ZipInfo(name,(1980,1,1,0,0,0));info.create_system=3
++            info.external_attr=(stat.S_IFREG|mode(name))<<16;info.compress_type=zipfile.ZIP_DEFLATED
++            archive.writestr(info,data)
++    return output.getvalue()
++
++def checksums(entries):return ''.join(sha(data)+'  '+name+'\n' for name,data in sorted(entries.items())).encode()
++def write_json(path,value):path.write_text(dump(value),encoding='utf8')
++
++def rebuild():
++    core={p.relative_to(ROOT/'core').as_posix():p.read_bytes() for p in files(ROOT/'core')}
++    tar=io.BytesIO()
++    with tarfile.open(fileobj=tar,mode='w') as archive:
++        for name,data in sorted(core.items()):
++            info=tarfile.TarInfo(name);info.mode=mode(name);info.size=len(data)
++            archive.addfile(info,io.BytesIO(data))
++    linux=ROOT/'installers/linux/payload/aim-os-shared-core-v08.tar.gz';linux.write_bytes(gzip.compress(tar.getvalue(),mtime=0))
++    windows=ROOT/'installers/windows-vm/payload/aim-os-shared-core-v08.zip';windows.write_bytes(zip_bytes(core))
++    helper=digest(ROOT/'core/aim-os-v05/bin/aim-os-node-helper-v05')
++    patcher=digest(ROOT/'core/aim-os-v05/patch-aim-mesh-v05.py')
++    for name in ['installers/linux/Install-AIMOS-0.8-Linux.sh','installers/linux/Repair-AIMOS-0.8-Linux.sh','installers/windows-vm/provision-windows-vm.sh']:
++        path=ROOT/name;source=path.read_text()
++        seal=digest(windows if 'windows-vm' in name else linux)
++        for key,value in [('EXPECTED_SHARED_CORE_SHA256',seal),('EXPECTED_HELPER_SHA256',helper),('EXPECTED_PATCHER_SHA256',patcher)]:
++            source,count=re.subn(key+r'="[0-9a-f]{64}"',key+'="'+value+'"',source)
++            if count!=1:raise ValueError('Expected exactly one '+key+' in '+name)
++        path.write_text(source)
++    embedded=zip_bytes({p.relative_to(ROOT/'linux-builder').as_posix():p.read_bytes() for p in files(ROOT/'linux-builder')})
++    (ROOT/'embedded-linux-builder-r49.zip').write_bytes(embedded)
++    path=ROOT/'Build-AIMOS-ISO-Windows.ps1';source=path.read_text()
++    source,count=re.subn(r"\$script:EmbeddedPayloadSha256 = '[0-9a-f]{64}'", "$script:EmbeddedPayloadSha256 = '"+sha(embedded)+"'", source)
++    if count!=1:raise ValueError('Embedded builder SHA marker missing')
++    encoded=base64.b64encode(embedded).decode();lines='\n'.join(encoded[i:i+120] for i in range(0,len(encoded),120))
++    source,count=re.subn(r"(\$script:EmbeddedBuilderPayloadBase64 = @'\n).*?(\n'@)",lambda m:m[1]+lines+m[2],source,flags=re.S)
++    if count!=1:raise ValueError('Embedded builder data marker missing')
++    source=source.replace('AIM-OS-0.8.1-v63-HF14-Control-and-Apps.zip',APP_NAME).replace('AIM-OS-0.8.1-v63-universal','AIM-OS-0.8.1-v64-universal')
++    path.write_text(source);(ROOT/'Build-AIMOS-ISO-Windows-r49.ps1').write_bytes(path.read_bytes())
++    wizard=ROOT/'Build-Image-Wizard.ps1';wizard.write_text(wizard.read_text().replace('Image Builder - HF14','Image Builder - HF15').replace('AIM-OS-v63-amd64','AIM-OS-v64-amd64'))
++    members={}
++    for directory in ['core','installers','tests','docs','repairs','audit']:
++        members.update({p.relative_to(ROOT).as_posix():p.read_bytes() for p in files(ROOT/directory)})
++    for name in ['Install-Linux.sh','Install-Windows.ps1','Install-Witness-Linux.sh','README.md','Repair-HF12-Web.sh','payload/README.md','payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip']:
++        members[name]=(ROOT/name).read_bytes()
++    manifest=json.loads((ROOT/'manifest.json').read_text())
++    manifest.update(packaging_revision='v64',product='AIM OS 0.8.1 v64 HF15 Surgical Audit',release_status='release-candidate')
++    qualification=ROOT/'audit/qualification.json'
++    if qualification.is_file():
++        manifest.setdefault('historical_qualification_hf14',manifest.get('qualification',{}))
++        manifest['qualification']=json.loads(qualification.read_text())
++    manifest['hf15_audit']={'report':'docs/AUDIT-V64.md','seals':'source/Linux/Windows byte parity required','production_ready':False}
++    manifest['files']=[{'path':name,'bytes':len(data),'sha256':sha(data)} for name,data in sorted(members.items())]
++    write_json(ROOT/'manifest.json',manifest);members['manifest.json']=(ROOT/'manifest.json').read_bytes()
++    members['CHECKSUMS.sha256']=checksums(members)
++    payload=ROOT/'payload'/APP_NAME;payload.write_bytes(zip_bytes({APP_ROOT+'/'+n:b for n,b in members.items()}))
++    # Keep a single current application payload; ISO input auto-resolution requires it.
++    for stale in (ROOT/'payload').glob('AIM-OS-*.zip'):
++        if stale!=payload:stale.unlink()
++    for stale in (ROOT/'payload').glob('AIM-OS-*.preflight.json'):stale.unlink()
++    result=subprocess.run([sys.executable,str(ROOT/'linux-builder/tools/validate-aim-payload.py'),'--zip',str(payload)],capture_output=True,text=True)
++    if result.returncode:raise RuntimeError(result.stderr or result.stdout)
++    preflight=payload.with_suffix('.preflight.json');preflight.write_text(result.stdout)
++    builder=json.loads((ROOT/'builder-manifest.json').read_text())
++    builder.setdefault('historical_qualification_hf14',builder.get('qualification',{}))
++    if qualification.is_file():builder['qualification']=json.loads(qualification.read_text())
++    builder.update(release='r49 RC1 HF15 / application v64',production_ready=False,release_status='release-candidate',embedded_payload_sha256=sha(embedded),windows_wrapper_sha256=digest(path))
++    builder['bundled_aim_payload'].update(path=payload.relative_to(ROOT).as_posix(),sha256=digest(payload),packaging_revision='v64',preflight='PASS',preflight_report=preflight.relative_to(ROOT).as_posix())
++    builder['hf15_audit']={'report':'docs/AUDIT-V64.md','automatic_package_install':False,'source_seal_parity':'required'}
++    builder['files']=sorted({p.relative_to(ROOT).as_posix() for p in files(ROOT) if p.name!='CHECKSUMS.sha256'}|{'builder-manifest.json'})
++    write_json(ROOT/'builder-manifest.json',builder)
++    outer={p.relative_to(ROOT).as_posix():p.read_bytes() for p in files(ROOT) if p.name!='CHECKSUMS.sha256'}
++    (ROOT/'CHECKSUMS.sha256').write_bytes(checksums(outer))
++    print(dump({'application_payload':payload.name,'application_sha256':digest(payload),'shared_core_members':len(core),'outer_files':len(outer)}))
++
++if __name__=='__main__':rebuild()

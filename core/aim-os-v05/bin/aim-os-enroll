@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+case "${1:-}" in
+  portal-key) exec /opt/aim-mesh/.venv/bin/python /usr/local/lib/aim-os/worker_portal_hf19.py key;;
+  portal-fingerprint) exec /opt/aim-mesh/.venv/bin/python /usr/local/lib/aim-os/worker_portal_hf19.py fingerprint;;
+  export|join|detach|status|resume|recover) exec /usr/local/sbin/aim-os-node-helper-v05 enrollment "$@";;
+  *) echo 'aim-os-enroll export FILE [--ttl 900] | join FILE | status | resume | detach --membership-revoked' >&2;exit 2;;
+esac

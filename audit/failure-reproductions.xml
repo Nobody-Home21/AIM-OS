@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="19" skipped="0" tests="19" time="0.746" timestamp="2026-11-12T16:18:57.919865-05:00" hostname="63a1fc4d0fb1"><testcase classname="test_audit_v64" name="test_linux_wrapper_works_after_windows_extraction" time="0.012"><failure message="AssertionError: /workspace/scratch/b0470c18ffc7/IAM-OS/Install-Linux.sh: line 4: /workspace/scratch/b0470c18ffc7/IAM-OS/installers/linux/Install-AIMOS-0.8-Linux.sh: Permission denied&#10;  &#10;assert 126 == 0&#10; +  where 126 = CompletedProcess(args=['bash', '/workspace/scratch/b0470c18ffc7/IAM-OS/Install-Linux.sh', '--help'], returncode=126, s...x.sh: line 4: /workspace/scratch/b0470c18ffc7/IAM-OS/installers/linux/Install-AIMOS-0.8-Linux.sh: Permission denied\n').returncode">def test_linux_wrapper_works_after_windows_extraction():
+        result = subprocess.run(['bash', str(ROOT/'Install-Linux.sh'), '--help'], capture_output=True, text=True, timeout=10)
+&gt;       assert result.returncode == 0, result.stderr
+E       AssertionError: /workspace/scratch/b0470c18ffc7/IAM-OS/Install-Linux.sh: line 4: /workspace/scratch/b0470c18ffc7/IAM-OS/installers/linux/Install-AIMOS-0.8-Linux.sh: Permission denied
+E         
+E       assert 126 == 0
+E        +  where 126 = CompletedProcess(args=['bash', '/workspace/scratch/b0470c18ffc7/IAM-OS/Install-Linux.sh', '--help'], returncode=126, s...x.sh: line 4: /workspace/scratch/b0470c18ffc7/IAM-OS/installers/linux/Install-AIMOS-0.8-Linux.sh: Permission denied\n').returncode
+
+IAM-OS/tests/test_audit_v64.py:35: AssertionError</failure></testcase><testcase classname="test_audit_v64" name="test_chat_health_failure_does_not_report_running[install]" time="0.006"><failure message="assert (True and not True)">chat = None
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a81a6ab10&gt;
+verb = 'install'
+
+    @pytest.mark.parametrize('verb', ['install', 'start', 'restart'])
+    def test_chat_health_failure_does_not_report_running(chat, monkeypatch, verb):
+        if verb != 'install':libre.configure();libre.receipt(True, True)
+        monkeypatch.setattr(libre, 'wait_ready', lambda: (_ for _ in ()).throw(RuntimeError('not ready')))
+        with pytest.raises(RuntimeError, match='not ready'):libre.action(verb, lambda a: None)
+&gt;       assert libre.status()['installed'] and not libre.status()['running']
+E       assert (True and not True)
+
+IAM-OS/tests/test_audit_v64.py:42: AssertionError</failure></testcase><testcase classname="test_audit_v64" name="test_chat_health_failure_does_not_report_running[start]" time="0.003"><failure message="assert (True and not True)">chat = None
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a81ac67e0&gt;
+verb = 'start'
+
+    @pytest.mark.parametrize('verb', ['install', 'start', 'restart'])
+    def test_chat_health_failure_does_not_report_running(chat, monkeypatch, verb):
+        if verb != 'install':libre.configure();libre.receipt(True, True)
+        monkeypatch.setattr(libre, 'wait_ready', lambda: (_ for _ in ()).throw(RuntimeError('not ready')))
+        with pytest.raises(RuntimeError, match='not ready'):libre.action(verb, lambda a: None)
+&gt;       assert libre.status()['installed'] and not libre.status()['running']
+E       assert (True and not True)
+
+IAM-OS/tests/test_audit_v64.py:42: AssertionError</failure></testcase><testcase classname="test_audit_v64" name="test_chat_health_failure_does_not_report_running[restart]" time="0.003"><failure message="assert (True and not True)">chat = None
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a81ac7680&gt;
+verb = 'restart'
+
+    @pytest.mark.parametrize('verb', ['install', 'start', 'restart'])
+    def test_chat_health_failure_does_not_report_running(chat, monkeypatch, verb):
+        if verb != 'install':libre.configure();libre.receipt(True, True)
+        monkeypatch.setattr(libre, 'wait_ready', lambda: (_ for _ in ()).throw(RuntimeError('not ready')))
+        with pytest.raises(RuntimeError, match='not ready'):libre.action(verb, lambda a: None)
+&gt;       assert libre.status()['installed'] and not libre.status()['running']
+E       assert (True and not True)
+
+IAM-OS/tests/test_audit_v64.py:42: AssertionError</failure></testcase><testcase classname="test_audit_v64" name="test_chat_sync_waits_for_readiness" time="0.002"><failure message="Failed: DID NOT RAISE RuntimeError">chat = None
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a81ac5f10&gt;
+
+    def test_chat_sync_waits_for_readiness(chat, monkeypatch):
+        libre.action('install', lambda a: None)
+        libre.AIM_ENV.write_text('AIM_INTERFACE_KEY=rotated-key-123456789\n')
+        monkeypatch.setattr(libre, 'wait_ready', lambda: (_ for _ in ()).throw(RuntimeError('new credentials failed')))
+&gt;       with pytest.raises(RuntimeError, match='new credentials failed'):libre.sync(lambda a: None)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RuntimeError
+
+IAM-OS/tests/test_audit_v64.py:49: Failed</failure></testcase><testcase classname="test_audit_v64" name="test_chat_sync_and_lifecycle_share_lock" time="0.004"><failure message="assert not True&#10; +  where True = wait(0.1)&#10; +    where wait = &lt;threading.Event at 0x7f2a81ac6930: set&gt;.wait">chat = None
+
+    def test_chat_sync_and_lifecycle_share_lock(chat):
+        libre.action('install', lambda a: None)
+        libre.AIM_ENV.write_text('AIM_INTERFACE_KEY=rotated-key-123456789\n')
+        import fcntl
+        entered=threading.Event();errors=[]
+        def sync():
+            try:libre.sync(lambda a: entered.set())
+            except BaseException as exc:errors.append(exc)
+        with (libre.ROOT/'.lifecycle.lock').open('a') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            thread=threading.Thread(target=sync);thread.start()
+&gt;           try:assert not entered.wait(.1)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           assert not True
+E            +  where True = wait(0.1)
+E            +    where wait = &lt;threading.Event at 0x7f2a81ac6930: set&gt;.wait
+
+IAM-OS/tests/test_audit_v64.py:62: AssertionError</failure></testcase><testcase classname="test_audit_v64" name="test_chat_malformed_receipt_is_diagnostic[[]]" time="0.001"><failure message="assert (False)&#10; +  where False = isinstance([], dict)">chat = None, bad = '[]'
+
+    @pytest.mark.parametrize('bad', ['[]', 'null', '42'])
+    def test_chat_malformed_receipt_is_diagnostic(chat, bad):
+        libre.ROOT.mkdir();(libre.ROOT/'manifest.installed.json').write_text(bad)
+        status=libre.status()
+&gt;       assert isinstance(status, dict) and not status['running'] and status.get('error')
+E       assert (False)
+E        +  where False = isinstance([], dict)
+
+IAM-OS/tests/test_audit_v64.py:71: AssertionError</failure></testcase><testcase classname="test_audit_v64" name="test_chat_malformed_receipt_is_diagnostic[null]" time="0.001"><failure message="assert (False)&#10; +  where False = isinstance(None, dict)">chat = None, bad = 'null'
+
+    @pytest.mark.parametrize('bad', ['[]', 'null', '42'])
+    def test_chat_malformed_receipt_is_diagnostic(chat, bad):
+        libre.ROOT.mkdir();(libre.ROOT/'manifest.installed.json').write_text(bad)
+        status=libre.status()
+&gt;       assert isinstance(status, dict) and not status['running'] and status.get('error')
+E       assert (False)
+E        +  where False = isinstance(None, dict)
+
+IAM-OS/tests/test_audit_v64.py:71: AssertionError</failure></testcase><testcase classname="test_audit_v64" name="test_chat_malformed_receipt_is_diagnostic[42]" time="0.002"><failure message="assert (False)&#10; +  where False = isinstance(42, dict)">chat = None, bad = '42'
+
+    @pytest.mark.parametrize('bad', ['[]', 'null', '42'])
+    def test_chat_malformed_receipt_is_diagnostic(chat, bad):
+        libre.ROOT.mkdir();(libre.ROOT/'manifest.installed.json').write_text(bad)
+        status=libre.status()
+&gt;       assert isinstance(status, dict) and not status['running'] and status.get('error')
+E       assert (False)
+E        +  where False = isinstance(42, dict)
+
+IAM-OS/tests/test_audit_v64.py:71: AssertionError</failure></testcase><testcase classname="test_audit_v64" name="test_broker_kills_descendant_group_after_leader_exits" time="0.001"><failure message="assert [] == [(12345, &lt;Sig....SIGKILL: 9&gt;)]&#10;  &#10;  Right contains one more item: (12345, &lt;Signals.SIGKILL: 9&gt;)&#10;  Use -v to get more diff">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a81ab6f60&gt;
+
+    def test_broker_kills_descendant_group_after_leader_exits(monkeypatch):
+        module=broker();calls=[]
+        monkeypatch.setattr(module.os, 'killpg', lambda *args: calls.append(args))
+        module._kill_group(SimpleNamespace(pid=12345,poll=lambda:0), signal.SIGKILL)
+&gt;       assert calls == [(12345, signal.SIGKILL)]
+E       assert [] == [(12345, &lt;Sig....SIGKILL: 9&gt;)]
+E         
+E         Right contains one more item: (12345, &lt;Signals.SIGKILL: 9&gt;)
+E         Use -v to get more diff
+
+IAM-OS/tests/test_audit_v64.py:77: AssertionError</failure></testcase><testcase classname="test_audit_v64" name="test_broker_sets_client_io_deadline" time="0.001"><failure message="assert ([])">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a81ab4320&gt;
+
+    def test_broker_sets_client_io_deadline(monkeypatch):
+        module=broker();timeouts=[]
+        class Connection:
+            def settimeout(self, value):timeouts.append(value)
+            def recv(self, size):raise TimeoutError('idle')
+            def sendall(self, value):pass
+            def close(self):pass
+        monkeypatch.setattr(module, '_peer_uid', lambda c: 1000)
+        module._handle(Connection(),1000)
+&gt;       assert timeouts and 0 &lt; timeouts[0] &lt;= 30
+E       assert ([])
+
+IAM-OS/tests/test_audit_v64.py:88: AssertionError</failure></testcase><testcase classname="test_audit_v64" name="test_cache_corrupt_configuration_fails_closed[[]]" time="0.001"><failure message="TypeError: 'list' object is not a mapping">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-1/test_cache_corrupt_configurati0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a81ab6090&gt;
+raw = '[]'
+
+    @pytest.mark.parametrize('raw', ['[]', 'null', '"wrong"'])
+    def test_cache_corrupt_configuration_fails_closed(tmp_path, monkeypatch, raw):
+        path=tmp_path/'cache.json';path.write_text(raw);monkeypatch.setattr(cache,'CONFIG',path)
+&gt;       assert not cache.config()['enabled']
+                   ^^^^^^^^^^^^^^
+
+IAM-OS/tests/test_audit_v64.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def config():
+&gt;    try:return {**{'enabled':False,'path':'/var/cache/aim-os/coordinator-kv','max_bytes':8*1024**3,'ttl_seconds':86400},**json.loads(CONFIG.read_text())}
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    TypeError: 'list' object is not a mapping
+
+audit-runtime/aim_mesh/cache_v56.py:14: TypeError</failure></testcase><testcase classname="test_audit_v64" name="test_cache_corrupt_configuration_fails_closed[null]" time="0.001"><failure message="TypeError: 'NoneType' object is not a mapping">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-1/test_cache_corrupt_configurati1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a81ab7170&gt;
+raw = 'null'
+
+    @pytest.mark.parametrize('raw', ['[]', 'null', '"wrong"'])
+    def test_cache_corrupt_configuration_fails_closed(tmp_path, monkeypatch, raw):
+        path=tmp_path/'cache.json';path.write_text(raw);monkeypatch.setattr(cache,'CONFIG',path)
+&gt;       assert not cache.config()['enabled']
+                   ^^^^^^^^^^^^^^
+
+IAM-OS/tests/test_audit_v64.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def config():
+&gt;    try:return {**{'enabled':False,'path':'/var/cache/aim-os/coordinator-kv','max_bytes':8*1024**3,'ttl_seconds':86400},**json.loads(CONFIG.read_text())}
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    TypeError: 'NoneType' object is not a mapping
+
+audit-runtime/aim_mesh/cache_v56.py:14: TypeError</failure></testcase><testcase classname="test_audit_v64" name="test_cache_corrupt_configuration_fails_closed[&quot;wrong&quot;]" time="0.001"><failure message="TypeError: 'str' object is not a mapping">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-1/test_cache_corrupt_configurati2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a819981a0&gt;
+raw = '"wrong"'
+
+    @pytest.mark.parametrize('raw', ['[]', 'null', '"wrong"'])
+    def test_cache_corrupt_configuration_fails_closed(tmp_path, monkeypatch, raw):
+        path=tmp_path/'cache.json';path.write_text(raw);monkeypatch.setattr(cache,'CONFIG',path)
+&gt;       assert not cache.config()['enabled']
+                   ^^^^^^^^^^^^^^
+
+IAM-OS/tests/test_audit_v64.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def config():
+&gt;    try:return {**{'enabled':False,'path':'/var/cache/aim-os/coordinator-kv','max_bytes':8*1024**3,'ttl_seconds':86400},**json.loads(CONFIG.read_text())}
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    TypeError: 'str' object is not a mapping
+
+audit-runtime/aim_mesh/cache_v56.py:14: TypeError</failure></testcase><testcase classname="test_audit_v64" name="test_cache_rejects_unsafe_persisted_path" time="0.001"><failure message="assert not True">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-1/test_cache_rejects_unsafe_pers0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a81ab7380&gt;
+
+    def test_cache_rejects_unsafe_persisted_path(tmp_path, monkeypatch):
+        path=tmp_path/'cache.json';path.write_text(json.dumps({'enabled':True,'path':'/etc'}));monkeypatch.setattr(cache,'CONFIG',path)
+&gt;       assert not cache.config()['enabled']
+E       assert not True
+
+IAM-OS/tests/test_audit_v64.py:97: AssertionError</failure></testcase><testcase classname="test_audit_v64" name="test_cache_lookup_rejects_equal_length_corruption" time="0.001"><failure message="AssertionError: assert (PosixPath('/tmp/pytest-of-agent/pytest-1/test_cache_lookup_rejects_equa0/406ec443ca5bec231359a03eccd71b04db0f81909497d5da2943f2c87d9b0323.bin'), {'size': 8, 'sha256': '0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5'}) is None&#10;[+4 more lines; full report in element text]">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-1/test_cache_lookup_rejects_equa0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a81ab6360&gt;
+
+    def test_cache_lookup_rejects_equal_length_corruption(tmp_path, monkeypatch):
+        monkeypatch.setattr(cache, 'config', lambda:{'enabled':True,'path':str(tmp_path),'max_bytes':1024,'ttl_seconds':60})
+        key=cache.digest(['scope',{},[{'role':'user','content':'hello'}],{}]);path=tmp_path/(key+'.bin')
+        path.write_bytes(b'corrupt!');path.with_suffix('.json').write_text(json.dumps({'size':8,'sha256':hashlib.sha256(b'original').hexdigest()}))
+&gt;       assert cache.SnapshotCache().lookup('scope',{},[{'role':'user','content':'hello'}],{}) is None
+E       AssertionError: assert (PosixPath('/tmp/pytest-of-agent/pytest-1/test_cache_lookup_rejects_equa0/406ec443ca5bec231359a03eccd71b04db0f81909497d5da2943f2c87d9b0323.bin'), {'size': 8, 'sha256': '0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5'}) is None
+E        +  where (PosixPath('/tmp/pytest-of-agent/pytest-1/test_cache_lookup_rejects_equa0/406ec443ca5bec231359a03eccd71b04db0f81909497d5da2943f2c87d9b0323.bin'), {'size': 8, 'sha256': '0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5'}) = lookup('scope', {}, [{'role': 'user', 'content': 'hello'}], {})
+E        +    where lookup = &lt;aim_mesh.cache_v56.SnapshotCache object at 0x7f2a81ab6660&gt;.lookup
+E        +      where &lt;aim_mesh.cache_v56.SnapshotCache object at 0x7f2a81ab6660&gt; = &lt;class 'aim_mesh.cache_v56.SnapshotCache'&gt;()
+E        +        where &lt;class 'aim_mesh.cache_v56.SnapshotCache'&gt; = cache.SnapshotCache
+
+IAM-OS/tests/test_audit_v64.py:103: AssertionError</failure></testcase><testcase classname="test_audit_v64" name="test_model_inventory_skips_malformed_manifest[[]]" time="0.002"><failure message="AttributeError: 'list' object has no attribute 'get'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-1/test_model_inventory_skips_mal0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a81ab56d0&gt;
+raw = '[]'
+
+    @pytest.mark.parametrize('raw',['[]','null','{"layers":[null]}'])
+    def test_model_inventory_skips_malformed_manifest(tmp_path, monkeypatch, raw):
+        monkeypatch.setattr(models,'ROOT',tmp_path)
+        path=models.manifest('fixture');path.parent.mkdir(parents=True);path.write_text(raw)
+&gt;       assert models.inventory()==[]
+               ^^^^^^^^^^^^^^^^^^
+
+IAM-OS/tests/test_audit_v64.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def inventory():
+        out=[];base=ROOT/'manifests'/'registry.ollama.ai'
+        for path in base.glob('*/*/*'):
+            if not path.is_file() or path.is_symlink():continue
+            ns,model,tag=path.relative_to(base).parts
+            try:
+&gt;               data=json.loads(path.read_text());size=sum(int(x.get('size',0)) for x in data.get('layers',[]))
+                                                                                         ^^^^^^^^
+E               AttributeError: 'list' object has no attribute 'get'
+
+audit-runtime/aim_mesh/model_store_v59.py:89: AttributeError</failure></testcase><testcase classname="test_audit_v64" name="test_model_inventory_skips_malformed_manifest[null]" time="0.002"><failure message="AttributeError: 'NoneType' object has no attribute 'get'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-1/test_model_inventory_skips_mal1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a81ab7350&gt;
+raw = 'null'
+
+    @pytest.mark.parametrize('raw',['[]','null','{"layers":[null]}'])
+    def test_model_inventory_skips_malformed_manifest(tmp_path, monkeypatch, raw):
+        monkeypatch.setattr(models,'ROOT',tmp_path)
+        path=models.manifest('fixture');path.parent.mkdir(parents=True);path.write_text(raw)
+&gt;       assert models.inventory()==[]
+               ^^^^^^^^^^^^^^^^^^
+
+IAM-OS/tests/test_audit_v64.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def inventory():
+        out=[];base=ROOT/'manifests'/'registry.ollama.ai'
+        for path in base.glob('*/*/*'):
+            if not path.is_file() or path.is_symlink():continue
+            ns,model,tag=path.relative_to(base).parts
+            try:
+&gt;               data=json.loads(path.read_text());size=sum(int(x.get('size',0)) for x in data.get('layers',[]))
+                                                                                         ^^^^^^^^
+E               AttributeError: 'NoneType' object has no attribute 'get'
+
+audit-runtime/aim_mesh/model_store_v59.py:89: AttributeError</failure></testcase><testcase classname="test_audit_v64" name="test_model_inventory_skips_malformed_manifest[{&quot;layers&quot;:[null]}]" time="0.002"><failure message="AttributeError: 'NoneType' object has no attribute 'get'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-1/test_model_inventory_skips_mal2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f2a81ac60f0&gt;
+raw = '{"layers":[null]}'
+
+    @pytest.mark.parametrize('raw',['[]','null','{"layers":[null]}'])
+    def test_model_inventory_skips_malformed_manifest(tmp_path, monkeypatch, raw):
+        monkeypatch.setattr(models,'ROOT',tmp_path)
+        path=models.manifest('fixture');path.parent.mkdir(parents=True);path.write_text(raw)
+&gt;       assert models.inventory()==[]
+               ^^^^^^^^^^^^^^^^^^
+
+IAM-OS/tests/test_audit_v64.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+audit-runtime/aim_mesh/model_store_v59.py:89: in inventory
+    data=json.loads(path.read_text());size=sum(int(x.get('size',0)) for x in data.get('layers',[]))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = &lt;list_iterator object at 0x7f2a81ac5c90&gt;
+
+&gt;   data=json.loads(path.read_text());size=sum(int(x.get('size',0)) for x in data.get('layers',[]))
+                                                   ^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'get'
+
+audit-runtime/aim_mesh/model_store_v59.py:89: AttributeError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""AIM OS HF25: read-only, secret-safe Open WebUI disconnect triage.
+
+This tool never writes configuration, restarts units, or prints secrets/chat text.
+Run as root for kernel/service records. JSON output is safe for initial sharing,
+though network addresses and software versions may still be sensitive.
+"""
+from __future__ import annotations
+import argparse, datetime, json, os, re, socket, subprocess, urllib.error, urllib.request
+from pathlib import Path
+
+ENV_FILE=Path('/etc/aim-os/open-webui.env')
+DOCKER_NAME='aimapp-open-webui'
+SERVICE='aim-os-open-webui.service'
+REPORT_SCHEMA='aim.openwebui.diagnostics.v25'
+CATEGORIES={
+    'out_of_memory': re.compile(r'out.of.memory|\boom[- ]kill|\boom_kill|memory cgroup out of memory|killed process',re.I),
+    'crash': re.compile(r'traceback|segmentation fault|core.dump|fatal error|worker failed|exception',re.I),
+    'websocket': re.compile(r'websocket|socket\.io|connect_error|origin is not an accepted|ping timeout|invalid transport',re.I),
+    'proxy_timeout': re.compile(r'upstream timed out|gateway timeout|proxy read timeout|connection reset by peer|broken pipe',re.I),
+    'restart': re.compile(r'(stopping|stopped|starting|started).*open.webui|main process exited|scheduled restart job',re.I),
+}
+
+
+def cmd(args: list[str], seconds: int = 8) -> tuple[int, str]:
+    try:
+        p=subprocess.run(args,capture_output=True,text=True,timeout=seconds,check=False)
+        return p.returncode,p.stdout
+    except (FileNotFoundError,subprocess.TimeoutExpired,OSError):
+        return 127,''
+
+
+def native_status() -> dict:
+    keys=['ActiveState','SubState','Result','NRestarts','ExecMainCode','ExecMainStatus',
+          'ExecMainStartTimestamp','MemoryCurrent','MemoryPeak','ControlGroup']
+    rc,out=cmd(['systemctl','show',SERVICE,'--no-pager','--property='+','.join(keys)])
+    if rc:return {'installed':False}
+    values=dict(line.split('=',1) for line in out.splitlines() if '=' in line)
+    present=bool(values.get('ControlGroup') or values.get('ExecMainStartTimestamp'))
+    cgroup=values.pop('ControlGroup','')
+    result={'installed':present, **{k:values.get(k,'') for k in keys if k!='ControlGroup'}}
+    if cgroup.startswith('/') and '..' not in cgroup.split('/'):
+        path=Path('/sys/fs/cgroup')/cgroup.lstrip('/')/'memory.events'
+        try:
+            result['cgroup_memory_events']={k:int(v) for k,v in
+              (line.split() for line in path.read_text().splitlines()) if k in {'oom','oom_kill','max','high'}}
+        except (OSError,ValueError):pass
+    return result
+
+
+def docker_status() -> dict:
+    rc,out=cmd(['docker','inspect','--format','{{json .State}}',DOCKER_NAME])
+    if rc:return {'installed':False}
+    try:state=json.loads(out)
+    except (ValueError,TypeError):return {'installed':True,'inspect':'invalid-state'}
+    # Never inspect or print Config.Env: it may include bearer and session keys.
+    allowed=('Status','Running','Restarting','OOMKilled','ExitCode','StartedAt','FinishedAt','Health')
+    val={k:state.get(k) for k in allowed if k in state}
+    if isinstance(val.get('Health'),dict):
+        val['Health']={'Status':val['Health'].get('Status'),'FailingStreak':val['Health'].get('FailingStreak')}
+    rc,out=cmd(['docker','inspect','--format','{{.RestartCount}}',DOCKER_NAME])
+    if rc==0:
+        try:val['RestartCount']=int(out.strip())
+        except ValueError:pass
+    return {'installed':True,**val}
+
+
+def env_flags() -> dict:
+    try:
+        content=ENV_FILE.read_text(encoding='utf-8')
+    except OSError:return {'installed':False}
+    data={}
+    for line in content.splitlines():
+        if '=' in line and not line.startswith('#'):
+            k,v=line.split('=',1)
+            data[k]=v
+    public=('UVICORN_WORKERS','ENABLE_WEBSOCKET_SUPPORT','WEBSOCKET_MANAGER',
+            'ENABLE_BASE_MODELS_CACHE','MODELS_CACHE_TTL','RESET_CONFIG_ON_START',
+            'WEBUI_AUTH_COOKIE_SECURE','WEBUI_SESSION_COOKIE_SECURE',
+            'WEBUI_AUTH_COOKIE_SAME_SITE','WEBUI_SESSION_COOKIE_SAME_SITE')
+    return {'installed':True,'flags':{k:data[k] for k in public if k in data},
+            'webui_url_configured':bool(data.get('WEBUI_URL')),
+            'cors_allow_origin_configured':bool(data.get('CORS_ALLOW_ORIGIN')),
+            'stable_secret_configured':bool(data.get('WEBUI_SECRET_KEY')),
+            'redis_url_configured':bool(data.get('REDIS_URL'))}
+
+
+def probe(path: str) -> dict:
+    url='http://127.0.0.1:8080'+path
+    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(urllib.request.Request(url,headers={'User-Agent':'AIM-OS-HF25-ReadOnly-Diagnostics'}),timeout=4) as resp:
+            return {'status':resp.status,'reachable':True}
+    except urllib.error.HTTPError as exc:
+        return {'status':exc.code,'reachable':True}
+    except (OSError,urllib.error.URLError) as exc:
+        return {'reachable':False,'error_type':type(exc).__name__}
+
+
+def classify_journal(unit: str | None, since: str) -> dict:
+    args=['journalctl','--no-pager','--since',since,'-n','2500','-o','json','--output-fields=MESSAGE,__REALTIME_TIMESTAMP']
+    if unit:args+=['-u',unit]
+    else:args+=['-k']
+    rc,raw=cmd(args,seconds=12)
+    out={'available':rc==0,'sample_limit':2500,'categories':{k:0 for k in CATEGORIES},'first_event':{},'last_event':{}}
+    if rc:return out
+    for line in raw.splitlines():
+        try:event=json.loads(line)
+        except ValueError:continue
+        msg=str(event.get('MESSAGE') or '')
+        timestamp=event.get('__REALTIME_TIMESTAMP')
+        try:stamp=datetime.datetime.fromtimestamp(int(timestamp)/1_000_000,datetime.timezone.utc).isoformat()
+        except (ValueError,TypeError,OverflowError):stamp=''
+        for key,pattern in CATEGORIES.items():
+            if not pattern.search(msg):continue
+            out['categories'][key]+=1
+            if stamp:
+                out['first_event'].setdefault(key,stamp)
+                out['last_event'][key]=stamp
+    # Messages are intentionally omitted to avoid leaking user chat content.
+    return out
+
+
+def collect(since='-2 hours') -> dict:
+    return {'schema':REPORT_SCHEMA,
+            'collected_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            'native_service':native_status(),'docker_container':docker_status(),
+            'native_configuration':env_flags(),
+            'http':{'health':probe('/health'),'ready':probe('/ready')},
+            'journal':classify_journal(SERVICE,since),
+            'kernel':classify_journal(None,since),
+            'interpretation':{
+                'native_and_docker_installed':None,
+                'notes':['HTTP /health can pass while the browser WebSocket is failing.',
+                         'Check browser DevTools Network > WS for /ws/socket.io status and close code.',
+                         'Inspect reverse-proxy Upgrade/Connection headers, read timeouts and TLS/CORS origin.',
+                         'If OOMKilled or cgroup oom_kill is positive, investigate memory before restart policies.']}}
+
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--since',default='-2 hours',help='journalctl time expression (default: -2 hours)')
+    ap.add_argument('--output',type=Path,help='optional local JSON path (created with mode 0600)')
+    args=ap.parse_args()
+    result=collect(args.since)
+    result['interpretation']['native_and_docker_installed']=(
+        result['native_service']['installed'] and result['docker_container']['installed'])
+    body=json.dumps(result,indent=2,sort_keys=True)+'\n'
+    if args.output:
+        flags=os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'O_NOFOLLOW',0)
+        fd=os.open(str(args.output),flags,0o600)
+        with os.fdopen(fd,'w',encoding='utf-8') as stream:stream.write(body)
+        print('Wrote redacted diagnostic report:',args.output)
+    else:print(body,end='')
+
+if __name__=='__main__':main()

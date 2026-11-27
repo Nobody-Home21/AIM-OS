@@ -1,0 +1,81 @@
+{
+  "schema": "aim-hardware-enablement-catalog-v01",
+  "catalog_version": 1,
+  "policy": {
+    "plane": "maintenance",
+    "inventory_requires_network": false,
+    "network_failure_blocks_os": false,
+    "package_manager_busy_behavior": "defer",
+    "active_compute_behavior": "defer-disruptive-maintenance",
+    "auto_reboot": false,
+    "secure_boot_disable_allowed": false,
+    "retry_seconds": 180,
+    "retry_jitter_seconds": 45,
+    "signed_offline_packs": true,
+    "scheduler_requires_verified_accelerator": true,
+    "untrusted_driver_downloads_allowed": false
+  },
+  "package_managers": {
+    "apt": {
+      "inventory": ["pciutils", "usbutils", "dmidecode", "ethtool", "mokutil"],
+      "firmware": ["linux-firmware", "firmware-linux", "firmware-linux-nonfree"],
+      "intel_microcode": ["intel-microcode"],
+      "amd_microcode": ["amd64-microcode"],
+      "kernel_extra_modules": ["linux-modules-extra-${kernel}", "linux-modules-extra-generic"]
+    },
+    "dnf": {
+      "inventory": ["pciutils", "usbutils", "dmidecode", "ethtool", "mokutil"],
+      "firmware": ["linux-firmware"],
+      "intel_microcode": ["microcode_ctl"],
+      "amd_microcode": ["microcode_ctl"],
+      "kernel_extra_modules": ["kernel-modules-extra-${kernel}", "kernel-modules-extra"]
+    }
+  },
+  "accelerator_backends": {
+    "nvidia": {
+      "preference": ["cuda", "cpu"],
+      "driver_candidates_apt": ["ubuntu-drivers-recommended", "nvidia-driver"],
+      "driver_candidates_dnf": ["akmod-nvidia", "xorg-x11-drv-nvidia"],
+      "toolkit_candidates_apt": ["nvidia-cuda-toolkit", "cuda-toolkit"],
+      "toolkit_candidates_dnf": ["cuda-toolkit"],
+      "verification": ["kernel-driver", "nvidia-smi", "llama-list-devices"]
+    },
+    "amd": {
+      "preference": ["hip", "vulkan", "cpu"],
+      "hip_candidates_apt": ["rocm-hip-sdk", "rocm-hip-runtime-devel", "hipcc"],
+      "hip_candidates_dnf": ["rocm-hip-devel", "rocm-hip-runtime-devel"],
+      "verification": ["amdgpu", "amd-smi-or-rocm-smi-or-rocminfo", "llama-list-devices"]
+    },
+    "intel": {
+      "preference": ["sycl", "vulkan", "cpu"],
+      "sycl_candidates_apt": ["intel-oneapi-compiler-dpcpp-cpp", "intel-oneapi-runtime-dpcpp-cpp"],
+      "sycl_candidates_dnf": ["intel-oneapi-compiler-dpcpp-cpp"],
+      "verification": ["i915-or-xe", "sycl-ls-or-vulkaninfo", "llama-list-devices"]
+    },
+    "processing_accelerator_npu": {
+      "preference": ["driver-only"],
+      "scheduler_admission": false,
+      "reason": "No AIM llama.cpp NPU backend is certified in v41; inventory and driver-gap remediation remain enabled."
+    }
+  },
+  "trusted_sources": [
+    "distribution repositories already configured by the operator/image",
+    "operator-configured trusted repositories and mirrors",
+    "AIM-signed hardware enablement packs"
+  ],
+  "offline_pack": {
+    "schema": "aim-hardware-pack-v01",
+    "signature": "RSA/ECDSA public-key signature verified by OpenSSL SHA-256",
+    "manifest_requires": ["pack_id", "compatibility", "files", "packages"],
+    "compatibility_requires": ["package_managers", "architectures", "os_ids"],
+    "every_payload_file_must_be_manifested": true,
+    "symlinks_hardlinks_devices_fifos_allowed": false
+  },
+  "activation_gates": [
+    "pci-enumeration",
+    "kernel-driver",
+    "vendor-userspace-functional-probe",
+    "managed-llama-backend-provenance",
+    "managed-llama-list-devices-functional-probe"
+  ]
+}

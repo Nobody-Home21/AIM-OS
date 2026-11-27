@@ -1,0 +1,72 @@
+{
+  "release": "r49 RC1 HF10 / application v59",
+  "application_payload_changed": false,
+  "confirmed_failure": "No space left on device during mmdebstrap package extraction under /tmp; exit 25",
+  "previous_runtime_checks": "passed in supplied Windows build log",
+  "resolver": "isolated signed APT download-only, empty private package status, no payload extraction",
+  "workspace": "private disk-backed Linux directory; no default /tmp",
+  "capacity": "archive-plan and per-filesystem checks for downloads/cache/output; free-inode checks",
+  "builder_suites": [
+    {
+      "file": "test-allocate-chroot-workdir.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-build-dependencies.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-build-runtime-bundle.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-build-storage.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-check-aim-installer-prereqs.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-publish-iso.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-role-selection.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-runtime-origin.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-slim-repo.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-target-chroot-preflight.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-validate-aim-payload.py",
+      "returncode": 0
+    }
+  ],
+  "real_apt_smoke": {
+    "suite": "trixie",
+    "requested": [
+      "hello"
+    ],
+    "downloaded_archives": 4,
+    "compressed_bytes": 3022012,
+    "host_dpkg_status_unchanged": true,
+    "private_status_empty": true,
+    "payload_not_extracted": true,
+    "workspace_with_spaces": true,
+    "signed_debian_repository": true,
+    "scope": "Real isolated APT smoke, not full ISO or complete GPU package profile"
+  },
+  "iso_build": "NOT_EXECUTED",
+  "windows_wsl_end_to_end": "NOT_EXECUTED",
+  "status": "source-qualified release candidate"
+}

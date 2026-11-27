@@ -1,0 +1,54 @@
+{
+  "release": "r49 RC1 HF9 / application v59",
+  "application_payload_changed": false,
+  "reported_failure": "runtime-version exits 127: libllama-server-impl.so cannot be found after successful build",
+  "original_library_build_step": "327/349: Linking CXX shared library bin/libllama-server-impl.so",
+  "reproduction": "same pinned native llama-server exits 127 with origin discovery blocked; scoped private LD_LIBRARY_PATH succeeds",
+  "original_failed_root_proc_inspected": false,
+  "loader_override_scope": "disposable build-chroot probes only; no installed/global override",
+  "elf_verification": "origin-only RPATH/RUNPATH and target-ABI closure before launch",
+  "builder_suites": [
+    {
+      "file": "test-allocate-chroot-workdir.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-build-dependencies.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-build-runtime-bundle.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-check-aim-installer-prereqs.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-publish-iso.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-role-selection.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-runtime-origin.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-target-chroot-preflight.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-validate-aim-payload.py",
+      "returncode": 0
+    }
+  ],
+  "native_loader_cases": 9,
+  "native_elf_files": 20,
+  "native_compile": "PASS Ubuntu ABI, pinned portable CPU/RPC/HTTPS",
+  "iso_build": "NOT_EXECUTED",
+  "windows_wsl_end_to_end": "NOT_EXECUTED",
+  "status": "source-qualified release candidate"
+}

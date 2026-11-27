@@ -1,0 +1,1192 @@
+diff --git a/core/aim-os-v05/bin/aim-os-node-helper-v05 b/core/aim-os-v05/bin/aim-os-node-helper-v05
+index 629a760..be900a1 100644
+--- a/core/aim-os-v05/bin/aim-os-node-helper-v05
++++ b/core/aim-os-v05/bin/aim-os-node-helper-v05
+@@ -35,6 +35,8 @@ AIM_ENV = Path('/etc/aim-mesh/aim.env')
+ INTERFACE_ROOT = Path('/opt/aim-os/interfaces')
+ AGENT_ROOT = Path('/var/lib/aim-os/agents')
+ AGENT_USER = 'aimagent'
++AGENT_CODE_ROOT = Path('/opt/aim-os/agent-apps')
++AGENT_BIN_ROOT = Path('/usr/local/bin')
+ LLAMA_MODEL_ROOT = MODEL_ROOT / 'llama.cpp'
+ LLAMA_MODEL_REGISTRY = LLAMA_MODEL_ROOT / 'registry.json'
+ LLAMA_HTTPS_MARKER = LLAMA_ROOT / '.aim-os-https-enabled'
+@@ -235,13 +237,14 @@ def ensure_uv() -> Path:
+ 
+ 
+ def wait_http(url: str, timeout_seconds: int = 60, *, accept_503: bool = False) -> bool:
+-    deadline = time.time() + max(1, timeout_seconds)
++    deadline = time.monotonic() + max(1, timeout_seconds)
++    client=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+     last = ''
+-    while time.time() < deadline:
++    while time.monotonic() < deadline:
+         try:
+-            with urllib.request.urlopen(url, timeout=3) as response:
++            with client.open(url, timeout=3) as response:
+                 code = int(getattr(response, 'status', 200) or 200)
+-                if 200 <= code < 500 or (accept_503 and code == 503):
++                if 200 <= code < 400 or (accept_503 and code == 503):
+                     return True
+         except urllib.error.HTTPError as exc:
+             last = f'HTTP {exc.code}'
+@@ -2136,34 +2139,32 @@ def _normalize_openwebui_to_broker(key_override=_KEY_OVERRIDE_UNSET) -> dict:
+         })
+         _atomic_text(env_file, ''.join(f'{k}={v}\n' for k,v in values.items()), mode=0o600); env_file.chmod(0o600)
+         if _service_active('aim-os-open-webui.service'):
+-            run(['systemctl','restart','aim-os-open-webui.service'],check=False)
+-            if wait_http('http://127.0.0.1:8080/',90):
+-                values['RESET_CONFIG_ON_START']='False'
+-                _atomic_text(env_file, ''.join(f'{k}={v}\n' for k,v in values.items()), mode=0o600); env_file.chmod(0o600)
++            run(['systemctl','restart','aim-os-open-webui.service'])
++            if not wait_http('http://127.0.0.1:8080/health',90):
++                raise RuntimeError('Open WebUI failed readiness after broker configuration change')
++            values['RESET_CONFIG_ON_START']='False'
++            _atomic_text(env_file, ''.join(f'{k}={v}\n' for k,v in values.items()), mode=0o600); env_file.chmod(0o600)
+         result['native']=True
+     # AIM Docker Open WebUI uses a bind-backed AIM app volume, so re-creating the
+     # container preserves data while allowing one startup to reset only persisted
+     # ConfigVar values to the new managed provider environment.
+     if command_exists('docker'):
+-        exists=subprocess.run(['docker','inspect','aimapp-open-webui'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
+-        if exists:
+-            data_dir=APP_ROOT/'open-webui'/'data'; data_dir.mkdir(parents=True,exist_ok=True)
+-            def run_container(reset: bool):
+-                run(['docker','rm','-f','aimapp-open-webui'],check=False)
+-                env_path=_private_docker_env_file({
+-                    'ENABLE_OLLAMA_API':'False', 'OLLAMA_BASE_URL':'', 'ENABLE_OPENAI_API':'True',
+-                    'OPENAI_API_BASE_URL':'http://127.0.0.1:7800/aim/v06/openai/v1', 'OPENAI_API_KEY':key,
+-                    'ENABLE_BASE_MODELS_CACHE':'False', 'MODELS_CACHE_TTL':'5',
+-                    'RESET_CONFIG_ON_START':'True' if reset else 'False',
+-                })
+-                try:
+-                    run(['docker','run','-d','--restart','unless-stopped','--name','aimapp-open-webui','--network','host',
+-                         '--env-file',str(env_path),'-v',f'{data_dir}:/app/backend/data','ghcr.io/open-webui/open-webui:main'])
+-                finally:
+-                    if env_path is not None: env_path.unlink(missing_ok=True)
+-            run_container(True)
+-            if wait_http('http://127.0.0.1:8080/',120):
+-                run_container(False)
++        info=_docker_inspect('aimapp-open-webui')
++        if info:
++            data_dir=APP_ROOT/'open-webui'/'data'
++            mounts=info.get('Mounts') or []
++            if any(row.get('Destination')=='/app/backend/data' and Path(row.get('Source',''))!=data_dir for row in mounts):
++                raise RuntimeError('Open WebUI has a nonstandard data mount; preserve and migrate it before managed reconfiguration')
++            original_env={row.split('=',1)[0]:row.split('=',1)[1] for row in (info.get('Config') or {}).get('Env',[]) if '=' in row}
++            image=info.get('Image') or (info.get('Config') or {}).get('Image')
++            if not image:raise RuntimeError('Installed Open WebUI image identity is unavailable')
++            for reset in (True,False):
++                values={**original_env,'ENABLE_OLLAMA_API':'False','OLLAMA_BASE_URL':'','ENABLE_OPENAI_API':'True',
++                    'OPENAI_API_BASE_URL':result['broker'],'OPENAI_API_KEY':key,'ENABLE_BASE_MODELS_CACHE':'False',
++                    'MODELS_CACHE_TTL':'5','RESET_CONFIG_ON_START':'True' if reset else 'False'}
++                app_install({'id':'open-webui','name':'Open WebUI','image':image,'ports':[],
++                    'env':values,'volumes':[{'name':'data','target':'/app/backend/data'}],
++                    'network_mode':'host','add_host_gateway':False},local_image=True)
+             result['docker']=True
+     return result
+ 
+@@ -2550,12 +2551,74 @@ def model_action(action: str, runtime: str, model: str) -> None:
+     fail('unsupported model action')
+ 
+ 
++def _activate_openwebui_native(install_root: Path, candidate: Path, env_file: Path, values: dict, unit: Path, unit_text: str) -> None:
++    name='aim-os-open-webui.service';link=install_root/'venv'
++    backup=install_root/('previous-'+secrets.token_hex(6))
++    old_env=_snapshot_text_file(env_file);old_unit=_snapshot_text_file(unit)
++    was_active=_service_active(name)
++    was_enabled=subprocess.run(['systemctl','is-enabled','--quiet',name],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
++    moved=published=False
++    try:
++        # All downloads, dependency installation and user-context preflight already passed.
++        if was_active:run(['systemctl','stop',name])
++        if link.exists() or link.is_symlink():os.replace(link,backup);moved=True
++        _atomic_binary_link(candidate,link);published=True
++        _atomic_text(env_file,''.join(f'{k}={v}\n' for k,v in values.items()),mode=0o600)
++        _atomic_text(unit,unit_text,mode=0o644)
++        run(['systemctl','daemon-reload']);run(['systemctl','enable','--now',name])
++        if not _service_active(name) or not wait_http('http://127.0.0.1:8080/health',120):
++            raise RuntimeError('Open WebUI replacement failed its service/HTTP health check')
++        values={**values,'RESET_CONFIG_ON_START':'False'}
++        _atomic_text(env_file,''.join(f'{k}={v}\n' for k,v in values.items()),mode=0o600)
++    except BaseException as exc:
++        errors=[]
++        try:run(['systemctl','stop',name])
++        except BaseException as e:errors.append('stop: '+type(e).__name__)
++        try:
++            if published:link.unlink(missing_ok=True)
++            if moved:os.replace(backup,link)
++            _restore_text_file(env_file,old_env,mode=0o600)
++            _restore_text_file(unit,old_unit,mode=0o644)
++            run(['systemctl','daemon-reload'])
++            run(['systemctl','enable' if was_enabled else 'disable',name])
++            if was_active:run(['systemctl','start',name])
++        except BaseException as e:errors.append('restore: '+type(e).__name__)
++        if errors:raise RuntimeError('Open WebUI activation failed; rollback needs attention: '+', '.join(errors)) from exc
++        raise
++    # Code cleanup only; data_root and the persistent secret file are retained.
++    if moved:
++        try:
++            old_release=backup.resolve().parent if backup.is_symlink() else None
++            if backup.is_symlink():backup.unlink()
++            elif backup.is_dir():shutil.rmtree(backup)
++            else:backup.unlink(missing_ok=True)
++            if old_release is not None and old_release.parent==install_root/'releases' and old_release!=candidate.parent:
++                shutil.rmtree(old_release,ignore_errors=True)
++        except OSError:
++            print('WARNING: Open WebUI is healthy; previous code retained for manual cleanup:',backup)
++
++
+ def install_open_webui_native() -> None:
++    require_role('coordinator','Interface installation')
++    install_root=INTERFACE_ROOT/'open-webui'
++    release=install_root/'releases'/secrets.token_hex(8)
++    candidate=release/'venv'
++    try:_install_open_webui_native_staged(candidate)
++    except BaseException:
++        # A failed stage must never clear the published venv or persistent app data.
++        current=install_root/'venv'
++        if not current.is_symlink() or current.resolve()!=candidate:
++            shutil.rmtree(release,ignore_errors=True)
++        raise
++
++
++def _install_open_webui_native_staged(candidate: Path) -> None:
+     require_role('coordinator', 'Interface installation')
+     _ensure_coordinator_unit()
+     uv = ensure_uv()
+     install_root = INTERFACE_ROOT / 'open-webui'
+-    venv = install_root / 'venv'
++    venv = candidate
++    venv.parent.mkdir(parents=True,exist_ok=True)
+     data_root = APP_ROOT / 'open-webui-native'
+     config_root = Path('/etc/aim-os')
+     env_file = config_root / 'open-webui.env'
+@@ -2578,7 +2641,6 @@ def install_open_webui_native() -> None:
+     OPENWEBUI_CACHE_ROOT.mkdir(parents=True, exist_ok=True)
+     config_root.mkdir(parents=True, exist_ok=True)
+     run(['chown', '-R', 'aimwebui:aimwebui', str(OPENWEBUI_CACHE_ROOT)], check=False)
+-    run(['systemctl', 'stop', 'aim-os-open-webui.service'], check=False)
+ 
+     # Never place the managed Python under /root. The 0.5.7 installer ran uv as
+     # root using uv's default Python install directory; a venv can then point at a
+@@ -2610,7 +2672,7 @@ def install_open_webui_native() -> None:
+     if safe_python is None or not safe_python.is_file():
+         fail(f'Refusing Open WebUI interpreter outside /opt/aim-os/python: {python311}', 1)
+ 
+-    run([str(uv), '--no-config', 'venv', '--clear', '--no-project', '--no-python-downloads',
++    run([str(uv), '--no-config', 'venv', '--no-project', '--no-python-downloads',
+          '--python', str(safe_python), str(venv)], env=uv_env)
+     run([str(uv), '--no-config', 'pip', 'install', '--python', str(venv / 'bin/python'),
+          '--upgrade', 'open-webui'], env=uv_env)
+@@ -2658,24 +2720,14 @@ def install_open_webui_native() -> None:
+         'MODELS_CACHE_TTL': '5',
+         'RESET_CONFIG_ON_START': 'True',
+     })
+-    _atomic_text(env_file, ''.join(f'{k}={v}\n' for k, v in existing.items()), mode=0o600)
+-    env_file.chmod(0o600)
+-
+     unit = Path('/etc/systemd/system/aim-os-open-webui.service')
+-    _atomic_text(unit, '[Unit]\nDescription=AIM OS Open WebUI (native)\nAfter=network-online.target aim-os-privileged-broker.service\nWants=network-online.target aim-os-privileged-broker.service\n\n'
++    unit_text = ('[Unit]\nDescription=AIM OS Open WebUI (native)\nAfter=network-online.target aim-os-privileged-broker.service\nWants=network-online.target aim-os-privileged-broker.service\n\n'
+         '[Service]\nType=simple\nUser=aimwebui\nGroup=aimwebui\nWorkingDirectory=/var/lib/aim-os/apps/open-webui-native\n'
+         'EnvironmentFile=/etc/aim-os/open-webui.env\n'
+-        f'ExecStart={venv / "bin/open-webui"} serve --port 8080\nRestart=on-failure\nRestartSec=5\nNoNewPrivileges=true\nPrivateTmp=true\n'
++        f'ExecStart={install_root / "venv/bin/open-webui"} serve --port 8080\nRestart=on-failure\nRestartSec=5\nNoNewPrivileges=true\nPrivateTmp=true\n'
+         'ProtectSystem=full\nReadWritePaths=/var/lib/aim-os/apps/open-webui-native /var/cache/aim-os/open-webui\n\n'
+-        '[Install]\nWantedBy=multi-user.target\n', mode=0o644)
+-    run(['systemctl', 'daemon-reload'])
+-    run(['systemctl', 'enable', '--now', 'aim-os-open-webui.service'], check=False)
+-    if not wait_http('http://127.0.0.1:8080/', 120):
+-        service_diagnostics('aim-os-open-webui.service', 160)
+-        fail('Open WebUI installation completed but the service did not become reachable on port 8080. See job log diagnostics above.', 1)
+-    existing['RESET_CONFIG_ON_START'] = 'False'
+-    _atomic_text(env_file, ''.join(f'{k}={v}\n' for k, v in existing.items()), mode=0o600)
+-    env_file.chmod(0o600)
++        '[Install]\nWantedBy=multi-user.target\n')
++    _activate_openwebui_native(install_root,venv,env_file,existing,unit,unit_text)
+     print('OPEN_WEBUI_NATIVE_READY http://127.0.0.1:8080')
+ 
+ 
+@@ -2727,34 +2779,67 @@ def _write_managed_agent_broker_env() -> Path:
+ 
+ 
+ def install_agent(name: str) -> None:
+-    require_role('coordinator', 'Agent installation')
+-    ensure_agent_user()
+-    pkg_install(['curl', 'ca-certificates', 'git'])
+-    if name == 'openclaw':
+-        with tempfile.NamedTemporaryFile(prefix='openclaw-install-', suffix='.sh', delete=False) as f:
+-            script = f.name
++    require_role('coordinator','Agent installation')
++    if name not in {'openclaw','hermes'}:fail('unsupported agent')
++    wrapper=AGENT_BIN_ROOT/name
++    found=shutil.which(name)
++    if found:
++        try:owned='# AIM_OS_MANAGED_AGENT_V65' in Path(found).read_text()
++        except (OSError,UnicodeError):owned=False
++        if not owned:fail('Existing '+name+' CLI is externally managed; remove its program through its original package manager before a managed install. User state is preserved.',1)
++    ensure_agent_user();pkg_install(['curl','ca-certificates','git'])
++    pkg_install(['xz-utils'] if command_exists('apt-get') else ['xz'])
++    owner=AGENT_CODE_ROOT/name;candidate=owner/('code-'+secrets.token_hex(8))
++    candidate.mkdir(parents=True,exist_ok=False)
++    for directory in (AGENT_CODE_ROOT.parent,AGENT_CODE_ROOT,owner,candidate):directory.chmod(0o755)
++    old_wrapper=_snapshot_text_file(wrapper);old_manifest=_snapshot_text_file(owner/'manifest.installed.json')
++    unit='aim-os-'+name+'.service';was_active=_service_active(unit);published=False
++    script=None
++    try:
++        fd,script=tempfile.mkstemp(prefix=name+'-install-',suffix='.sh');os.close(fd)
++        url='https://openclaw.ai/install-cli.sh' if name=='openclaw' else 'https://hermes-agent.nousresearch.com/install.sh'
++        run(['curl','--proto','=https','--tlsv1.2','--connect-timeout','20','--max-time','180','-fsSL',url,'-o',script])
++        env={**os.environ,'HOME':str(AGENT_ROOT),'HERMES_HOME':str(AGENT_ROOT/'hermes'),
++             'UV_PYTHON_INSTALL_DIR':str(AIM_PYTHON_ROOT),'UV_CACHE_DIR':'/var/cache/aim-os/uv'}
++        if name=='openclaw':
++            run(['bash',script,'--prefix',str(candidate),'--no-onboard'],env=env)
++            choices=[candidate/'bin/openclaw']
++        else:
++            source=candidate/'source'
++            run(['bash',script,'--dir',str(source),'--hermes-home',str(AGENT_ROOT/'hermes'),
++                 '--skip-setup','--non-interactive','--skip-browser'],env=env)
++            choices=[source/'.hermes/bin/hermes',source/'.venv/bin/hermes',source/'venv/bin/hermes']
++        binary=next((p for p in choices if p.is_file()),None)
++        if binary is None:raise RuntimeError(name+' installer completed without its expected CLI')
++        run(['chmod','-R','a+rX',str(candidate)])
++        if AIM_PYTHON_ROOT.is_dir():run(['chmod','-R','a+rX',str(AIM_PYTHON_ROOT)])
++        run(['chown','-R',AGENT_USER+':'+AGENT_USER,str(AGENT_ROOT)])
++        run(['runuser','-u',AGENT_USER,'--','env','HOME='+str(AGENT_ROOT),'HERMES_HOME='+str(AGENT_ROOT/'hermes'),str(binary),'--help'])
++        import shlex
++        text='#!/bin/sh\n# AIM_OS_MANAGED_AGENT_V65\nexport PATH='+shlex.quote(str(candidate/'bin'))+':"$PATH"\nexec '+shlex.quote(str(binary))+' "$@"\n'
++        _atomic_text(wrapper,text,mode=0o755);published=True
++        if was_active:
++            run(['systemctl','restart',unit])
++            if not _service_active(unit):raise RuntimeError(name+' did not restart after the managed update')
++        _atomic_text(owner/'manifest.installed.json',json.dumps({'id':name,'code_path':str(candidate),'binary':str(binary),'data_preserved':True}),mode=0o644)
++    except BaseException as exc:
+         try:
+-            run(['curl', '--proto', '=https', '--tlsv1.2', '-fsSL', 'https://openclaw.ai/install.sh', '-o', script])
+-            run(['bash', script, '--no-onboard'])
+-        finally:
+-            Path(script).unlink(missing_ok=True)
+-        print('NEXT: sudo -u aimagent -H openclaw onboard')
+-        return
+-    if name == 'hermes':
+-        if command_exists('apt-get'):
+-            pkg_install(['xz-utils'])
+-        with tempfile.NamedTemporaryFile(prefix='hermes-install-', suffix='.sh', delete=False) as f:
+-            script = f.name
++            if published:_restore_text_file(wrapper,old_wrapper,mode=0o755)
++            _restore_text_file(owner/'manifest.installed.json',old_manifest,mode=0o644)
++            if published and was_active:run(['systemctl','restart',unit])
++        except BaseException as rollback:
++            raise RuntimeError(name+' install failed; rollback needs attention: '+type(rollback).__name__) from exc
++        shutil.rmtree(candidate,ignore_errors=True)
++        raise
++    finally:
++        if script:Path(script).unlink(missing_ok=True)
++    if old_manifest[0]:
+         try:
+-            run(['curl', '--proto', '=https', '--tlsv1.2', '-fsSL', 'https://hermes-agent.nousresearch.com/install.sh', '-o', script])
+-            env = dict(os.environ); env['HERMES_HOME'] = str(AGENT_ROOT / 'hermes')
+-            run(['bash', script, '--skip-setup', '--non-interactive', '--skip-browser', '--hermes-home', str(AGENT_ROOT / 'hermes')], env=env)
+-        finally:
+-            Path(script).unlink(missing_ok=True)
+-        run(['chown', '-R', f'{AGENT_USER}:{AGENT_USER}', str(AGENT_ROOT / 'hermes')], check=False)
+-        print('NEXT: sudo -u aimagent -H env HERMES_HOME=/var/lib/aim-os/agents/hermes hermes setup')
+-        return
+-    fail('unsupported agent')
++            old_code=Path(json.loads(old_manifest[1])['code_path'])
++            if old_code.parent==owner and old_code.name.startswith('code-') and old_code!=candidate:shutil.rmtree(old_code)
++        except (OSError,ValueError,KeyError,TypeError):print('WARNING: previous agent code retained; inspect managed code storage')
++    print('Installed '+name+' CLI; existing agent configuration and data were preserved.')
++    print('NEXT: run setup/onboarding as aimagent, then start the app from Control Center.')
+ 
+ 
+ def _hermes_dashboard_auth_ready() -> bool:
+@@ -2874,6 +2959,13 @@ def _agent_reselection_required(name: str) -> bool:
+ 
+ def agent_service(name: str, action: str) -> None:
+     require_role('coordinator', 'Agent service management')
++    if name not in {'openclaw','hermes'} or action not in {'start','stop','restart'}:fail('unsupported agent action')
++    if action=='stop':
++        units=['aim-os-'+name+'.service']+(['aim-os-hermes-dashboard.service'] if name=='hermes' else [])
++        for unit in units:
++            run(['systemctl','stop',unit],check=False)
++            if _service_active(unit):raise RuntimeError('Agent service did not stop: '+unit)
++        return
+     ensure_agent_user()
+     if action in {'start', 'restart'}:
+         _write_managed_agent_broker_env()
+@@ -2925,30 +3017,30 @@ def agent_service(name: str, action: str) -> None:
+ 
+ 
+ def uninstall_agent(name: str) -> None:
+-    require_role('coordinator', 'Agent removal')
+-    if name == 'openclaw':
+-        run(['systemctl', 'disable', '--now', 'aim-os-openclaw.service'], check=False)
+-        Path('/etc/systemd/system/aim-os-openclaw.service').unlink(missing_ok=True)
+-        binary = shutil.which('openclaw')
+-        if binary:
+-            run(['runuser', '-u', AGENT_USER, '--', 'env', f'HOME={AGENT_ROOT}', binary, 'uninstall', '--service', '--yes', '--non-interactive'], check=False)
+-        if command_exists('npm'):
+-            run(['npm', 'uninstall', '-g', 'openclaw'], check=False)
+-        run(['systemctl', 'daemon-reload'], check=False)
+-        print('OpenClaw state preserved under:', AGENT_ROOT / '.openclaw')
+-        return
+-    if name == 'hermes':
+-        run(['systemctl', 'disable', '--now', 'aim-os-hermes.service'], check=False)
+-        run(['systemctl', 'disable', '--now', 'aim-os-hermes-dashboard.service'], check=False)
+-        Path('/etc/systemd/system/aim-os-hermes.service').unlink(missing_ok=True)
+-        Path('/etc/systemd/system/aim-os-hermes-dashboard.service').unlink(missing_ok=True)
+-        binary = shutil.which('hermes')
+-        if binary:
+-            run(['env', f'HOME={AGENT_ROOT}', f'HERMES_HOME={AGENT_ROOT / "hermes"}', binary, 'uninstall', '--yes'], check=False)
+-        run(['systemctl', 'daemon-reload'], check=False)
+-        print('Hermes state preserved under:', AGENT_ROOT / 'hermes')
+-        return
+-    fail('unsupported agent')
++    require_role('coordinator','Agent removal')
++    if name not in {'openclaw','hermes'}:fail('unsupported agent')
++    units=['aim-os-'+name+'.service']+(['aim-os-hermes-dashboard.service'] if name=='hermes' else [])
++    for unit in units:
++        run(['systemctl','disable','--now',unit],check=False)
++        if _service_active(unit):raise RuntimeError('Stop '+unit+' before removing agent code')
++    wrapper=AGENT_BIN_ROOT/name;owner=AGENT_CODE_ROOT/name
++    try:owned='# AIM_OS_MANAGED_AGENT_V65' in wrapper.read_text()
++    except (OSError,UnicodeError):owned=False
++    if owned:
++        wrapper.unlink()
++        if owner.is_symlink():raise RuntimeError('Managed agent code directory must not be a symlink')
++        if owner.exists():shutil.rmtree(owner)
++    elif name=='openclaw' and command_exists('npm'):
++        # Package removal removes the CLI without invoking upstream state deletion.
++        run(['npm','uninstall','-g','openclaw'])
++    elif shutil.which(name):
++        fail('This legacy '+name+' CLI is externally managed. Remove its code using its original package manager while retaining '+str(AGENT_ROOT)+'.',1)
++    elif (owner/'manifest.installed.json').is_file() and not owner.is_symlink():
++        shutil.rmtree(owner)  # finish an interrupted managed code removal
++    for unit in units:Path('/etc/systemd/system',unit).unlink(missing_ok=True)
++    run(['systemctl','daemon-reload'])
++    if shutil.which(name):raise RuntimeError(name+' CLI remains installed after removal')
++    print(name+' configuration, credentials and user state preserved under:',AGENT_ROOT)
+ 
+ 
+ def agent_action(action: str, name: str) -> None:
+@@ -2965,6 +3057,7 @@ APP_MANIFEST_STDIN_LIMIT = 384 * 1024
+ 
+ 
+ def validate_app_manifest(m: dict) -> dict:
++    if not isinstance(m,dict):fail('app manifest must be an object')
+     app_id = str(m.get('id', '')).strip().lower()
+     image = str(m.get('image', '')).strip()
+     if not _ID_RE.fullmatch(app_id):
+@@ -3066,67 +3159,129 @@ def _app_install_stdin() -> None:
+     app_install(manifest)
+ 
+ 
+-def app_install(manifest: dict) -> None:
+-    require_role('coordinator', 'Application installation')
+-    if not docker_available():
+-        fail('Docker runtime is not installed and active on the coordinator.', 1)
+-    m = validate_app_manifest(manifest)
+-    APP_ROOT.mkdir(parents=True, exist_ok=True)
+-    app_dir = APP_ROOT / m['id']
+-    app_dir.mkdir(parents=True, exist_ok=True)
+-    os.chmod(app_dir, 0o755)
+-    for host_dir, _ in m['volumes']:
+-        host_dir.mkdir(parents=True, exist_ok=True)
+-    container = 'aimapp-' + m['id']
+-    run(['docker', 'pull', m['image']])
+-    run(['docker', 'rm', '-f', container], check=False)
+-    args = ['docker', 'run', '-d', '--name', container, '--restart', 'unless-stopped']
+-    if m['network_mode'] == 'host':
+-        args += ['--network', 'host']
++def _app_identifier(app_id: str) -> str:
++    app_id=str(app_id).strip().lower()
++    if not _ID_RE.fullmatch(app_id):fail('invalid app id')
++    if app_id=='librechat' or app_id.startswith('librechat-'):
++        fail('LibreChat and its database are managed together through the LibreChat app controls')
++    return app_id
++
++
++def _docker_inspect(container: str) -> dict | None:
++    proc=subprocess.run(['docker','inspect',container],capture_output=True,text=True,timeout=15)
++    if proc.returncode:
++        if 'no such' in (proc.stderr or '').lower():return None
++        raise RuntimeError('Docker inspection failed; check daemon availability before retrying')
++    value=json.loads(proc.stdout)
++    if not isinstance(value,list) or len(value)!=1 or not isinstance(value[0],dict):
++        raise RuntimeError('Docker returned an invalid container inspection result')
++    return value[0]
++
++
++def _wait_app_ready(container: str, app_id: str, seconds: int = 60) -> None:
++    deadline=time.monotonic()+seconds
++    while True:
++        info=_docker_inspect(container);state=(info or {}).get('State') or {}
++        if not state.get('Running'):
++            raise RuntimeError('Application container did not stay running; inspect its logs')
++        health=(state.get('Health') or {}).get('Status')
++        if health=='unhealthy':raise RuntimeError('Application container health check failed')
++        if health!='starting':break
++        if time.monotonic()>=deadline:raise RuntimeError('Application health check timed out')
++        time.sleep(.5)
++    if app_id=='open-webui' and not wait_http('http://127.0.0.1:8080/health',120):
++        raise RuntimeError('Open WebUI did not become healthy on port 8080')
++
++
++def app_install(manifest: dict, *, local_image: bool = False) -> None:
++    require_role('coordinator','Application installation')
++    m=validate_app_manifest(manifest);_app_identifier(m['id'])
++    m['_skip_pull']=local_image
++    runtime_policy.require_exclusive('docker',require_installed=True)
++    if not docker_available():fail('Docker runtime is not installed and active on the coordinator.',1)
++    if m['id']=='open-webui' and (INTERFACE_ROOT/'open-webui/venv/bin/open-webui').is_file():
++        fail('Native Open WebUI is installed. Remove that method before installing its Docker method.',1)
++    app_dir=APP_ROOT/m['id'];app_dir.mkdir(parents=True,exist_ok=True);app_dir.chmod(0o755)
++    with (app_dir/'.lifecycle.lock').open('a') as lock:
++        fcntl.flock(lock,fcntl.LOCK_EX)
++        _app_install_locked(m,app_dir)
++
++
++def _app_install_locked(m: dict, app_dir: Path) -> None:
++    container='aimapp-'+m['id'];nonce=secrets.token_hex(6)
++    candidate=container+'-pending-'+nonce;backup=container+'-previous-'+nonce
++    old=_docker_inspect(container)
++    snapshot=_snapshot_text_file(app_dir/'manifest.installed.json')
++    renamed_old=renamed_new=False
++    env_path=None
++    # Pull/validate/create before stopping the previous working container.
++    if not m.get('_skip_pull'):run(['docker','pull',m['image']])
++    for host_dir,_ in m['volumes']:host_dir.mkdir(parents=True,exist_ok=True)
++    args=['docker','create','--name',candidate,'--restart','unless-stopped']
++    if m['network_mode']=='host':args+=['--network','host']
+     else:
+-        if m['add_host_gateway']:
+-            args += ['--add-host', 'host.docker.internal:host-gateway']
+-        for hp, cp in m['ports']:
+-            args += ['-p', f'{hp}:{cp}']
+-    env_path=_private_docker_env_file(m['env'])
+-    if env_path is not None:
+-        args += ['--env-file',str(env_path)]
+-    for host_dir, target in m['volumes']:
+-        args += ['-v', f'{host_dir}:{target}']
+-    args.append(m['image'])
++        if m['add_host_gateway']:args+=['--add-host','host.docker.internal:host-gateway']
++        for hp,cp in m['ports']:args+=['-p',f'{hp}:{cp}']
+     try:
+-        run(args)
++        env_path=_private_docker_env_file(m['env'])
++        if env_path is not None:args+=['--env-file',str(env_path)]
++        for host_dir,target in m['volumes']:args+=['-v',f'{host_dir}:{target}']
++        args.append(m['image']);run(args)
++        if old:
++            if (old.get('State') or {}).get('Running'):run(['docker','stop',container])
++            run(['docker','rename',container,backup]);renamed_old=True
++        run(['docker','rename',candidate,container]);renamed_new=True
++        run(['docker','start',container]);_wait_app_ready(container,m['id'])
++        saved={'id':m['id'],'name':m['name'],'image':m['image'],'ports':[f'{a}:{b}' for a,b in m['ports']],
++            'env_names':sorted(m['env']),'volumes':[{'host':str(a),'target':b} for a,b in m['volumes']],
++            'container':container,'network_mode':m['network_mode'],'owner':'coordinator','installed':True}
++        _atomic_text(app_dir/'manifest.installed.json',json.dumps(saved,indent=2),mode=0o644)
++    except BaseException as exc:
++        errors=[]
++        for args in ([['docker','rm','-f',container]] if renamed_new else [])+[['docker','rm','-f',candidate]]:
++            try:
++                if _docker_inspect(args[-1]) is not None:run(args)
++            except BaseException as rollback:errors.append(type(rollback).__name__)
++        if renamed_old:
++            try:run(['docker','rename',backup,container])
++            except BaseException as rollback:errors.append('previous container rename: '+type(rollback).__name__)
++        if old and (old.get('State') or {}).get('Running'):
++            try:run(['docker','start',container])
++            except BaseException as rollback:errors.append('previous container start: '+type(rollback).__name__)
++        try:_restore_text_file(app_dir/'manifest.installed.json',snapshot,mode=0o644)
++        except BaseException as rollback:errors.append('installation receipt: '+type(rollback).__name__)
++        if errors:raise RuntimeError('Application activation failed; rollback needs attention: '+', '.join(errors)) from exc
++        raise
+     finally:
+-        if env_path is not None: env_path.unlink(missing_ok=True)
+-    saved = {
+-        'id': m['id'], 'name': m['name'], 'image': m['image'], 'ports': [f'{a}:{b}' for a, b in m['ports']],
+-        'env_names': sorted(m['env'].keys()), 'volumes': [{'host': str(a), 'target': b} for a, b in m['volumes']],
+-        'container': container, 'network_mode': m['network_mode'], 'owner': 'coordinator',
+-    }
+-    _atomic_text(app_dir / 'manifest.installed.json', json.dumps(saved, indent=2), mode=0o644)
++        if env_path is not None:env_path.unlink(missing_ok=True)
++    if renamed_old:
++        # A stopped rollback container is disposable only after activation commits.
++        result=run(['docker','rm',backup],check=False)
++        if result is not None and result.returncode:
++            print('WARNING: previous stopped app container retained for manual cleanup:',backup)
+ 
+ 
+ def app_remove(app_id: str, purge: bool = False) -> None:
+-    require_role('coordinator', 'Application removal')
+-    app_id = app_id.strip().lower()
+-    if not _ID_RE.fullmatch(app_id):
+-        fail('invalid app id')
+-    if command_exists('docker'):
+-        run(['docker', 'rm', '-f', 'aimapp-' + app_id], check=False)
+-    if purge:
+-        shutil.rmtree(APP_ROOT / app_id, ignore_errors=True)
++    require_role('coordinator','Application removal');app_id=_app_identifier(app_id)
++    if not command_exists('docker'):fail('Docker CLI is unavailable; restore it before removing containers',1)
++    if _docker_inspect('aimapp-'+app_id) is not None:run(['docker','rm','-f','aimapp-'+app_id])
++    if _docker_inspect('aimapp-'+app_id) is not None:raise RuntimeError('Application container removal is incomplete')
++    app_dir=APP_ROOT/app_id
++    if purge and app_dir.exists():
++        shutil.rmtree(app_dir)
++    else:
++        (app_dir/'manifest.installed.json').unlink(missing_ok=True)
++        print('Application data preserved:',app_dir)
+ 
+ 
+ def app_action(app_id: str, action: str) -> None:
+-    require_role('coordinator', 'Application lifecycle management')
+-    app_id = app_id.strip().lower()
+-    if not _ID_RE.fullmatch(app_id):
+-        fail('invalid app id')
+-    if action not in {'start', 'stop', 'restart'}:
+-        fail('invalid app action')
+-    if not command_exists('docker'):
+-        fail('docker is not installed', 1)
+-    run(['docker', action, 'aimapp-' + app_id])
++    require_role('coordinator','Application lifecycle management');app_id=_app_identifier(app_id)
++    if action not in {'start','stop','restart'}:fail('invalid app action')
++    if not command_exists('docker'):fail('docker is not installed',1)
++    run(['docker',action,'aimapp-'+app_id])
++    if action in {'start','restart'}:_wait_app_ready('aimapp-'+app_id,app_id)
++    elif (_docker_inspect('aimapp-'+app_id) or {}).get('State',{}).get('Running'):
++        raise RuntimeError('Application container is still running after Stop')
+ 
+ 
+ def install_compute_rpc() -> None:
+@@ -3645,7 +3800,9 @@ def rotate_interface_api_key_stdin() -> None:
+         if librechat_state.get('installed'):
+             try:
+                 _restore_text_file(librechat.ROOT/'.env',librechat_env_snapshot,mode=0o600,owner='root')
+-                if librechat_state.get('running'):run(librechat.command('up','-d','--force-recreate','api'))
++                if librechat_state.get('running'):
++                    run(librechat.command('up','-d','--force-recreate','api'));librechat.wait_ready()
++                librechat.receipt(True,bool(librechat_state.get('running')))
+             except BaseException as rollback_exc:
+                 rollback_errors.append(f'LibreChat environment restore failed: {rollback_exc}')
+         rollback_error=('; rollback warnings: ' + ' | '.join(rollback_errors)) if rollback_errors else ''
+diff --git a/core/aim-os-v05/bin/aim-os-privileged-broker-v14 b/core/aim-os-v05/bin/aim-os-privileged-broker-v14
+index a516ad7..cba3ff3 100644
+--- a/core/aim-os-v05/bin/aim-os-privileged-broker-v14
++++ b/core/aim-os-v05/bin/aim-os-privileged-broker-v14
+@@ -30,6 +30,7 @@ def execution_locks(argv, timeout=MAX_HELPER_TIMEOUT):
+     if 'status' not in action and action not in {'drives','probe','agent-run','agent-runs','capability-check','agent-export-training','agent-cancel','agent-verify-backup'}:
+         keys.add('compute' if family in {'compute','worker','unit','hardware'} else ('network' if family=='network' else 'security' if family=='security' else 'configuration'))
+         if action in {'install','install-server','install-gateway','uninstall','updates-install','updates-check'} or family=='hardware':keys.add('packages')
++    if family=='security' and action=='rotate-interface-key':keys.add('configuration')
+     deadline=time.monotonic()+timeout
+     with contextlib.ExitStack() as stack:
+         if family=='system' and action in {'power-restart','power-shutdown'}:
+diff --git a/core/aim-os-v05/catalog/catalog.json b/core/aim-os-v05/catalog/catalog.json
+index 24f4f92..45e68a8 100644
+--- a/core/aim-os-v05/catalog/catalog.json
++++ b/core/aim-os-v05/catalog/catalog.json
+@@ -96,6 +96,16 @@
+         "native"
+       ],
+       "setup_required": true
++    },
++    {
++      "id": "librechat",
++      "category": "interface",
++      "methods": [
++        "docker"
++      ],
++      "recommended_method": "docker",
++      "requires_runtime": "docker",
++      "setup_required": true
+     }
+   ],
+   "runtime_notes": {
+diff --git a/core/aim-os-v05/py/central_services_v05.py b/core/aim-os-v05/py/central_services_v05.py
+index 807c44b..fdb7b7e 100644
+--- a/core/aim-os-v05/py/central_services_v05.py
++++ b/core/aim-os-v05/py/central_services_v05.py
+@@ -261,8 +261,8 @@ def _command_version(command: list[str]) -> str | None:
+ 
+ def _http_ok(url: str, timeout: float = 1.5) -> bool:
+     try:
+-        r = httpx.get(url, timeout=timeout)
+-        return r.status_code < 500
++        r = httpx.get(url, timeout=timeout, trust_env=False)
++        return 200 <= r.status_code < 400
+     except Exception:
+         return False
+ 
+@@ -953,21 +953,28 @@ def interface_agent_status() -> list[dict[str, Any]]:
+     openwebui_bin = INTERFACE_ROOT / 'open-webui' / 'venv' / 'bin' / 'open-webui'
+     openwebui_native_access_error: str | None = None
+     try:
+-        openwebui_native_installed = openwebui_bin.exists()
++        openwebui_native_installed = openwebui_bin.exists() or openwebui_bin.parents[1].is_symlink() or Path('/etc/systemd/system/aim-os-open-webui.service').is_file()
++        if openwebui_native_installed and not openwebui_bin.is_file():
++            openwebui_native_access_error='Native Open WebUI code is missing; repair or remove this installation'
+     except OSError as exc:
+         # Optional interface discovery must never poison the coordinator's aggregate
+         # health probe.  Report the component as unavailable and preserve the exact
+         # discovery error for the UI/diagnostics instead of raising out of the probe.
+-        openwebui_native_installed = False
++        try:openwebui_native_installed=Path('/etc/systemd/system/aim-os-open-webui.service').is_file()
++        except OSError:openwebui_native_installed=False
+         openwebui_native_access_error = f'{type(exc).__name__}: {exc}'
+     openwebui_native_running = _service_active('aim-os-open-webui.service') if openwebui_native_installed else False
+     openwebui_native_healthy = openwebui_native_running and _http_ok('http://127.0.0.1:8080/health', 2.0)
+     docker_openwebui_running = False
+     docker_openwebui_installed = False
++    try:
++        receipt=json.loads((APP_ROOT/'open-webui/manifest.installed.json').read_text())
++        docker_openwebui_installed=isinstance(receipt,dict) and receipt.get('id')=='open-webui' and receipt.get('installed',True) is True
++    except (OSError,ValueError):pass
+     if shutil.which('docker'):
+         try:
+             p = subprocess.run(['docker', 'inspect', '-f', '{{.State.Running}}', 'aimapp-open-webui'], capture_output=True, text=True, timeout=4)
+-            docker_openwebui_installed = p.returncode == 0
++            docker_openwebui_installed = docker_openwebui_installed or p.returncode == 0
+             docker_openwebui_running = p.returncode == 0 and (p.stdout or '').strip().lower() == 'true'
+         except Exception:
+             pass
+@@ -986,7 +993,7 @@ def interface_agent_status() -> list[dict[str, Any]]:
+             'id': 'open-webui', 'name': 'Open WebUI', 'category': 'interface', 'owner': 'coordinator',
+             'installed': bool(openwebui_methods),
+             'running': openwebui_native_running or docker_openwebui_running,
+-            'healthy': openwebui_native_healthy or docker_openwebui_running,
++            'healthy': openwebui_native_healthy or (docker_openwebui_running and _http_ok('http://127.0.0.1:8080/health',2.0)),
+             'install_method': openwebui_methods[0] if len(openwebui_methods) == 1 else (openwebui_methods[0] if openwebui_methods else None),
+             'installed_methods': openwebui_methods, 'method_conflict': len(openwebui_methods) > 1,
+             'available_methods': ['native', 'docker'], 'recommended_method': 'native',
+@@ -1060,7 +1067,10 @@ def app_list() -> list[dict[str, Any]]:
+             item = json.loads(line)
+         except Exception:
+             continue
++        if not isinstance(item,dict):continue
+         name = item.get('Names') or ''
++        # Compose services and transaction candidates have dedicated lifecycle owners.
++        if name in {'aimapp-librechat','aimapp-librechat-mongodb'} or re.search(r'-(pending|previous)-[0-9a-f]{12}$',name):continue
+         apps.append({
+             'id': name.removeprefix('aimapp-'), 'container': name, 'image': item.get('Image'), 'status': item.get('Status'),
+             'state': item.get('State'), 'ports': item.get('Ports'), 'running': str(item.get('State', '')).lower() == 'running',
+@@ -1350,6 +1360,9 @@ class CentralServices:
+             raise HTTPException(400, 'Selected agent supports native installation only')
+         if component_id == 'open-webui' and method not in {'native', 'docker'}:
+             raise HTTPException(400, 'Open WebUI method must be native or docker')
++        if component_id=='open-webui' and method=='docker' and action in {'install','start','restart'}:
++            try:runtime_policy.require_exclusive('docker',require_installed=True)
++            except ValueError as exc:raise HTTPException(409,str(exc))
+         if component_id == 'open-webui':
+             current = next((x for x in interface_agent_status() if x.get('id') == 'open-webui'), {})
+             installed_methods = list(current.get('installed_methods') or [])
+@@ -1384,6 +1397,17 @@ class CentralServices:
+                 result = _run_stream(self.jobs, job_id, [HELPER, family, action, component_id])
+             self.jobs.update(job_id, progress=90, message='Refreshing interface/agent state')
+             result['component'] = next((x for x in interface_agent_status() if x['id'] == component_id), None)
++            component=result['component'] or {}
++            if action=='install' and not component.get('installed'):
++                raise RuntimeError('Installer exited without a discoverable '+component_id+' installation; inspect the job log')
++            if action in {'start','restart'} and not component.get('running'):
++                raise RuntimeError(component_id+' did not remain running after '+action)
++            if action in {'start','restart'} and component_id in {'open-webui','librechat'} and not component.get('healthy'):
++                raise RuntimeError(component_id+' did not pass its application health check')
++            if action=='stop' and component.get('running'):
++                raise RuntimeError(component_id+' is still running after Stop')
++            if action=='uninstall' and (method in component.get('installed_methods',[]) if component_id=='open-webui' else component.get('installed')):
++                raise RuntimeError(component_id+' removal is incomplete; installation is still discoverable')
+             return result
+ 
+         self.jobs.background(job, work)
+diff --git a/core/aim-os-v05/py/control_plane_v05.py b/core/aim-os-v05/py/control_plane_v05.py
+index 1c841b2..b4550d0 100644
+--- a/core/aim-os-v05/py/control_plane_v05.py
++++ b/core/aim-os-v05/py/control_plane_v05.py
+@@ -1802,8 +1802,8 @@ function pendingUnitCard(p){let id=domTokenId(p.node_id||p.name),worker=!!(p.fab
+ async function showLocalPairingCode(){let box=document.getElementById('localPairingCode');if(!box)return;box.textContent='Loading…';try{let r=await api('/aim/v06/unit/pairing-code');box.textContent=r.used?'Used · refresh/reinstall pairing state to issue a new code':(r.pairing_code||'Unavailable')}catch(e){box.textContent='Unavailable';toast('Pairing code: '+e.message,true)}}
+ async function approvePendingUnit(button){let node=button.dataset.node||'';if(!confirm('Approve this enrolled Collaborator for AI computation? Verify its name and fingerprint first.'))return;button.disabled=true;try{await api(`/aim/v06/cluster/workers/${encodeURIComponent(node)}/approve`,{method:'POST',body:'{}'});toast('Collaborator approved');await refreshAll(true);renderCluster()}catch(e){button.disabled=false;toast('Approval: '+e.message,true)}}
+ function renderCluster(){let workers=snapshot.workers||[],cs=snapshot.coordinator?.storage||{},cluster=snapshot.cluster||{},mode=String(cluster.mode||'solo'),pending=cluster.pending_workers||[];let cards=workers.map(w=>{let d=w.activity?.disk||{},active=w.activity?.active_inference_requests??w.operations?.active_inference_requests??0;return `<div class="detailcard"><h3><span class="statusdot ${w.healthy?'good':'bad'}"></span> ${esc(w.name||w.node_id)}</h3><div class="kv"><div>State</div><b class="${w.healthy?'good':'bad'}">${w.healthy?'Online':'Offline'}</b><div>Fabric endpoint</div><span>${esc(w.fabric_endpoint||w.agent_url||'—')}</span><div>CPU</div><span>${nodeCpu(w).toFixed(1)}%</span><div>RAM used</div><span>${nodeRam(w).toFixed(1)}%</span><div>Disk free</div><span>${fmtBytes(d.free_bytes||0)}</span><div>Score</div><span>${esc(w.score??'—')}</span><div>Active inference</div><span>${esc(active)}</span></div><div id="tok-${domTokenId(w.node_id||w.name)}">${tokenStatsHtml(w)}</div></div>`}).join('');let formation=`<div class="panel" style="margin-bottom:12px"><div class="panelhead"><span class="paneltitle">Orchestrator and Collaborators</span></div><div style="padding:14px"><p>This Orchestrator owns the data, models, apps and agent workflows. AI inference runs only on approved Collaborators. Install each worker from the same ISO, select Collaborator, and join using a single-use enrollment package.</p><button class="primarybtn" onclick="downloadEnrollment()">Download Enrollment Package</button><p class="tiny">Package expires after 15 minutes. Transfer it privately, set mode 0600 on the worker, then run <code>aim-os-enroll join /root/aim-enrollment.json</code>. Approve the enrolled node below.</p><div class="boxgrid">${pending.map(pendingUnitCard).join('')||'<div class="detailcard muted">No enrolled nodes awaiting approval.</div>'}</div></div></div>`;document.getElementById('page-cluster').innerHTML=`${formation}${metricCards()}<div class="panel"><div class="panelhead"><span class="paneltitle">Cluster Topology & Compute Workers</span><span class="panelspacer"></span><span class="fitpill optimal">secure mTLS fabric · live token telemetry</span></div><div class="boxgrid" style="padding:0 13px 13px"><div class="detailcard"><h3 class="purple">${mode==='solo'?'Solo Unit':'Coordinator'}</h3><div class="kv"><div>Role</div><b>${mode==='solo'?'solo control + compute':'control-storage'}</b><div>Local inference</div><b class="good">${mode==='solo'?'Available in Solo mode':'Disabled by cluster policy'}</b><div>Models</div><span>${snapshot.model_count||0}</span><div>Data storage</div><span>${fmtBytes(cs.used_bytes||0)} used / ${fmtBytes(cs.free_bytes||0)} available</span><div>Storage usage</div><span>${esc(cs.used_percent??0)}%</span><div>Architecture</div><span>${mode==='solo'?'Standalone · cluster-ready':'Broker / storage / scheduler'}</span></div><div class="tiny muted" style="margin-top:9px">${mode==='solo'?'Approve one discovered unit to form a secure Coordinator/Worker cluster.':'Token accounting is worker-owned. Secure shard peers assist compute but are not double-counted as token generators.'}</div></div>${cards||'<div class="detailcard muted">No workers enrolled.</div>'}</div></div><div style="margin-top:12px">${topologyPanel(true)}</div>`;refreshTokenStats()}
+-async function renderApps(){await loadLaunchers();let data;try{data=await api('/aim/v05/interfaces-agents')}catch(e){data={items:[],error:e.message}}let by={};for(let x of launcherData.items||[])by[x.id]=x;let cards=(data.items||[]).filter(x=>['open-webui','openclaw','hermes','librechat'].includes(x.id)).map(x=>{let l=by[x.id]||{},ready=l.available;let state=ready?'Available':x.requires_setup?'Setup required':x.installed?(x.running?'Starting / degraded':'Installed / stopped'):'Not installed';let acts=x.installed?`<button class="secondarybtn" onclick="experienceAction('${x.id}','${x.running?'restart':'start'}')">${x.running?'Restart':'Start'}</button><button class="dangerbtn" onclick="experienceAction('${x.id}','uninstall')">Remove</button>`:`<button class="primarybtn" onclick="experienceAction('${x.id}','install')">Install</button>`;return `<div class="detailcard">${launcherIcon(x.id)}<h3>${esc(x.name)}</h3><div class="${ready?'good':x.installed?'warn':'muted'}">● ${esc(state)}</div><p class="tiny">${esc(x.detail||x.description||'')}</p>${ready?`<a class="primarybtn" style="display:inline-block;text-decoration:none;margin:7px 0" target="_blank" rel="noopener noreferrer" href="${esc(l.launch_url)}">Launch on ${esc(l.private_host)} ↗</a>`:''}<div class="actions" style="margin-top:10px">${acts}</div></div>`}).join('');document.getElementById('page-apps').innerHTML=`<div class="panel"><div class="panelhead"><span class="paneltitle">Interfaces & Agents</span><span class="info">i</span><span class="panelspacer"></span><span class="tiny">Launchers appear only after the service readiness check passes.</span></div><div class="boxgrid" style="padding:0 13px 13px">${cards}</div></div><div style="margin-top:12px">${launchPanel()}</div>`}
+-async function experienceAction(id,action){if((action==='uninstall'||action==='remove')&&!confirm(`Remove ${id}? Its launcher will disappear immediately.`))return;try{let r=await api(`/aim/v05/interfaces-agents/${encodeURIComponent(id)}/${encodeURIComponent(action)}`,{method:'POST',body:JSON.stringify({method:id==='librechat'?'docker':'native'})});toast(`${id}: ${action} queued${r.id?' · job '+r.id:''}`);setTimeout(()=>renderApps(),1200)}catch(e){toast(e.message,true)}}
++async function renderApps(){await loadLaunchers();let data;try{data=await api('/aim/v05/interfaces-agents')}catch(e){data={items:[],error:e.message}}let by={};for(let x of launcherData.items||[])by[x.id]=x;let cards=(data.items||[]).filter(x=>['open-webui','openclaw','hermes','librechat'].includes(x.id)).map(x=>{let l=by[x.id]||{},ready=l.available;let state=ready?'Available':x.requires_setup?'Setup required':x.installed?(x.running?'Starting / degraded':'Installed / stopped'):'Not installed';let acts=x.installed?`<button class="secondarybtn" onclick="experienceAction('${x.id}','${x.running?'restart':'start'}','${['native','docker'].includes(x.install_method)?x.install_method:'native'}')">${x.running?'Restart':'Start'}</button>${x.running?`<button class="secondarybtn" onclick="experienceAction('${x.id}','stop','${['native','docker'].includes(x.install_method)?x.install_method:'native'}')">Stop</button>`:''}<button class="dangerbtn" onclick="experienceAction('${x.id}','uninstall','${['native','docker'].includes(x.install_method)?x.install_method:'native'}')">Remove</button>`:`<button class="primarybtn" onclick="experienceAction('${x.id}','install','${['native','docker'].includes(x.recommended_method)?x.recommended_method:x.id==='librechat'?'docker':'native'}')">Install</button>`;return `<div class="detailcard">${launcherIcon(x.id)}<h3>${esc(x.name)}</h3><div class="${ready?'good':x.installed?'warn':'muted'}">● ${esc(state)}</div><p class="tiny">${esc(x.detail||x.description||'')}</p>${ready?`<a class="primarybtn" style="display:inline-block;text-decoration:none;margin:7px 0" target="_blank" rel="noopener noreferrer" href="${esc(l.launch_url)}">Launch on ${esc(l.private_host)} ↗</a>`:''}<div class="actions" style="margin-top:10px">${acts}</div></div>`}).join('');document.getElementById('page-apps').innerHTML=`<div class="panel"><div class="panelhead"><span class="paneltitle">Interfaces & Agents</span><span class="info">i</span><span class="panelspacer"></span><span class="tiny">Launchers appear only after the service readiness check passes.</span></div><div class="boxgrid" style="padding:0 13px 13px">${cards}</div></div><div style="margin-top:12px">${launchPanel()}</div>`}
++async function experienceAction(id,action,method=null){if((action==='uninstall'||action==='remove')&&!confirm(`Remove ${id}? Its launcher will disappear immediately.`))return;try{let r=await api(`/aim/v05/interfaces-agents/${encodeURIComponent(id)}/${encodeURIComponent(action)}`,{method:'POST',body:JSON.stringify({method:method||(id==='librechat'?'docker':'native')})});toast(`${id}: ${action} queued${r.id?' · job '+r.id:''}`);setTimeout(()=>renderApps(),1200)}catch(e){toast(e.message,true)}}
+ async function waitModelJob(id,timeoutMs=90000){let deadline=Date.now()+timeoutMs;while(Date.now()<deadline){let jobs=await api('/aim/v05/jobs'),job=(jobs.items||[]).find(x=>x.id===id);if(job&&['succeeded','failed','cancelled'].includes(job.state))return job;await new Promise(r=>setTimeout(r,900))}throw new Error('Timed out waiting for model operation')}
+ async function removeInstalledModel(encodedModel,encodedRuntime){let model=decodeURIComponent(encodedModel),runtime=decodeURIComponent(encodedRuntime);if(!confirm(`Remove ${model} from the authoritative ${runtime} model store? AIM OS will also prune stale artifact-index entries, purge desired-model/usage policy references, and reconcile consumers.`))return;try{let r=await api('/aim/v05/models/delete',{method:'POST',body:JSON.stringify({model,runtime})});toast(`Removal queued for ${model}`);let job=await waitModelJob(r.id);if(job.state!=='succeeded')throw new Error(job.error||job.message||'Model removal failed');modelLoadedAt=0;toast(`Removed ${model}; model files, live policy references, artifact index and consumers reconciled.`);await renderModels(false)}catch(e){toast('Model removal: '+e.message,true)}}
+ async function reconcileModelLibrary(){try{let r=await api('/aim/v05/models/reconcile',{method:'POST',body:'{}'});toast('Model reference reconciliation queued');let job=await waitModelJob(r.id);if(job.state!=='succeeded')throw new Error(job.error||job.message||'Model reconciliation failed');toast('Model artifact index, consumers and active catalog reconciled');await renderModels(false)}catch(e){toast('Model reconcile: '+e.message,true)}}
+diff --git a/core/aim-os-v05/py/librechat_v63.py b/core/aim-os-v05/py/librechat_v63.py
+index 79b4166..11623ed 100644
+--- a/core/aim-os-v05/py/librechat_v63.py
++++ b/core/aim-os-v05/py/librechat_v63.py
+@@ -1,6 +1,6 @@
+ """On-demand LibreChat Docker stack; no local LLM engine is deployed."""
+ from __future__ import annotations
+-import contextlib,fcntl,json,os,secrets,tempfile,time,urllib.request
++import contextlib,fcntl,json,os,re,secrets,tempfile,time,urllib.request
+ from pathlib import Path
+ ROOT=Path('/var/lib/aim-os/apps/librechat')
+ AIM_ENV=Path('/etc/aim-mesh/aim.env')
+@@ -35,7 +35,7 @@ def compose():
+         'api':{'image':IMAGE,'container_name':'aimapp-librechat','restart':'unless-stopped','user':'0:0',
+           'ports':[f'{PORT}:3080'],'depends_on':{'mongodb':{'condition':'service_healthy'}},'networks':['data','broker'],
+           'extra_hosts':['host.docker.internal:host-gateway'],'env_file':['.env'],
+-          'environment':{'HOST':'0.0.0.0','PORT':'3080','NODE_ENV':'production','MONGO_URI':'mongodb://mongodb:27017/LibreChat','SEARCH':'false','ENDPOINTS':'custom'},
++          'environment':{'HOST':'0.0.0.0','PORT':'3080','NODE_ENV':'production','MONGO_URI':'mongodb://mongodb:27017/LibreChat','SEARCH':'false','ENDPOINTS':'custom,agents'},
+           'volumes':['./librechat.yaml:/app/librechat.yaml:ro','uploads:/app/uploads','images:/app/client/public/images','logs:/app/logs','data:/app/data']}},
+       'networks':{'data':{'internal':True},'broker':{}},'volumes':{n:{} for n in ['database','uploads','images','logs','data']}}
+ 
+@@ -72,14 +72,17 @@ def configure():
+     if not port.isdigit() or not 1024<=int(port)<=65535:raise ValueError('Invalid AIM broker port')
+     env={**old,'AIM_INTERFACE_KEY':key,'AIM_BROKER_PORT':port,'ALLOW_REGISTRATION':old.get('ALLOW_REGISTRATION','true'),
+          'ALLOW_EMAIL_LOGIN':'true','ALLOW_SOCIAL_LOGIN':'false','SEARCH':'false'}
+-    for name,size in [('JWT_SECRET',32),('JWT_REFRESH_SECRET',32),('CREDS_KEY',32),('CREDS_IV',16)]:env.setdefault(name,secrets.token_hex(size))
++    for name,size in [('JWT_SECRET',32),('JWT_REFRESH_SECRET',32),('CREDS_KEY',32),('CREDS_IV',16)]:
++        if name in old:
++            valid=bool(re.fullmatch('[0-9a-fA-F]{'+str(size*2)+'}',old[name])) if name.startswith('CREDS_') else len(old[name])>=32
++            if not valid:raise ValueError('Existing LibreChat '+name+' is invalid; restore the original secret before retrying')
++        else:env[name]=secrets.token_hex(size)
+     if any(any(c in str(v) for c in '\n\r\0') for v in env.values()):raise ValueError('Invalid LibreChat environment value')
+     # Compose interpolates dollar signs in env files. API keys use AIM's existing URL-safe syntax.
+     text=''.join(k+'='+str(v).replace('$','$$')+'\n' for k,v in sorted(env.items()))
+-    changed=not (ROOT/'.env').is_file() or (ROOT/'.env').read_text()!=text
+-    write(ROOT/'.env',text)
+-    write(ROOT/'librechat.yaml',json.dumps(config(),indent=2)+'\n',0o644)
+-    write(ROOT/'compose.json',json.dumps(compose(),indent=2)+'\n',0o644)
++    desired={'.env':(text,0o600),'librechat.yaml':(json.dumps(config(),indent=2)+'\n',0o644),'compose.json':(json.dumps(compose(),indent=2)+'\n',0o644)}
++    changed=any(not (ROOT/name).is_file() or (ROOT/name).read_text()!=value for name,(value,_) in desired.items())
++    for name,(value,mode) in desired.items():write(ROOT/name,value,mode)
+     return changed
+ 
+ def wait_ready(seconds=120):
+@@ -96,32 +99,29 @@ def action(verb,run):
+     if verb not in {'install','start','stop','restart','uninstall'}:raise ValueError('Unsupported LibreChat action')
+     ROOT.mkdir(parents=True,exist_ok=True);ROOT.chmod(0o755)
+     with lifecycle_lock():
+-        if verb=='install':
++        if verb in {'install','start','restart'}:
++            if verb!='install' and not status().get('installed'):raise ValueError('Install LibreChat first')
+             try:from . import runtime_policy_v62 as runtime
+             except ImportError:import runtime_policy_v62 as runtime
+             runtime.require_exclusive('docker',require_installed=True)
+-            configure();run(command('config','--quiet'));receipt(True,False);run(command('pull'));run(command('up','-d'))
+-        elif verb in {'start','restart'}:
+-            if not status().get('installed'):raise ValueError('Install LibreChat first')
+-            try:from . import runtime_policy_v62 as runtime
+-            except ImportError:import runtime_policy_v62 as runtime
+-            runtime.require_exclusive('docker',require_installed=True)
+-            configure();run(command('up','-d'))
+-            if verb=='restart':run(command('restart'))
++            receipt(True,False)
++            try:
++                configure();run(command('config','--quiet'))
++                if verb=='install':run(command('pull'))
++                run(command('up','-d'))
++                if verb=='restart':run(command('restart'))
++                wait_ready()
++            except BaseException:
++                receipt(True,False,'LibreChat '+verb+' failed; inspect the job/container logs and retry')
++                raise
++            receipt(True,True)
++            return {'installed':True,'running':True,'healthy':True,'port':PORT,'data_preserved':True}
+         elif verb=='stop':
+             if (ROOT/'compose.json').is_file():run(command('stop'))
+             receipt(status().get('installed',False),False);return {'stopped':True,'data_preserved':True}
+         else:
+             if (ROOT/'compose.json').is_file():run(command('down','--remove-orphans'))
+             receipt(False,False);return {'removed':True,'data_preserved':True}
+-        # Availability is established by a completed probe, never by a start request.
+-        receipt(True,False)
+-        try:wait_ready()
+-        except BaseException:
+-            receipt(True,False,'LibreChat readiness failed; inspect container logs and retry Start')
+-            raise
+-        receipt(True,True)
+-        return {'installed':True,'running':True,'healthy':True,'port':PORT,'data_preserved':True}
+ 
+ def sync(run):
+     with lifecycle_lock():
+diff --git a/tests/test_app_installs_v65.cjs b/tests/test_app_installs_v65.cjs
+new file mode 100644
+index 0000000..fb6942d
+--- /dev/null
++++ b/tests/test_app_installs_v65.cjs
+@@ -0,0 +1,20 @@
++const assert=require('node:assert/strict'),fs=require('node:fs'),{JSDOM}=require('jsdom');
++const html=fs.readFileSync(process.argv[2],'utf8').match(/CONTROL_HTML = r'''([\s\S]*?)'''/)[1];
++const dom=new JSDOM(html,{url:'http://localhost',runScripts:'outside-only'}),w=dom.window;
++w.setInterval=()=>0;w.setTimeout=()=>0;w.confirm=()=>true;
++w.eval(html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/boot\(\);?\s*$/,'')+'\napi=async(path,options)=>window.mockApi(path,options);toast=()=>{};');
++let requests=[],rows=[{id:'open-webui',name:'Open WebUI',installed:true,running:true,install_method:'docker',installed_methods:['docker']}];
++w.mockApi=async(path,options)=>{requests.push({path,options});if(path.includes('/interfaces-agents')&&!options)return {items:rows};return {items:[],id:'job'}};
++(async()=>{
++ await w.renderApps();
++ let card=w.document.querySelector('#page-apps .detailcard');
++ for(const verb of ['restart','stop','uninstall']){
++  const button=[...card.querySelectorAll('button')].find(b=>b.getAttribute('onclick')?.includes("'"+verb+"'"));
++  assert(button,'Missing '+verb+' control');await w.eval(button.getAttribute('onclick'));
++  const req=requests.find(r=>r.path.endsWith('/'+verb));assert(req);assert.equal(JSON.parse(req.options.body).method,'docker');
++ }
++ rows=[{id:'librechat',name:'LibreChat',installed:false,recommended_method:'docker'}];await w.renderApps();
++ card=w.document.querySelector('#page-apps .detailcard');await w.eval(card.querySelector('button').getAttribute('onclick'));
++ assert.equal(JSON.parse(requests.find(r=>r.path.endsWith('/librechat/install')).options.body).method,'docker');
++ console.log('10 app installation UI checks passed: installed method, restart, Stop, Remove, LibreChat Docker install');dom.window.close();
++})().catch(e=>{console.error(e);dom.window.close();process.exit(1)});
+diff --git a/tests/test_app_sanity_v65.py b/tests/test_app_sanity_v65.py
+new file mode 100644
+index 0000000..6d66175
+--- /dev/null
++++ b/tests/test_app_sanity_v65.py
+@@ -0,0 +1,287 @@
++"""Application lifecycle failure injection. Never installs host packages or runs Docker."""
++import importlib.machinery,importlib.util,json,subprocess,types
++from pathlib import Path
++import pytest
++from fastapi import HTTPException
++from aim_mesh import librechat_v63 as libre,central_services_v05 as central,runtime_policy_v62 as runtime
++ROOT=Path(__file__).resolve().parents[1]
++
++def load_helper():
++    loader=importlib.machinery.SourceFileLoader('app_sanity_helper',str(ROOT/'core/aim-os-v05/bin/aim-os-node-helper-v05'))
++    spec=importlib.util.spec_from_loader(loader.name,loader);module=importlib.util.module_from_spec(spec);loader.exec_module(module);return module
++
++@pytest.fixture
++def chat(tmp_path,monkeypatch):
++    monkeypatch.setattr(libre,'ROOT',tmp_path/'libre');monkeypatch.setattr(libre,'AIM_ENV',tmp_path/'aim.env')
++    libre.AIM_ENV.write_text('AIM_INTERFACE_KEY=fixture-1234567890\n')
++    monkeypatch.setattr(runtime,'require_exclusive',lambda *a,**kw:None)
++    monkeypatch.setattr(libre,'wait_ready',lambda:None)
++
++@pytest.mark.parametrize('verb,failed_command',[('start','up'),('restart','restart'),('install','config')])
++def test_libre_command_failure_clears_stale_running_receipt(chat,verb,failed_command):
++    libre.action('install',lambda a:None)
++    def run(args):
++        if failed_command in args:raise RuntimeError('fixture command failed')
++    with pytest.raises(RuntimeError):libre.action(verb,run)
++    assert libre.status()['running'] is False
++    assert libre.status().get('health_error')
++
++def test_libre_configuration_changes_trigger_recreation(chat):
++    libre.configure();(libre.ROOT/'librechat.yaml').write_text('{}')
++    assert libre.configure()
++
++@pytest.mark.parametrize('field',['CREDS_KEY','CREDS_IV','JWT_SECRET','JWT_REFRESH_SECRET'])
++def test_libre_never_silently_accepts_damaged_existing_secrets(chat,field):
++    libre.configure();path=libre.ROOT/'.env';before=path.read_text()
++    path.write_text('\n'.join(field+'=' if line.startswith(field+'=') else line for line in before.splitlines())+'\n')
++    damaged=path.read_bytes()
++    with pytest.raises(ValueError,match=field):libre.configure()
++    assert path.read_bytes()==damaged
++
++def test_libre_enables_agents_as_well_as_custom_models():
++    assert set(libre.compose()['services']['api']['environment']['ENDPOINTS'].split(','))=={'custom','agents'}
++
++@pytest.mark.parametrize('code',[404,401,500,503])
++def test_http_health_never_accepts_error_response(monkeypatch,code):
++    seen=[]
++    monkeypatch.setattr(central.httpx,'get',lambda *a,**k:(seen.append(k) or types.SimpleNamespace(status_code=code)))
++    assert not central._http_ok('http://127.0.0.1:3080/health')
++    assert seen[0]['trust_env'] is False
++
++class Jobs:
++    def __init__(self):self.calls=[]
++    def create(self,*a):self.calls.append(a);return {'id':'job'}
++    def background(self,*a):pass
++
++@pytest.mark.parametrize('action',['install','start','restart'])
++def test_docker_openwebui_requires_docker_before_queuing(monkeypatch,action):
++    monkeypatch.setattr(central,'interface_agent_status',lambda:[])
++    def deny(*a,**kw):raise ValueError('Install Docker explicitly')
++    monkeypatch.setattr(runtime,'require_exclusive',deny)
++    jobs=Jobs();service=types.SimpleNamespace(jobs=jobs)
++    with pytest.raises(HTTPException) as exc:central.CentralServices.interface_agent_action(service,'open-webui',action,'docker')
++    assert exc.value.status_code==409 and not jobs.calls
++
++def test_librechat_is_listed_in_static_catalog():
++    catalog=json.loads((ROOT/'core/aim-os-v05/catalog/catalog.json').read_text())
++    assert any(row['id']=='librechat' for row in catalog['interfaces_agents'])
++
++@pytest.mark.parametrize('app_id',['librechat','librechat-mongodb'])
++def test_generic_apps_cannot_remove_compose_members(monkeypatch,app_id):
++    helper=load_helper();monkeypatch.setattr(helper,'require_role',lambda *a:None)
++    monkeypatch.setattr(helper,'command_exists',lambda a:True)
++    calls=[];monkeypatch.setattr(helper,'run',lambda args,**kw:calls.append(args))
++    with pytest.raises((ValueError,SystemExit)):helper.app_remove(app_id)
++    assert calls==[]
++
++@pytest.fixture
++def docker_app(tmp_path,monkeypatch):
++    import copy
++    helper=load_helper();calls=[];containers={'aimapp-fixture':{'State':{'Running':True},'Image':'old-image'}}
++    monkeypatch.setattr(helper,'APP_ROOT',tmp_path/'apps');monkeypatch.setattr(helper,'INTERFACE_ROOT',tmp_path/'interfaces')
++    monkeypatch.setattr(helper,'require_role',lambda *a:None)
++    monkeypatch.setattr(helper,'docker_available',lambda:True)
++    monkeypatch.setattr(runtime,'require_exclusive',lambda *a,**k:None)
++    monkeypatch.setattr(helper,'_docker_inspect',lambda n:copy.deepcopy(containers.get(n)))
++    monkeypatch.setattr(helper,'command_exists',lambda n:True)
++    env=tmp_path/'private.env'
++    def private(values):env.write_text('SECRET=fixture\n');return env
++    monkeypatch.setattr(helper,'_private_docker_env_file',private)
++    failure={'verb':None}
++    def run(args,check=True,**kw):
++        calls.append(args)
++        verb=args[1]
++        if verb==failure['verb']:
++            failure['verb']=None;raise subprocess.CalledProcessError(1,args)
++        if verb=='create':containers[args[args.index('--name')+1]]={'State':{'Running':False},'Image':args[-1]}
++        elif verb=='rename':containers[args[3]]=containers.pop(args[2])
++        elif verb=='stop':containers[args[2]]['State']['Running']=False
++        elif verb=='start':containers[args[2]]['State']['Running']=True
++        elif verb=='rm':containers.pop(args[-1],None)
++        return subprocess.CompletedProcess(args,0)
++    monkeypatch.setattr(helper,'run',run)
++    path=helper.APP_ROOT/'fixture';path.mkdir(parents=True)
++    (path/'manifest.installed.json').write_text('{"image":"old-image"}')
++    (path/'data').mkdir();(path/'data'/'preserve').write_text('user data')
++    manifest={'id':'fixture','image':'new-image','env':{'SECRET':'fixture'},'volumes':[{'name':'data','target':'/data'}]}
++    return types.SimpleNamespace(helper=helper,calls=calls,containers=containers,manifest=manifest,path=path,failure=failure,env=env)
++
++@pytest.mark.parametrize('verb',['pull','create','stop','rename','start'])
++def test_docker_failed_update_restores_previous_container(docker_app,verb):
++    d=docker_app;d.failure['verb']=verb
++    with pytest.raises(subprocess.CalledProcessError):d.helper.app_install(d.manifest)
++    assert list(d.containers)==['aimapp-fixture']
++    assert d.containers['aimapp-fixture']=={'State':{'Running':True},'Image':'old-image'}
++    assert json.loads((d.path/'manifest.installed.json').read_text())['image']=='old-image'
++    assert (d.path/'data/preserve').read_text()=='user data'
++    assert not d.env.exists()
++
++def test_docker_success_commits_after_health_and_preserves_data(docker_app):
++    d=docker_app;d.helper.app_install(d.manifest)
++    assert list(d.containers)==['aimapp-fixture']
++    assert d.containers['aimapp-fixture']['Image']=='new-image'
++    assert json.loads((d.path/'manifest.installed.json').read_text())['image']=='new-image'
++    assert (d.path/'data/preserve').read_text()=='user data' and not d.env.exists()
++    verbs=[a[1] for a in d.calls];assert verbs.index('pull')<verbs.index('create')<verbs.index('stop')
++
++def test_docker_health_failure_rolls_back(docker_app,monkeypatch):
++    d=docker_app
++    monkeypatch.setattr(d.helper,'_wait_app_ready',lambda *a:(_ for _ in ()).throw(RuntimeError('unhealthy')))
++    with pytest.raises(RuntimeError,match='unhealthy'):d.helper.app_install(d.manifest)
++    assert d.containers['aimapp-fixture']['Image']=='old-image'
++    assert d.containers['aimapp-fixture']['State']['Running']
++
++def test_docker_manifest_write_failure_rolls_back(docker_app,monkeypatch):
++    d=docker_app;original=d.helper._atomic_text;failed=[]
++    def atomic(path,text,**kw):
++        if not failed:failed.append(True);raise OSError('disk full')
++        return original(path,text,**kw)
++    monkeypatch.setattr(d.helper,'_atomic_text',atomic)
++    with pytest.raises(OSError,match='disk full'):d.helper.app_install(d.manifest)
++    assert d.containers['aimapp-fixture']['Image']=='old-image'
++    assert json.loads((d.path/'manifest.installed.json').read_text())['image']=='old-image'
++
++def test_docker_remove_checks_failure_and_retains_user_data(docker_app):
++    d=docker_app;d.failure['verb']='rm'
++    with pytest.raises(subprocess.CalledProcessError):d.helper.app_remove('fixture')
++    assert (d.path/'manifest.installed.json').exists()
++    d.helper.app_remove('fixture')
++    assert not (d.path/'manifest.installed.json').exists()
++    assert (d.path/'data/preserve').exists() and not d.containers
++
++@pytest.mark.parametrize('failure',['health','unit'])
++def test_native_webui_activation_restores_code_env_and_unit(tmp_path,monkeypatch,failure):
++    helper=load_helper();root=tmp_path/'webui';old=root/'venv';old.mkdir(parents=True)
++    (old/'proof').write_text('old code');candidate=root/'releases/new/venv';candidate.mkdir(parents=True)
++    env=tmp_path/'webui.env';env.write_text('WEBUI_SECRET_KEY=preserved\n')
++    unit=tmp_path/'webui.service';unit.write_text('old unit\n')
++    monkeypatch.setattr(helper,'_service_active',lambda name:True)
++    monkeypatch.setattr(helper.subprocess,'run',lambda *a,**k:types.SimpleNamespace(returncode=0))
++    calls=[];monkeypatch.setattr(helper,'run',lambda args,**k:calls.append(args))
++    monkeypatch.setattr(helper,'wait_http',lambda *a:False)
++    if failure=='unit':
++        original=helper._atomic_text
++        def atomic(path,text,**kw):
++            if path==unit and text=='new unit':raise OSError('write denied')
++            return original(path,text,**kw)
++        monkeypatch.setattr(helper,'_atomic_text',atomic)
++    with pytest.raises((RuntimeError,OSError)):
++        helper._activate_openwebui_native(root,candidate,env,{'WEBUI_SECRET_KEY':'preserved'},unit,'new unit')
++    assert not old.is_symlink() and (old/'proof').read_text()=='old code'
++    assert env.read_text()=='WEBUI_SECRET_KEY=preserved\n' and unit.read_text()=='old unit\n'
++    assert ['systemctl','start','aim-os-open-webui.service'] in calls
++
++def test_native_dependency_failure_leaves_previous_environment_untouched(tmp_path,monkeypatch):
++    helper=load_helper();monkeypatch.setattr(helper,'INTERFACE_ROOT',tmp_path)
++    monkeypatch.setattr(helper,'require_role',lambda *a:None)
++    old=tmp_path/'open-webui/venv';old.mkdir(parents=True);(old/'proof').write_text('old')
++    def stage(candidate):
++        candidate.mkdir(parents=True);raise RuntimeError('dependency unavailable')
++    monkeypatch.setattr(helper,'_install_open_webui_native_staged',stage)
++    with pytest.raises(RuntimeError):helper.install_open_webui_native()
++    assert (old/'proof').read_text()=='old' and not list((tmp_path/'open-webui/releases').iterdir())
++
++@pytest.mark.parametrize('name',['openclaw','hermes'])
++@pytest.mark.parametrize('broken',[False,True])
++def test_managed_agent_install_validates_cli_and_removal_preserves_state(tmp_path,monkeypatch,name,broken):
++    helper=load_helper();calls=[]
++    monkeypatch.setattr(helper,'AGENT_ROOT',tmp_path/'private-state')
++    monkeypatch.setattr(helper,'AGENT_CODE_ROOT',tmp_path/'opt/agent apps')
++    monkeypatch.setattr(helper,'AGENT_BIN_ROOT',tmp_path/'bin')
++    monkeypatch.setattr(helper,'AIM_PYTHON_ROOT',tmp_path/'python')
++    monkeypatch.setattr(helper,'require_role',lambda *a:None)
++    def user():helper.AGENT_ROOT.mkdir(exist_ok=True)
++    monkeypatch.setattr(helper,'ensure_agent_user',user)
++    monkeypatch.setattr(helper,'pkg_install',lambda a:None)
++    monkeypatch.setattr(helper,'_service_active',lambda name:False)
++    monkeypatch.setattr(helper.shutil,'which',lambda n:str(helper.AGENT_BIN_ROOT/n) if (helper.AGENT_BIN_ROOT/n).is_file() else None)
++    def mapped(*parts):
++        value=Path(*parts)
++        return tmp_path/value.relative_to('/') if value.is_absolute() and value.is_relative_to('/etc') else value
++    monkeypatch.setattr(helper,'Path',mapped)
++    def run(args,**kwargs):
++        calls.append(args)
++        if args[0]=='bash':
++            assert kwargs['env']['HOME']==str(helper.AGENT_ROOT)
++            if name=='openclaw':binary=Path(args[args.index('--prefix')+1])/'bin/openclaw'
++            else:
++                assert '--hermes-home' in args
++                binary=Path(args[args.index('--dir')+1])/'.hermes/bin/hermes'
++            binary.parent.mkdir(parents=True);binary.write_text('#!/bin/sh\necho fixture-agent\n');binary.chmod(0o755)
++        if broken and args[0]=='runuser':raise RuntimeError('CLI dependencies missing')
++        return subprocess.CompletedProcess(args,0)
++    monkeypatch.setattr(helper,'run',run)
++    user();(helper.AGENT_ROOT/'preserved').write_text('credentials and conversations')
++    if broken:
++        with pytest.raises(RuntimeError,match='dependencies'):helper.install_agent(name)
++        assert not (helper.AGENT_BIN_ROOT/name).exists()
++        assert not list((helper.AGENT_CODE_ROOT/name).glob('code-*'))
++    else:
++        helper.install_agent(name)
++        wrapper=helper.AGENT_BIN_ROOT/name
++        assert '# AIM_OS_MANAGED_AGENT_V65' in wrapper.read_text()
++        assert subprocess.check_output(['sh',str(wrapper)],text=True).strip()=='fixture-agent'
++        helper.uninstall_agent(name)
++        assert not wrapper.exists() and not (helper.AGENT_CODE_ROOT/name).exists()
++        assert not any('uninstall' in a and '--yes' in a for a in calls)
++    assert (helper.AGENT_ROOT/'preserved').read_text()=='credentials and conversations'
++
++@pytest.mark.parametrize('action,component',[('install',{'installed':False}),('start',{'installed':True,'running':False}),('stop',{'installed':True,'running':True}),('uninstall',{'installed':True})])
++def test_failed_app_postcondition_cannot_mark_job_success(monkeypatch,action,component):
++    jobs=Jobs();jobs.update=lambda *a,**k:None
++    def background(job,work):jobs.work=work
++    jobs.background=background
++    monkeypatch.setattr(central,'interface_agent_status',lambda:[{'id':'hermes',**component}])
++    monkeypatch.setattr(central,'_run_stream',lambda *a,**k:{'exit_code':0})
++    service=types.SimpleNamespace(jobs=jobs)
++    central.CentralServices.interface_agent_action(service,'hermes',action)
++    with pytest.raises(RuntimeError):jobs.work('job')
++
++def test_docker_inventory_hides_compose_services_and_transaction_candidates(monkeypatch):
++    rows=[{'Names':n,'State':'running'} for n in ['aimapp-fixture','aimapp-librechat','aimapp-librechat-mongodb','aimapp-fixture-pending-'+'a'*12,'aimapp-fixture-previous-'+'b'*12]]
++    monkeypatch.setattr(central.shutil,'which',lambda name:'/fixture/docker')
++    monkeypatch.setattr(central.subprocess,'run',lambda *a,**k:types.SimpleNamespace(stdout='\n'.join(json.dumps(x) for x in rows),returncode=0))
++    assert [a['id'] for a in central.app_list()]==['fixture']
++
++def test_docker_install_receipt_survives_missing_cli(tmp_path,monkeypatch):
++    monkeypatch.setattr(central,'APP_ROOT',tmp_path)
++    monkeypatch.setattr(central,'INTERFACE_ROOT',tmp_path/'interfaces')
++    monkeypatch.setattr(central,'AGENT_ROOT',tmp_path/'agents')
++    monkeypatch.setattr(central.shutil,'which',lambda name:None)
++    monkeypatch.setattr(central,'_http_ok',lambda *a:False)
++    monkeypatch.setattr(central,'consumer_sync_status',lambda:{})
++    path=tmp_path/'open-webui/manifest.installed.json';path.parent.mkdir();path.write_text('{"id":"open-webui","installed":true}')
++    row=next(x for x in central.interface_agent_status() if x['id']=='open-webui')
++    assert row['installed_methods']==['docker'] and not row['running'] and not row['healthy']
++
++def test_native_activation_success_publishes_stable_link_and_retains_secret(tmp_path,monkeypatch):
++    helper=load_helper();root=tmp_path/'webui';old=root/'venv';old.mkdir(parents=True)
++    candidate=root/'releases/new/venv';candidate.mkdir(parents=True)
++    env=tmp_path/'webui.env';env.write_text('WEBUI_SECRET_KEY=unchanged\n')
++    unit=tmp_path/'webui.service';unit.write_text('old unit')
++    monkeypatch.setattr(helper,'_service_active',lambda name:True)
++    monkeypatch.setattr(helper.subprocess,'run',lambda *a,**k:types.SimpleNamespace(returncode=0))
++    monkeypatch.setattr(helper,'run',lambda args,**k:None)
++    monkeypatch.setattr(helper,'wait_http',lambda *a:True)
++    helper._activate_openwebui_native(root,candidate,env,{'WEBUI_SECRET_KEY':'unchanged'},unit,'new unit')
++    assert old.is_symlink() and old.resolve()==candidate
++    assert 'WEBUI_SECRET_KEY=unchanged' in env.read_text()
++    assert unit.read_text()=='new unit' and not list(root.glob('previous-*'))
++    assert env.stat().st_mode&0o777==0o600
++
++def test_docker_failed_update_preserves_previously_stopped_state(docker_app):
++    d=docker_app;d.containers['aimapp-fixture']['State']['Running']=False;d.failure['verb']='start'
++    with pytest.raises(subprocess.CalledProcessError):d.helper.app_install(d.manifest)
++    assert d.containers['aimapp-fixture']['State']['Running'] is False
++
++def test_broken_native_install_stays_visible_for_removal(tmp_path,monkeypatch):
++    monkeypatch.setattr(central,'APP_ROOT',tmp_path/'apps')
++    monkeypatch.setattr(central,'INTERFACE_ROOT',tmp_path/'interfaces')
++    monkeypatch.setattr(central,'AGENT_ROOT',tmp_path/'agents')
++    monkeypatch.setattr(central.shutil,'which',lambda name:None)
++    monkeypatch.setattr(central,'_service_active',lambda name:False)
++    monkeypatch.setattr(central,'consumer_sync_status',lambda:{})
++    link=central.INTERFACE_ROOT/'open-webui/venv';link.parent.mkdir(parents=True);link.symlink_to(tmp_path/'missing-code')
++    row=next(x for x in central.interface_agent_status() if x['id']=='open-webui')
++    assert row['installed_methods']==['native'] and not row['healthy']
++    assert row['requires_setup'] and 'missing' in row['discovery_error']
+diff --git a/tools/rebuild-release.py b/tools/rebuild-release.py
+index ea1960c..bc1f7c6 100644
+--- a/tools/rebuild-release.py
++++ b/tools/rebuild-release.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Rebuild v64 seals and nested payloads from source; never install or modify the OS.
++"""Rebuild v65 seals and nested payloads from source; never install or modify the OS.
+ 
+ Run from an extracted complete master bundle: python3 tools/rebuild-release.py.
+ Generated archives use stable ordering, timestamps and permissions. Run validation
+@@ -9,8 +9,8 @@ from __future__ import annotations
+ import base64,gzip,hashlib,io,json,re,stat,subprocess,sys,tarfile,zipfile
+ from pathlib import Path
+ ROOT=Path(__file__).resolve().parents[1]
+-APP_NAME='AIM-OS-0.8.1-v64-HF15-Surgical-Audit.zip'
+-APP_ROOT='AIM-OS-0.8.1-v64-HF15'
++APP_NAME='AIM-OS-0.8.1-v65-HF16-App-Installation-Fixes.zip'
++APP_ROOT='AIM-OS-0.8.1-v65-HF16'
+ EXCLUDE={'.git','.pytest_cache','__pycache__'}
+ 
+ def files(base):
+@@ -62,21 +62,21 @@ def rebuild():
+     encoded=base64.b64encode(embedded).decode();lines='\n'.join(encoded[i:i+120] for i in range(0,len(encoded),120))
+     source,count=re.subn(r"(\$script:EmbeddedBuilderPayloadBase64 = @'\n).*?(\n'@)",lambda m:m[1]+lines+m[2],source,flags=re.S)
+     if count!=1:raise ValueError('Embedded builder data marker missing')
+-    source=source.replace('AIM-OS-0.8.1-v63-HF14-Control-and-Apps.zip',APP_NAME).replace('AIM-OS-0.8.1-v63-universal','AIM-OS-0.8.1-v64-universal')
++    source=source.replace('AIM-OS-0.8.1-v63-HF14-Control-and-Apps.zip',APP_NAME).replace('AIM-OS-0.8.1-v64-HF15-Surgical-Audit.zip',APP_NAME).replace('AIM-OS-0.8.1-v63-universal','AIM-OS-0.8.1-v65-universal').replace('AIM-OS-0.8.1-v64-universal','AIM-OS-0.8.1-v65-universal')
+     path.write_text(source);(ROOT/'Build-AIMOS-ISO-Windows-r49.ps1').write_bytes(path.read_bytes())
+-    wizard=ROOT/'Build-Image-Wizard.ps1';wizard.write_text(wizard.read_text().replace('Image Builder - HF14','Image Builder - HF15').replace('AIM-OS-v63-amd64','AIM-OS-v64-amd64'))
++    wizard=ROOT/'Build-Image-Wizard.ps1';wizard.write_text(wizard.read_text().replace('Image Builder - HF14','Image Builder - HF16').replace('Image Builder - HF15','Image Builder - HF16').replace('AIM-OS-v63-amd64','AIM-OS-v65-amd64').replace('AIM-OS-v64-amd64','AIM-OS-v65-amd64'))
+     members={}
+     for directory in ['core','installers','tests','docs','repairs','audit']:
+         members.update({p.relative_to(ROOT).as_posix():p.read_bytes() for p in files(ROOT/directory)})
+     for name in ['Install-Linux.sh','Install-Windows.ps1','Install-Witness-Linux.sh','README.md','Repair-HF12-Web.sh','payload/README.md','payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip']:
+         members[name]=(ROOT/name).read_bytes()
+     manifest=json.loads((ROOT/'manifest.json').read_text())
+-    manifest.update(packaging_revision='v64',product='AIM OS 0.8.1 v64 HF15 Surgical Audit',release_status='release-candidate')
++    manifest.update(packaging_revision='v65',product='AIM OS 0.8.1 v65 HF16 App Installation Fixes',release_status='release-candidate')
+     qualification=ROOT/'audit/qualification.json'
+     if qualification.is_file():
+-        manifest.setdefault('historical_qualification_hf14',manifest.get('qualification',{}))
++        manifest.setdefault('historical_qualification_hf15',manifest.get('qualification',{}))
+         manifest['qualification']=json.loads(qualification.read_text())
+-    manifest['hf15_audit']={'report':'docs/AUDIT-V64.md','seals':'source/Linux/Windows byte parity required','production_ready':False}
++    manifest['hf16_app_installation']={'report':'docs/APP-INSTALLATION-SANITY-V65.md','staged_native_updates':True,'docker_container_rollback':True,'managed_agent_cli_preflight':True,'live_deployment':'NOT_EXECUTED'}
+     manifest['files']=[{'path':name,'bytes':len(data),'sha256':sha(data)} for name,data in sorted(members.items())]
+     write_json(ROOT/'manifest.json',manifest);members['manifest.json']=(ROOT/'manifest.json').read_bytes()
+     members['CHECKSUMS.sha256']=checksums(members)
+@@ -89,11 +89,11 @@ def rebuild():
+     if result.returncode:raise RuntimeError(result.stderr or result.stdout)
+     preflight=payload.with_suffix('.preflight.json');preflight.write_text(result.stdout)
+     builder=json.loads((ROOT/'builder-manifest.json').read_text())
+-    builder.setdefault('historical_qualification_hf14',builder.get('qualification',{}))
++    builder.setdefault('historical_qualification_hf15',builder.get('qualification',{}))
+     if qualification.is_file():builder['qualification']=json.loads(qualification.read_text())
+-    builder.update(release='r49 RC1 HF15 / application v64',production_ready=False,release_status='release-candidate',embedded_payload_sha256=sha(embedded),windows_wrapper_sha256=digest(path))
+-    builder['bundled_aim_payload'].update(path=payload.relative_to(ROOT).as_posix(),sha256=digest(payload),packaging_revision='v64',preflight='PASS',preflight_report=preflight.relative_to(ROOT).as_posix())
+-    builder['hf15_audit']={'report':'docs/AUDIT-V64.md','automatic_package_install':False,'source_seal_parity':'required'}
++    builder.update(release='r49 RC1 HF16 / application v65',production_ready=False,release_status='release-candidate',embedded_payload_sha256=sha(embedded),windows_wrapper_sha256=digest(path))
++    builder['bundled_aim_payload'].update(path=payload.relative_to(ROOT).as_posix(),sha256=digest(payload),packaging_revision='v65',preflight='PASS',preflight_report=preflight.relative_to(ROOT).as_posix())
++    builder['hf16_app_installation']={'report':'docs/APP-INSTALLATION-SANITY-V65.md','staged_native_updates':True,'docker_container_rollback':True,'managed_agent_cli_preflight':True,'live_deployment':'NOT_EXECUTED'}
+     builder['files']=sorted({p.relative_to(ROOT).as_posix() for p in files(ROOT) if p.name!='CHECKSUMS.sha256'}|{'builder-manifest.json'})
+     write_json(ROOT/'builder-manifest.json',builder)
+     outer={p.relative_to(ROOT).as_posix():p.read_bytes() for p in files(ROOT) if p.name!='CHECKSUMS.sha256'}

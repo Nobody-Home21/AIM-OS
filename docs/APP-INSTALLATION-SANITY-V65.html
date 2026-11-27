@@ -1,0 +1,164 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IAM-OS v65 app installation sanity report</title><style>*{box-sizing:border-box}html{background:#f1f4f8;color:#172435;font-family:system-ui,-apple-system,Segoe UI,sans-serif}body{margin:0}main{max-width:1180px;margin:36px auto;padding:42px 48px;background:white;border-top:8px solid #1d6174;border-radius:8px;box-shadow:0 4px 22px #102d4210}h1{font-size:34px;letter-spacing:-1px;line-height:1.2;color:#133e52}h2{font-size:23px;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid #dbe3ea;color:#174e63}h3{font-size:18px;margin-top:26px}p,li{font-size:15px;line-height:1.65}a{color:#155c82}table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.6;margin:22px 0}th,td{text-align:left;vertical-align:top;padding:11px 12px;border:1px solid #dce4eb}th{background:#e7f0f4;color:#123c50}tbody tr:nth-child(even){background:#f7f9fb}code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;overflow-wrap:anywhere;background:#edf2f6;padding:2px 4px;border-radius:3px}hr{border:0;border-top:1px solid #dbe3ea}@media(max-width:760px){main{margin:0;padding:24px 16px;border-radius:0}h1{font-size:28px}table{display:block;overflow-x:auto}th,td{min-width:100px}}@media print{html{background:white}main{margin:0;padding:0;box-shadow:none;border:0}h2,h3{break-after:avoid}tr{break-inside:avoid}a{color:inherit}}</style></head><body><main><h1>Application installation sanity check — v65 / HF16</h1>
+<p><strong>Date:</strong> November 12, 2026</p>
+<p>The follow-up concentrated on application installation and defects in the v64 candidate. It found further failures that the earlier general audit did not cover. The corrected source is packaged as AIM OS 0.8.1, application revision v65/HF16; the image-builder family remains r49 RC1. These changes were made to the source distribution, not to a running user server.</p>
+<h2>Findings and changes</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Defect found</th>
+<th>Implemented correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native Open WebUI updates</td>
+<td>Installation stopped the existing service and used <code>uv venv --clear</code> on its published environment before new dependencies were installed. A download/dependency failure could leave the existing app unusable.</td>
+<td>Build into a separate release directory. Validate Python and the CLI as the service account before switching the stable <code>venv</code> link. Guard activation, and restore the previous environment/link, environment file, unit and enabled/running state on activation failure.</td>
+</tr>
+<tr>
+<td>Generic Docker app updates</td>
+<td>Installation force-removed the current container before the new container started. A creation, port, startup or health failure discarded the previous container configuration.</td>
+<td>Pull and create a candidate first; stop/rename the old container only for activation. Verify running/health state before committing the receipt. Restore the old container and running/stopped state on failure; preserve bind-backed app data.</td>
+</tr>
+<tr>
+<td>Docker Open WebUI broker/key synchronization</td>
+<td>Configuration synchronization bypassed the app lifecycle and recreated containers directly. It could report synchronization without final readiness and replace the image by pulling a floating tag.</td>
+<td>Use the guarded application replacement path, preserve the existing environment, and reuse the installed image identity locally. Confirm health after both reset/configuration convergence and the final normal configuration. Reject a nonstandard data mount rather than silently switching its storage.</td>
+</tr>
+<tr>
+<td>Apps page controls</td>
+<td>Every Open WebUI action sent <code>method=native</code>, including when the installed app used Docker. Start/restart/remove then failed the server's method check.</td>
+<td>Carry the detected installation method through the buttons and request. Add an explicit Stop control. LibreChat installation still selects Docker.</td>
+</tr>
+<tr>
+<td>Missing Docker dependency</td>
+<td>Docker Open WebUI could queue an install/start/restart before checking runtime selection.</td>
+<td>Check the existing exclusive Docker runtime policy before creating those jobs. A missing/conflicting runtime returns an actionable 409.</td>
+</tr>
+<tr>
+<td>False app-job success</td>
+<td>An installer could exit zero with no discoverable CLI/app, or start/stop/remove could return before inventory matched the requested state.</td>
+<td>Verify the refreshed component state before declaring the job successful. Incomplete installs, failed starts, still-running stops and still-installed removals raise failures. Installation of an agent may succeed with setup still required; installation does not claim completed onboarding.</td>
+</tr>
+<tr>
+<td>LibreChat command failures</td>
+<td>The previous patch covered readiness exceptions, but a failure in Compose config/up/restart could occur before the old <code>running=true</code> receipt was cleared.</td>
+<td>Record non-running state before activation. All activation/configuration/readiness failures retain an installed, non-running, diagnostic state with Stop/Remove/retry paths.</td>
+</tr>
+<tr>
+<td>LibreChat configuration drift</td>
+<td>Only <code>.env</code> changes triggered a recreation. Repairs to <code>compose.json</code> or <code>librechat.yaml</code> could be written without applying them to an already-running stack.</td>
+<td>Compare all three managed files; any change triggers configuration recreation through the existing locked synchronization path.</td>
+</tr>
+<tr>
+<td>LibreChat damaged credentials</td>
+<td>Existing empty encryption/JWT values were accepted. Silently replacing encryption secrets would risk access to existing encrypted data.</td>
+<td>Reject invalid existing credential secrets before writing configuration. Preserve the original file and require recovery of the existing secret; generate secrets only when absent.</td>
+</tr>
+<tr>
+<td>LibreChat Agents and discovery</td>
+<td>Generated <code>ENDPOINTS=custom</code> excluded the Agents endpoint. The static app catalog also omitted LibreChat.</td>
+<td>Enable <code>custom,agents</code> and add LibreChat to the static catalog. Actual agent behavior depends on the assigned model's tool capabilities and still requires a live integration test. RAG/search services are not added by this change.</td>
+</tr>
+<tr>
+<td>HTTP health checks</td>
+<td>Coordinator health helpers accepted 401/404 responses as healthy and could use an external proxy for loopback checks.</td>
+<td>Accept only successful/redirect HTTP status ranges; bypass proxy environment settings for local checks. Docker Open WebUI now uses an application health probe rather than only container-running state.</td>
+</tr>
+<tr>
+<td>Agent installer location/discovery</td>
+<td>Upstream scripts were run under the broker's implicit HOME and were not required to produce a working, discoverable CLI. Private-home installs could be invisible to the coordinator.</td>
+<td>Install into owned versioned code directories, use explicit HOME/data locations, validate the candidate CLI as <code>aimagent</code>, then publish a managed <code>/usr/local/bin</code> launcher. OpenClaw uses the upstream prefix installer; Hermes gets explicit code and data directories. Preserve old launchers on failed activation.</td>
+</tr>
+<tr>
+<td>Agent removal and damaged-agent Stop</td>
+<td>Removal delegated to upstream uninstallers with ambiguous state behavior; Stop could fail when the CLI/config was already damaged.</td>
+<td>Managed removal stops services, verifies they stopped, and removes owned code/launchers only. Configuration, credentials and conversations remain under the agent state directory. Stop no longer requires a working binary or rewrites startup units. Unknown external/legacy installs are not recursively deleted; they require their original package manager.</td>
+</tr>
+<tr>
+<td>Compose internals and transaction candidates</td>
+<td>Generic Docker inventory exposed the LibreChat database and transient candidate/previous containers as independent apps. Generic removal could break the stack.</td>
+<td>Keep Compose members and transaction candidates out of generic inventory. Reject generic LibreChat/database lifecycle operations; use the dedicated stack controls.</td>
+</tr>
+<tr>
+<td>Damaged installation visibility</td>
+<td>Removing a runtime made a Docker-installed Open WebUI disappear from installed-method discovery even though its receipt/data remained. A broken native venv link could also hide the removal path.</td>
+<td>Retain Docker receipt evidence and native venv/unit evidence for repair/removal. Missing native code is diagnostic; running/health is not inferred from installation evidence. Starting a Docker app still requires Docker restored.</td>
+</tr>
+<tr>
+<td>Key-rotation overlap/rollback</td>
+<td>Security-key rotation used a different broker resource lock from app configuration, allowing overlap. A LibreChat rollback did not restore its health receipt.</td>
+<td>Serialize key rotation with configuration operations. After rollback, restore the prior LibreChat state and confirm readiness when it was running.</td>
+</tr>
+</tbody>
+</table>
+<h2>Verification</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Fresh result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete Python regression runner</td>
+<td><strong>377 passed, 1 skipped</strong>, plus 2 passing subtests; 27 framework/dependency warnings</td>
+</tr>
+<tr>
+<td>Application-focused failure injection</td>
+<td><strong>44 passed</strong>; initial pre-fix run reproduced 19 failing cases</td>
+</tr>
+<tr>
+<td>Browser DOM tests</td>
+<td><strong>6 suites / 78 assertions passed</strong>, including installed-method Restart/Stop/Remove dispatch</td>
+</tr>
+<tr>
+<td>Linux builder</td>
+<td><strong>14 suites passed</strong> and builder self-test passed</td>
+</tr>
+<tr>
+<td>Source syntax</td>
+<td><strong>81 Python sources, 35 shell scripts, 7 JavaScript scripts</strong> checked; no syntax errors</td>
+</tr>
+<tr>
+<td>Changed application code lint</td>
+<td>No pyflakes findings in the changed helper, broker, LibreChat or central-services modules</td>
+</tr>
+<tr>
+<td>Packaging</td>
+<td>Shared-core fingerprints, source/Linux/Windows parity, embedded-builder parity, ZIP CRCs and complete checksum inventories verified</td>
+</tr>
+<tr>
+<td>Live application installations</td>
+<td><strong>Not executed</strong>; use the target acceptance checks below</td>
+</tr>
+</tbody>
+</table>
+<p>Environment/package identities remain recorded in <code>audit/environment.json</code>. The skipped test requires an unavailable native PowerShell executable; portable Windows wrapper contracts pass.</p>
+<p>The first targeted run reproduced <strong>19 failing cases</strong> before the fixes. Subsequent tests exercise additional replacement, rollback, CLI validation and removal behavior. These are test cases, not a count of independent security vulnerabilities.</p>
+<p>Failure injection covers Docker pull/create/stop/rename/start and application health failures, manifest-write failure, preservation of an originally stopped container, failed removal, native service/unit activation failure, dependency-stage failure, credential corruption, configuration drift, runtime admission, and frontend method dispatch. Agent tests use candidate CLI fixtures, actually execute the generated launchers, and verify that removing managed code preserves a user-state sentinel.</p>
+<p>Raw results are under <code>audit/apps-v65/</code>. The earlier v64 audit and its original evidence remain under <code>docs/AUDIT-V64.*</code> and <code>audit/</code>; those historical results are not relabeled as new v65 execution. The current <code>audit/qualification.json</code> is the authoritative release summary.</p>
+<h2>How to apply</h2>
+<ol>
+<li>Extract the complete updated <code>IAM-OS.zip</code> into a <strong>new folder</strong>.</li>
+<li>Preserve a recoverable backup of application databases, volumes, agent state, and configuration.</li>
+<li>On an existing AIM OS node, run <code>sudo bash installers/linux/Repair-AIMOS-0.8-Linux.sh</code> from the extracted folder. This updates the program code; it does not automatically install optional apps, switch runtimes, or start unconfigured agents.</li>
+<li>For a new ISO, use <code>Build-Image.cmd</code> and confirm HF16/v65 in the builder/output name.</li>
+<li>Refresh Control Center. Use each app's detected install method; install Docker explicitly before Docker apps. OpenClaw/Hermes still need their upstream onboarding/setup before first Start.</li>
+</ol>
+<p>New managed agent code lives under <code>/opt/aim-os/agent-apps/&lt;agent&gt;/code-*</code>, with a verified launcher in <code>/usr/local/bin</code>. Persistent agent state remains under <code>/var/lib/aim-os/agents</code>. An existing external CLI is detected and retained; migrate its program using its original package manager, preserving its data, before installing the managed version. This avoids guessing which third-party files can be removed safely.</p>
+<h2>Important limits</h2>
+<p><strong>Container/environment rollback does not undo database migrations or writes to shared application data.</strong> The new lifecycle restores program/container configuration, receipts and service state. Preserve database backups before an actual application version upgrade. Native Open WebUI data and generic Docker bind mounts survive a failed activation, but a database schema changed by the candidate may require backup restoration.</p>
+<p>No Docker daemon, actual container/image pull, live LibreChat/MongoDB deployment, complete Open WebUI dependency installation, real OpenClaw/Hermes upstream installation, or chat/model/agent execution was run in this environment. The upstream installer scripts were downloaded for inspection, not executed. Tests invoke the production lifecycle logic with isolated filesystem state and command/service/container fixtures. They do not certify an upstream release or a target deployment.</p>
+<p>Upstream app images/installers still move independently of this source release. Immutable digest/commit promotion, target ISO boot, HTTPS administration, GPU inference, systemd boot/reboot persistence and autonomous HA remain subject to the earlier audit's acceptance requirements. One PowerShell-dependent check remains skipped when <code>pwsh</code> is unavailable.</p>
+<p>Before production, test one fresh install and one upgrade/repair of each required app; verify persistent data, login, model discovery and real chat. For LibreChat, create/use an agent with an explicitly assigned worker-served model, then exercise API-key rotation and rollback. Test Stop/Start/Remove/Reinstall, port conflicts, failed downloads and storage exhaustion on disposable copies.</p>
+<h2>Upstream behavior checked</h2>
+<ul>
+<li><a href="https://docs.docker.com/reference/cli/docker/container/create/">Docker container creation</a> — a container can be created before it is started; lifecycle verification remains separate.</li>
+<li><a href="https://docs.openwebui.com/getting-started/quick-start/">Open WebUI installation</a> — Python/uv installation and persistent data configuration.</li>
+<li><a href="https://www.librechat.ai/docs/configuration/dotenv">LibreChat environment configuration</a> and <a href="https://www.librechat.ai/docs/features/agents">Agents</a> — available endpoints are explicitly configured; agent/model capabilities require integration testing.</li>
+<li><a href="https://docs.openclaw.ai/install/installer">OpenClaw installer</a> — managed prefix installation and skipped onboarding.</li>
+<li><a href="https://github.com/NousResearch/hermes-agent/blob/main/scripts/install.sh">Hermes installer source</a> and <a href="https://hermes-agent.nousresearch.com/docs/getting-started/updating">uninstallation guidance</a> — explicit source/data locations and the distinction between removing code and deleting user data.</li>
+</ul></main></body></html>

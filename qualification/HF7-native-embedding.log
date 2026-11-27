@@ -1,0 +1,26 @@
+0.00.002.780 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.002.805 W srv  llama_server: embeddings enabled with n_batch (2048) > n_ubatch (512)
+0.00.002.806 W srv  llama_server: setting n_batch = n_ubatch = 512 to avoid assertion failure
+0.00.003.065 W srv  llama_server: -----------------
+0.00.003.073 W srv  llama_server: CORS is set to allow all origins ('*') and no API key is set
+0.00.003.073 W srv  llama_server: this can be a security risk (cross-origin attacks)
+0.00.003.073 W srv  llama_server: more info: https://github.com/ggml-org/llama.cpp/pull/25655
+0.00.003.074 W srv  llama_server: -----------------
+0.00.004.441 I srv    load_model: loading model 'tiny-runtime-test.gguf'
+0.00.055.738 W load: empty token at index 30143
+0.00.055.918 W load: bad special token: 'tokenizer.ggml.seperator_token_id' = 4294967295, using default id -1
+0.00.055.926 W load: bad special token: 'tokenizer.ggml.padding_token_id' = 4294967295, using default id -1
+0.00.068.550 W llama_init_from_model: model default pooling_type is [-1], but [1] was specified
+0.00.068.576 W llama_context: n_ctx_seq (1024) > n_ctx_train (128) -- possible training context overflow
+0.00.072.281 I cmn          init: llama threadpool init, n_threads = 2
+0.00.083.318 W srv    load_model: the slot context (1024) exceeds the training context of the model (128) - capping
+0.00.089.856 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 128, kv_unified = 'true'
+0.00.092.554 I srv  llama_server: model loaded
+0.00.092.645 I srv  llama_server: listening on http://127.0.0.1:18492
+0.00.121.238 I slot get_availabl: id  3 | task -1 | selected slot by LRU, t_last = -1
+0.00.121.285 I slot launch_slot_: id  3 | task 0 | processing task, is_child = 0
+0.00.121.297 I slot get_availabl: id  2 | task -1 | selected slot by LRU, t_last = -1
+0.00.121.298 I slot launch_slot_: id  2 | task 1 | processing task, is_child = 0
+0.00.159.394 I slot      release: id  2 | task 1 | stop processing: n_tokens = 3, truncated = 0
+0.00.159.418 I slot      release: id  3 | task 0 | stop processing: n_tokens = 5, truncated = 0
+0.00.161.350 I srv    operator(): operator(): cleaning up before exit...

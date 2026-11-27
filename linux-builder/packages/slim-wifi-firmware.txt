@@ -1,0 +1,16 @@
+# Comprehensive x86 network/Wi-Fi firmware set carried offline on the ISO.
+# Install all of these on Slim images rather than guessing from OEM USB vendor IDs;
+# TP-Link, ASUS, StarTech, and similar brands frequently repackage another chipset.
+# firmware-ipw2x00 is intentionally excluded here because Debian requires explicit
+# acceptance of the Intel IPW2100/2200/2915 firmware license before installation.
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-ath9k-htc
+firmware-carl9170
+firmware-brcm80211
+firmware-mediatek
+firmware-libertas
+firmware-ti-connectivity
+firmware-zd1211
+atmel-firmware

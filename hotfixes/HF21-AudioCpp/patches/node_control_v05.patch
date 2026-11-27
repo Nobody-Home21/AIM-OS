@@ -1,0 +1,13 @@
+--- node_control_v05.py
++++ node_control_v05.py
+@@ -974,8 +974,10 @@
+     from .worker_safety_v56 import install_worker_safety
+     from .cache_v56 import install_worker_cache
+     from .streaming_v56 import install_worker_streaming
+     install_worker_safety(app);install_worker_cache(app);install_worker_streaming(app)
++    from .audio_bridge_v21 import install_worker_audio
++    install_worker_audio(app)
+ 
+     @app.get('/aim/v05/node/status')
+     async def v05_node_status(request: Request):
+         _require_cluster(app, request)

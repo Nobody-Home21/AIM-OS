@@ -1,0 +1,10 @@
+{
+  "hermes-install.sh": {
+    "sha256": "50348fcc95e934d2f92b493b40fa2a4f22d58237184ef88ed69ad395531f1ad4",
+    "execution": "downloaded for inspection only"
+  },
+  "openclaw-install-cli.sh": {
+    "sha256": "f5042f5965486206b9b97653cd745ec13d6e2b4080a0ec23429fed5f0205d85b",
+    "execution": "downloaded for inspection only"
+  }
+}

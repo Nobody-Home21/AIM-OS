@@ -1,0 +1,9 @@
+Template: aim-os/node-role
+Type: select
+Choices: Choose on first boot, Orchestrator (Master), Collaborator (Worker)
+Default: Choose on first boot
+Description: Select this AIM OS machine's role
+ Orchestrator: hosts the Web UI, apps, agents, authoritative data and models.
+ It never runs AI inference. Collaborator: CLI-only administration and AI
+ computation for an Orchestrator. The same ISO supports either role.
+ You can defer this choice and run aim-os-setup after logging in as root.

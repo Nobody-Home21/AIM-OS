@@ -1,0 +1,130 @@
+[
+  {
+    "path": "Build-AIMOS-ISO-Windows-r49.ps1",
+    "change": "modified"
+  },
+  {
+    "path": "Build-AIMOS-ISO-Windows.ps1",
+    "change": "modified"
+  },
+  {
+    "path": "Build-Image-Wizard.ps1",
+    "change": "modified"
+  },
+  {
+    "path": "Repair-HF19-Enrollment.sh",
+    "change": "added"
+  },
+  {
+    "path": "core/aim-os-v05/bin/aim-os-enroll",
+    "change": "modified"
+  },
+  {
+    "path": "core/aim-os-v05/bin/aim-os-node-helper-v05",
+    "change": "modified"
+  },
+  {
+    "path": "core/aim-os-v05/bin/aim-os-root-welcome",
+    "change": "modified"
+  },
+  {
+    "path": "core/aim-os-v05/patch-aim-mesh-v05.py",
+    "change": "modified"
+  },
+  {
+    "path": "core/aim-os-v05/py/cluster_fabric_v06.py",
+    "change": "modified"
+  },
+  {
+    "path": "core/aim-os-v05/py/control_plane_v05.py",
+    "change": "modified"
+  },
+  {
+    "path": "core/aim-os-v05/py/enrollment_discovery_hf19.py",
+    "change": "added"
+  },
+  {
+    "path": "core/aim-os-v05/py/enrollment_setup_hf19.py",
+    "change": "added"
+  },
+  {
+    "path": "core/aim-os-v05/py/enrollment_v59.py",
+    "change": "modified"
+  },
+  {
+    "path": "core/aim-os-v05/py/role_api_v59.py",
+    "change": "modified"
+  },
+  {
+    "path": "core/aim-os-v05/py/role_policy_v59.py",
+    "change": "modified"
+  },
+  {
+    "path": "core/aim-os-v05/py/worker_portal_hf19.py",
+    "change": "added"
+  },
+  {
+    "path": "installers/linux/Install-AIMOS-0.8-Linux.sh",
+    "change": "modified"
+  },
+  {
+    "path": "installers/linux/Repair-AIMOS-0.8-Linux.sh",
+    "change": "modified"
+  },
+  {
+    "path": "installers/linux/Test-AIMOS-0.8-Linux.sh",
+    "change": "modified"
+  },
+  {
+    "path": "installers/windows-vm/provision-windows-vm.sh",
+    "change": "modified"
+  },
+  {
+    "path": "tests/requirements-hf19.txt",
+    "change": "added"
+  },
+  {
+    "path": "tests/requirements-ui-hf19.json",
+    "change": "added"
+  },
+  {
+    "path": "tests/test_discovery_enrollment_hf19.py",
+    "change": "added"
+  },
+  {
+    "path": "tests/test_enrollment_hf19.py",
+    "change": "added"
+  },
+  {
+    "path": "tests/test_enrollment_ui_hf19.cjs",
+    "change": "added"
+  },
+  {
+    "path": "tests/test_hf19_enrollment_integration.py",
+    "change": "added"
+  },
+  {
+    "path": "tests/test_ui_layout_hf19.py",
+    "change": "added"
+  },
+  {
+    "path": "tests/test_v59.py",
+    "change": "modified"
+  },
+  {
+    "path": "tests/test_windows_enrollment_hf19.py",
+    "change": "added"
+  },
+  {
+    "path": "tests/test_worker_portal_hf19.py",
+    "change": "added"
+  },
+  {
+    "path": "tests/test_worker_portal_ui_hf19.py",
+    "change": "added"
+  },
+  {
+    "path": "tools/rebuild-release.py",
+    "change": "modified"
+  }
+]

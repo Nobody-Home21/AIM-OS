@@ -1,0 +1,28 @@
+test_invalid_input_never_modifies_host_root (__main__.TargetChrootPreflightTest.test_invalid_input_never_modifies_host_root) ... ok
+test_mknod_refusal_reports_correct_next_action (__main__.TargetChrootPreflightTest.test_mknod_refusal_reports_correct_next_action) ... ok
+test_refuses_symlink_dev_directory (__main__.TargetChrootPreflightTest.test_refuses_symlink_dev_directory) ... ok
+test_regular_file_null_rejected_without_overwrite (__main__.TargetChrootPreflightTest.test_regular_file_null_rejected_without_overwrite) ... ok
+test_symlink_null_rejected_before_running_any_chroot_commands (__main__.TargetChrootPreflightTest.test_symlink_null_rejected_before_running_any_chroot_commands) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.015s
+
+OK
+test_incomplete_stage_keeps_old_iso (__main__.PublicationTest.test_incomplete_stage_keeps_old_iso) ... ok
+test_rename_failure_restores_entire_previous_bundle (__main__.PublicationTest.test_rename_failure_restores_entire_previous_bundle) ... ok
+test_success_commits_last_manifest_and_rewrites_path (__main__.PublicationTest.test_success_commits_last_manifest_and_rewrites_path) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK
+test_collaborator_choice_is_cli_role (__main__.RoleSelection.test_collaborator_choice_is_cli_role) ... ok
+test_deferred_choice_remains_unconfigured (__main__.RoleSelection.test_deferred_choice_remains_unconfigured) ... ok
+test_kernel_seed_skips_interactive_frontend (__main__.RoleSelection.test_kernel_seed_skips_interactive_frontend) ... ok
+test_orchestrator_choice_registers_template_and_persists_role (__main__.RoleSelection.test_orchestrator_choice_registers_template_and_persists_role) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.022s
+
+OK
+AIM OS ISO Builder r49 Adaptive Fabric + MCP + KV release candidate self-test passed.

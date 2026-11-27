@@ -1,0 +1,9 @@
+{
+  "counts": {
+    "python": 81,
+    "shell": 35,
+    "javascript": 7
+  },
+  "errors": [],
+  "powershell": "NOT_EXECUTED; portable wrapper contracts run"
+}

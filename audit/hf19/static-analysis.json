@@ -1,0 +1,11 @@
+{
+  "baseline": {
+    "diagnostics": 12,
+    "undefined_names": []
+  },
+  "current": {
+    "diagnostics": 10,
+    "undefined_names": []
+  },
+  "scope": "All core Python modules and Python executable entry points"
+}

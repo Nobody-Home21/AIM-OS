@@ -1,0 +1,11 @@
+{
+  "existing_native_source_pin": "b10434 / 7e4c0a96880dae4fc4268ad441f8a6446bd5460a",
+  "private_tree_repaired": true,
+  "relocated_native_binary_versions": {
+    "llama": 0,
+    "llama-cli": 0,
+    "llama-server": 0
+  },
+  "dynamic_loader_closure": "PASS",
+  "scope": "existing pinned CPU build; no new GPU build, target service-account test or ISO boot"
+}

@@ -1,0 +1,7 @@
+{
+  "before": "PermissionError reproduced",
+  "after": "public code readable and executable",
+  "real_filesystem": true,
+  "native_llama_compile": false,
+  "scope": "private directory and symlink reproduction; production full build flow separately fixture-tested"
+}

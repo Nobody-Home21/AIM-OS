@@ -1,0 +1,69 @@
+### AIM OS v44 unattended Debian Installer configuration
+### This installation is intentionally destructive to the selected target disk.
+### r38 automatic destructive reinstall + persistent DNS/network/CA trust recovery: firmware-aware hardware discovery; minimal appliance base.
+
+d-i debian-installer/locale string en_US.UTF-8
+d-i localechooser/supported-locales multiselect en_US.UTF-8
+d-i keyboard-configuration/xkb-keymap select us
+
+# Keep Debian Installer itself offline, but DO NOT suppress hardware or firmware
+# discovery. Official Debian netinst media carries firmware metadata/packages and
+# hw-detect must be allowed to bind NIC drivers before the installed system boots.
+d-i netcfg/disable_autoconfig boolean true
+d-i netcfg/link_wait_timeout string 1
+d-i netcfg/dhcp_timeout string 1
+d-i netcfg/dhcpv6_timeout string 1
+d-i hw-detect/start_pcmcia boolean false
+d-i hw-detect/load_firmware boolean true
+
+d-i netcfg/enable boolean false
+d-i netcfg/get_hostname string aimos-installer
+d-i netcfg/get_domain string local
+d-i netcfg/wireless_wep string
+
+d-i clock-setup/utc boolean true
+d-i time/zone string @@TIMEZONE@@
+d-i clock-setup/ntp boolean false
+
+d-i passwd/root-login boolean true
+d-i passwd/make-user boolean false
+d-i passwd/root-password-crypted password @@ROOT_HASH@@
+
+d-i partman-auto/method string regular
+d-i partman-partitioning/choose_label select gpt
+d-i partman-partitioning/default_label string gpt
+# The early installer hook detects BIOS vs UEFI and seeds a boot-mode-specific
+# expert recipe. This fallback is overwritten before partman runs.
+d-i partman-auto/expert_recipe string aimos-root :: 2048 10000 -1 ext4 $primary{ } method{ format } format{ } use_filesystem{ } filesystem{ ext4 } label{ AIMROOT } mountpoint{ / } .
+d-i partman-auto/choose_recipe select aimos-root
+# Debian asks whether to RETURN to the partitioning menu when no swap exists.
+# false means accept the no-disk-swap appliance layout and continue installation.
+d-i partman-basicfilesystems/no_swap boolean false
+d-i partman-partitioning/confirm_write_new_label boolean true
+d-i partman/choose_partition select finish
+d-i partman/confirm boolean true
+d-i partman/confirm_nooverwrite boolean true
+
+# Minimal appliance base. Do not pull Debian's general-purpose Recommended packages.
+d-i base-installer/install-recommends boolean false
+d-i apt-setup/use_mirror boolean false
+d-i apt-setup/non-free-firmware boolean true
+d-i apt-setup/non-free boolean true
+d-i apt-setup/contrib boolean true
+d-i apt-setup/cdrom/set-first boolean false
+d-i pkgsel/run_tasksel boolean false
+d-i pkgsel/include string @@PKGSEL_INCLUDE@@
+d-i pkgsel/upgrade select none
+d-i pkgsel/update-policy select none
+d-i pkgsel/install-language-support boolean false
+popularity-contest popularity-contest/participate boolean false
+
+d-i grub-installer/only_debian boolean true
+d-i grub-installer/with_other_os boolean false
+
+d-i preseed/early_command string /aimos/preseed-early.sh
+d-i partman/early_command string /aimos/partman-early.sh
+d-i preseed/late_command string /bin/sh /cdrom/aimos/installer/late.sh
+
+d-i finish-install/keep-consoles boolean true
+d-i finish-install/reboot_in_progress note

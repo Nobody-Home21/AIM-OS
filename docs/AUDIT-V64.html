@@ -1,0 +1,344 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IAM-OS v64 audit and remediation report</title><style>*{box-sizing:border-box}html{background:#f1f4f8;color:#172435;font-family:system-ui,-apple-system,Segoe UI,sans-serif}body{margin:0}main{max-width:1180px;margin:36px auto;padding:42px 48px;background:white;border-top:8px solid #1d6174;border-radius:8px;box-shadow:0 4px 22px #102d4210}h1{font-size:34px;letter-spacing:-1px;line-height:1.2;color:#133e52}h2{font-size:23px;margin:40px 0 16px;padding-bottom:8px;border-bottom:1px solid #dbe3ea;color:#174e63}h3{font-size:18px;margin-top:26px}p,li{font-size:15px;line-height:1.65}a{color:#155c82}table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.6;margin:22px 0}th,td{text-align:left;vertical-align:top;padding:11px 12px;border:1px solid #dce4eb}th{background:#e7f0f4;color:#123c50}tbody tr:nth-child(even){background:#f7f9fb}code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;overflow-wrap:anywhere;background:#edf2f6;padding:2px 4px;border-radius:3px}hr{border:0;border-top:1px solid #dbe3ea}@media(max-width:760px){main{margin:0;padding:24px 16px;border-radius:0}h1{font-size:28px}table{display:block;overflow-x:auto}th,td{min-width:100px}}@media print{html{background:white}main{margin:0;padding:0;box-shadow:none;border:0}h2,h3{break-after:avoid}tr{break-inside:avoid}a{color:inherit}}</style></head><body><main><h1>IAM-OS surgical source audit and remediation</h1>
+<p><strong>Release:</strong> AIM OS 0.8.1 · application revision v64 / HF15 · builder r49 RC1<br />
+<strong>Review date:</strong> November 12, 2026<br />
+<strong>Assessment:</strong> Source fixes implemented and regression qualified. Target deployment qualification remains open. This is a release candidate, not a production certification.</p>
+<h2>Outcome and boundaries</h2>
+<p>The supplied archive is a Linux AI appliance distribution with a Windows/WSL ISO builder. It combines AIM Mesh 0.15.2, AIM OS overlays, an administrative web interface, root execution tools, distributed model staging, workload leases, agent state, optional application runtimes, and installers. This review used the attached bytes as the baseline.</p>
+<p>The work inspected all first-party Python overlays and entry scripts, the installer/build structure, privileged command transport, runtime/application lifecycle, role and enrollment boundaries, model/cache storage, backup/restore behavior, the control-center JavaScript, and release packaging. The canonical Mesh archive remains byte-for-byte unchanged; the reviewed overlay code is delivered through rebuilt shared-core seals. Existing Mesh tests also run against the overlay runtime.</p>
+<p>The baseline suite produced <strong>269 passes, 19 failures and one platform skip</strong>. Most baseline failures came from tests assuming kernel UID 0; one exposed the absent root checksum inventory. Separately, <strong>19 new failure-injection cases reproduced runtime/packaging defects before their fixes</strong>. These counts are test cases, not a count of independent vulnerabilities. The bootstrap restriction and additional edge-case tests were added during subsequent review.</p>
+<h2>Executed resolution plan</h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Work performed</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Establish baseline</td>
+<td>Extract safely; inventory nested archives; retain original evidence; run existing tests and lint</td>
+<td>Complete</td>
+</tr>
+<tr>
+<td>Reproduce failures</td>
+<td>Add focused tests for launch, lifecycle, corruption, concurrency and timeout behavior</td>
+<td>Complete; original failing evidence retained</td>
+</tr>
+<tr>
+<td>Repair boundaries</td>
+<td>Server-side bootstrap restriction; helper deadlines and process cleanup; delayed-power locking</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Repair data/lifecycle paths</td>
+<td>Cache checksums, upload staging, persisted-state validation, LibreChat readiness and serialization</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Reconcile product behavior</td>
+<td>Remove automatic upgrades and fabricated status/graphs</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Rebuild distribution</td>
+<td>Normalize test path, restore README, regenerate seals, fingerprints, embedded builder and checksum inventory</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Regress and qualify</td>
+<td>Python, DOM, builder suites, canonical coordinator routes, syntax and archive verification</td>
+<td>See fresh results below</td>
+</tr>
+<tr>
+<td>Target acceptance</td>
+<td>Boot actual ISO, exercise real services, hardware and containers, fault-inject HA/power loss</td>
+<td>Pending target environment</td>
+</tr>
+</tbody>
+</table>
+<h2>Findings and implemented fixes</h2>
+<p>Severity reflects likely operational impact in this architecture. No remote exploitability claim is made for issues that require an authenticated administrator, a local service identity, or corrupted files.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Finding</th>
+<th>Resolution and evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>High</td>
+<td>Temporary bootstrap keys were blocked by UI flow but still accepted by native administrator authentication. A caller could bypass the browser's forced-change screen.</td>
+<td>Added an application-wide server guard. <code>Bearer aim-bootstrap-*</code> works only for POST to the two setup endpoints; setup still authenticates through the root helper. Full canonical coordinator integration checks native enrollment and overlay administration.</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>High</td>
+<td>Daily maintenance performed <code>apt-get ... upgrade</code> despite release metadata declaring automatic package installation disabled. This could change drivers/services outside explicit update jobs.</td>
+<td>Routine maintenance now calls the existing update-check operation, with metadata-refresh fallback. Explicit administrator update-install remains available. Offline required-baseline convergence is retained. The actual routine branch is executed with command-recording fixtures to verify it never installs/upgrades.</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>High</td>
+<td>Privileged-helper timeout cleanup skipped a process group when its session leader had already exited. Descendants retaining stdout could leave the broker blocked. Timeout exit could also be reported as zero.</td>
+<td>Kill the owned process group regardless of leader poll state; report exit 124 for timeout. A real fork/pipe reproduction verifies descendants are terminated and the broker returns.</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Medium</td>
+<td>Broker clients could hold request reads indefinitely, create unbounded handler threads, or wait indefinitely for maintenance locks.</td>
+<td>Added 15-second client I/O deadlines, 32-handler admission bound, timed maintenance-lock acquisition, and a single queue-plus-execution deadline. Power remains a nonblocking all-resource lock operation. Idle socket and lock-deadline tests pass.</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Medium</td>
+<td>A newline-free helper output record could grow without bound; the client captured all streamed output in memory and accepted a missing/boolean exit status as success.</td>
+<td>Broker reads at most 8,192 characters per record. Client capture is limited to 32 Mi characters; streaming keeps a bounded tail while forwarding callbacks. Nonstream capture fails explicitly when oversized. Malformed exit statuses fail instead of returning success.</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Medium</td>
+<td>The Linux root launcher executed a non-executable child script. The original ZIP recorded its shell files without execute bits, matching common Windows extraction behavior.</td>
+<td>Delegate through explicit <code>bash</code>. The wrapper's real <code>--help</code> path now works after extraction without executable bits. New ZIP modes are also normalized.</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Medium</td>
+<td>The supplied <code>Tests/</code> directory disagreed with the lowercase <code>tests/</code> runner and manifest. The runner discarded an existing PYTHONPATH, hiding isolated dependencies.</td>
+<td>Normalize to lowercase <code>tests/</code>; preserve existing PYTHONPATH behind the overlay path. The delivered runner is exercised directly.</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Medium</td>
+<td>Root README and <code>CHECKSUMS.sha256</code> were missing. Release inventories referenced absent files, including historical builder documents.</td>
+<td>Restore README from the bundled application, add current instructions, regenerate inventories from actual files, and retain only real current members. Unavailable historical builder documents were not fabricated.</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Medium</td>
+<td>LibreChat wrote <code>running=true</code> before completing its readiness check. Inventory could also infer LibreChat availability merely because Docker was running.</td>
+<td>Record pending/unhealthy status until readiness succeeds; retain actionable installed state on failure. Inventory uses the actual HTTP health probe. Tests cover installation, start, restart and readiness failure.</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Medium</td>
+<td>LibreChat key/config synchronization did not share its lifecycle lock with install/stop/remove and did not wait for readiness after recreation.</td>
+<td>Both paths now hold the same file lock. Key/config synchronization waits for health and raises on failure so the existing key-rotation rollback path can run. A real concurrent lock test verifies serialization. This health check is not an end-to-end model authentication test.</td>
+</tr>
+<tr>
+<td>A11</td>
+<td>Medium</td>
+<td>Valid JSON containing a list/null/number in the LibreChat receipt or model manifest could escape error handling and break inventory pages. Model inventory reread files outside its error boundary.</td>
+<td>Validate receipt shape and booleans; preserve a diagnostic/removal path for a damaged receipt. Reject malformed model layer inventories and use one captured manifest byte sequence per row.</td>
+</tr>
+<tr>
+<td>A12</td>
+<td>Medium</td>
+<td>Persisted KV configuration could be valid JSON of the wrong type or contain an unsafe directory. A same-size damaged snapshot counted as a cache hit because only metadata syntax and length were checked.</td>
+<td>Validate persisted configuration using the configuration admission rules and fail disabled on error. Hash snapshot contents before declaring a hit. Equal-length corruption is reproduced and rejected.</td>
+</tr>
+<tr>
+<td>A13</td>
+<td>Medium</td>
+<td>Worker KV uploads reused one partial filename per request and published before reacquiring the ownership guard. Concurrent uploads could overwrite staging/publication state.</td>
+<td>Use a unique exclusively-created partial file per upload; validate signed size/hash types and bounds; publish only after ownership/expiry validation under the request guard, holding it through backend restore. Loopback restore bypasses proxy environment variables.</td>
+</tr>
+<tr>
+<td>A14</td>
+<td>Medium</td>
+<td>Invalid worker-model resume offsets could trigger eviction before validation. Oversized requests left unusable partials. Partial-file opening followed symlinks.</td>
+<td>Validate resume state before cache eviction, reject symlink targets, use O_NOFOLLOW when opening partials, and remove an oversized partial. Tests verify invalid resumes preserve existing models and overrun cleanup.</td>
+</tr>
+<tr>
+<td>A15</td>
+<td>Medium</td>
+<td>The power operation released its firstboot lock before checking/scheduling the transition, allowing an installation or another power request into that interval.</td>
+<td>Acquire/create the shared lock safely and retain it through busy checks, pending-transition checks and scheduling. Test confirms another lock acquisition fails inside the scheduling callback. No real power action is run.</td>
+</tr>
+<tr>
+<td>A16</td>
+<td>Medium</td>
+<td>Cancellation of an mTLS tunnel during authentication/target connection could bypass relay-owned writer cleanup.</td>
+<td>Always close the TLS writer in the server's finally path with a bounded close wait. Existing real TLS/tunnel ownership and live shutdown regression passes.</td>
+</tr>
+<tr>
+<td>A17</td>
+<td>Medium</td>
+<td>Shared-core preflight checked required names/layout but did not require source/sealed contents or Linux/Windows payloads to match. Duplicate Linux tar paths were accepted.</td>
+<td>Compare exact file bytes against supplied source, compare Linux/Windows file digests, reject duplicate tar members, and require the new bootstrap guard for v64. New rejection tests exercise stale source, stale Windows content and duplicate members.</td>
+</tr>
+<tr>
+<td>A18</td>
+<td>Medium</td>
+<td>Health UI labeled a cluster with zero workers healthy. Optimization badges always said Optimal. Metric cards contained fixed fictional sparkline data.</td>
+<td>Initial status is Not checked; empty worker pools show unavailable; optimization badges reflect returned status and say Configured rather than implying benchmarks. Remove decorative charts with invented values. Eleven additional DOM checks verify these states.</td>
+</tr>
+</tbody>
+</table>
+<h2>Important implementation details</h2>
+<h3>Bootstrap and administrative authority</h3>
+<p>The new guard is installed by the existing control-plane initialization, so it covers native Mesh routes as well as newer control APIs. It does not depend on a client-side flag or a filesystem read succeeding. Permanent administrator credentials and existing RBAC paths keep their current authentication. The first-run verification and completion endpoints still validate the supplied credential through the privileged helper, retire temporary artifacts and update the in-memory administrator hash.</p>
+<p>The broader trusted-full-access execution model was preserved: host tools, selected agent services and worker tools intentionally have unrestricted execution under their configured UID. This release does not claim application sandboxing. Tightening that policy requires an explicit product decision and a separately designed permission model.</p>
+<h3>Privileged command lifecycle</h3>
+<p>UID admission and allowed command families remain enforced. New limits address availability and resource exhaustion rather than extending command authority. Maintenance-lock waiting consumes the same request budget as execution. The broker bounds request size, stdin size, concurrent handlers and individual output chunks; the client bounds captured output. A timed-out command cannot report a successful exit merely because its parent process already returned zero.</p>
+<p>These controls do not claim isolation from a compromised root agent. A root process can escape ordinary process-group lifecycle control; this architecture deliberately authorizes such programs.</p>
+<h3>Storage and rollback</h3>
+<p>Agent snapshots already validate archive members, declared sizes, hashes, SQLite integrity and terminal run states, and retain a previous state tree during replacement. The existing restore, orphan-run and cancellation tests remain part of qualification. No evidence justified replacing that subsystem wholesale.</p>
+<p>The KV cache is optional acceleration state, not authoritative application data. Full content hashing can add latency for large saved slots; no throughput benchmark was run. Worker model partials remain resumable for ordinary interruption, while an upload exceeding its signed size is discarded. Model staging continues to require the signed identity/size and full final SHA-256.</p>
+<p>The ISO publisher already rolls back ordinary rename failures and commits its manifest last. Its three-file publication is not power-loss atomic; this limitation is retained explicitly rather than described as a verified A/B update system.</p>
+<h3>Release consistency</h3>
+<p><code>tools/rebuild-release.py</code> creates deterministic archives with normalized modes, rebuilds both shared-core formats, updates all installer fingerprints, embeds the matching Linux builder into both identical Windows wrappers, builds one current v64 application payload, runs its preflight, and regenerates current manifests and checksums. It excludes repository/cache internals and rejects symlink source entries. Rebuilding checksums is a packaging step, not an authentication or testing substitute.</p>
+<p>Historical qualification files remain labeled by their original revision. Fresh v64 evidence is under <code>audit/</code>. Product version remains 0.8.1; application packaging revision advances to v64/HF15. Existing explicit Orchestrator/Collaborator role behavior and exclusive runtime policy are retained.</p>
+<h2>Fresh validation</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Fresh result</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete delivered Python runner</td>
+<td><strong>333 passed, 1 skipped</strong>, 2 additional subtests passed; no failures</td>
+<td><code>audit/application-tests.log</code>, <code>.xml</code></td>
+</tr>
+<tr>
+<td>Targeted pre-fix reproductions</td>
+<td>19 failing cases reproduced before repair</td>
+<td><code>audit/failure-reproductions.log</code>, <code>.xml</code></td>
+</tr>
+<tr>
+<td>DOM behavior</td>
+<td><strong>5 suites / 68 assertions passed</strong>, including 11 new telemetry checks</td>
+<td><code>audit/dom-suites.json</code></td>
+</tr>
+<tr>
+<td>Linux builder</td>
+<td><strong>14 suites passed</strong> and builder self-test passed</td>
+<td><code>audit/builder-suites.json</code>, <code>builder-selftest.log</code></td>
+</tr>
+<tr>
+<td>Full coordinator registration</td>
+<td>Canonical factory plus production overlays; control, health, admin boundary and inventory routes passed</td>
+<td>Python smoke test and application XML</td>
+</tr>
+<tr>
+<td>Source syntax</td>
+<td>80 Python sources, 35 shell scripts and 6 JavaScript scripts checked; no syntax errors</td>
+<td><code>audit/syntax.json</code></td>
+</tr>
+<tr>
+<td>Source lint</td>
+<td>No undefined-name findings; unused-import/local warnings retained without unrelated cleanup</td>
+<td><code>audit/pyflakes.log</code></td>
+</tr>
+<tr>
+<td>Payloads and checksums</td>
+<td>Preflight, source/seal parity, wrapper embedding and complete inventories validated</td>
+<td>Payload preflight; portable wrapper contracts; <code>CHECKSUMS.sha256</code></td>
+</tr>
+<tr>
+<td>Framework warnings</td>
+<td>27 warnings from existing lifecycle/dependency interfaces</td>
+<td>Application log</td>
+</tr>
+<tr>
+<td>Native PowerShell</td>
+<td>One test skipped because pwsh is unavailable; portable contracts passed</td>
+<td>Application log</td>
+</tr>
+</tbody>
+</table>
+<p>Python 3.12, Node.js 24 and the actual package versions are recorded in <code>audit/environment.json</code>; <code>tests/requirements-audit-v64.txt</code> records the validation package pins. The canonical source test suite and overlay tests run together. The historical dependency file remains available for prior qualification.</p>
+<p>The full coordinator smoke test uses the canonical coordinator factory with the real overlay registration and isolated state. It checks control/health routes, administrator rejection, native temporary-key rejection, runtime inventory and the LibreChat inventory item through ASGI. It does not boot systemd or exercise a real inference backend.</p>
+<p>The non-root test environment emulates root ownership only for private fixture files and mocks the root CLI gate for fixture-only role operations. Repair-script tests redirect filesystem paths and commands before emulating their root entry check. Production UID 0 checks remain enforced. Those tests validate logic, file permissions, locks and transaction behavior, not actual root deployment.</p>
+<h2>Remaining risks, missing qualification and recommendations</h2>
+<table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Item</th>
+<th>Current evidence and required next action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td>Target image/boot acceptance</td>
+<td>No Debian ISO, BIOS/UEFI boot, installer disk wipe, root repair, systemd enable/start, or network-driver acceptance was run here. Build the v64 ISO and test fresh install plus upgrade/repair in disposable VMs before production.</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>Administrative transport</td>
+<td>The supplied console examples still use HTTP port 7800; the separate pinned TLS enrollment endpoint is not a browser console endpoint. No site certificate, DNS name or proxy configuration was supplied. Place administration behind a trusted HTTPS endpoint and restrict direct management-port access before production exposure. Do not infer browser TLS from worker mTLS.</td>
+</tr>
+<tr>
+<td>P0</td>
+<td>HA promotion and failure recovery</td>
+<td>Explicit profiles intentionally prevent automatic role selection. The legacy HA supervisor skips automatic promotion when an explicit profile exists. A validated autonomous failover contract for these profiles was not implemented or proven. Treat automatic HA as unqualified until quorum/fencing, data replication, explicit role transitions, partition recovery and failback are tested together.</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Real LibreChat deployment</td>
+<td>No Docker image pull, MongoDB start, registration flow, key rotation against containers, assigned-model/agent operation, or real chat was performed. HTTP readiness does not prove broker credentials or agent capability. Run the acceptance sequence below.</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Reproducible third-party applications</td>
+<td>LibreChat still defaults to a floating latest image; other optional installers also consume upstream versions. Select and qualify immutable image digests/commits through a release promotion process. No untested image digest was invented.</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Kernel/GPU inference</td>
+<td>No CUDA/Vulkan/driver install, native llama.cpp compile, real multiworker sharding, or physical-GPU performance qualification was performed. Existing test backends and compiler fixtures do not establish these results.</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Power-loss durability</td>
+<td>No host power interruption or filesystem fault injection was possible. Backup/restore and ordinary rename rollback tests do not establish power-loss safety or recovery-point guarantees.</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Release authenticity</td>
+<td>SHA-256 inventories and internal seals detect mismatched/corrupt bytes. They do not establish publisher authenticity when an attacker can replace both content and hashes. Production distribution requires an external signing/trust process.</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Root-capable agent trust</td>
+<td>The existing execution profile explicitly grants full host access. A hostile tool/plugin or compromised gateway may obtain that authority. Restrict credentials and network access to trusted administrators; a least-privilege design is separate work, not a capability delivered by this audit.</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>Framework lifecycle</td>
+<td>Existing FastAPI on_event callbacks emit deprecation warnings. They still run under the tested version. Plan migration to lifespan without duplicating or skipping startup/shutdown of existing Mesh tasks.</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>Observability and scale</td>
+<td>Existing exception suppression and fallback behavior merit target fault-injection testing. No sustained soak, multi-tenant load, large-model download throughput, or cache integrity-cost benchmark was run. Define latency/availability budgets and measure them on intended hardware.</td>
+</tr>
+</tbody>
+</table>
+<p>These items are disclosed acceptance limits and architectural decisions, not silently counted as resolved. The delivered candidate is appropriate for controlled target qualification; a claim of bug-free production readiness would exceed the evidence.</p>
+<h2>Target acceptance sequence</h2>
+<ol>
+<li>Preserve the current deployment and independently verify a recoverable backup. Stage the extracted v64 bundle in a new directory.</li>
+<li>In disposable BIOS and UEFI VMs, build/boot the ISO and select each explicit role. Verify multiple-disk ambiguity stops before destructive partitioning, then test explicit disk selection and reinstall only on disposable storage.</li>
+<li>Exercise root repair against a copied existing installation. Confirm credentials, models, volumes and role configuration survive; check startup units, port listeners, logs, and reboot persistence.</li>
+<li>Replace the temporary admin key. Attempt both UI and direct API access with the retired/temporary key, verifying rejection. Confirm the permanent key works through trusted HTTPS.</li>
+<li>Enroll/approve a collaborator, then test drain/resume, model staging/resume, actual chat/stream cancellation, embeddings, lease expiration and stale-owner rejection.</li>
+<li>Install Docker explicitly and then LibreChat. Verify MongoDB is not host-published, create an account, fetch broker models, complete a real chat and any required agent/tool scenario. Rotate the API key and test both success and failure rollback against the containers. Remove/reinstall and confirm volume/credential retention.</li>
+<li>Test the scheduled package check without accepting upgrades; then perform an explicit per-node update job. Confirm no unattended install or reboot occurs.</li>
+<li>Test cache corruption, disk-full behavior, interrupted uploads, completed/active agent backup/restore, and recovery from service interruption using nonproduction data.</li>
+<li>Drain workloads before testing delayed restart/shutdown. Validate recovery after unexpected host failure separately from ordinary planned power control.</li>
+<li>Keep autonomous HA out of production acceptance until the explicit-role promotion contract and witness/fencing tests pass under partitions, stale leases, disk loss and coordinator recovery.</li>
+</ol>
+<h2>Reference checks</h2>
+<p>Runtime behavior was checked against the official <a href="https://docs.python.org/3/library/subprocess.html">Python subprocess documentation</a> and <a href="https://docs.docker.com/compose/how-tos/startup-order/">Docker Compose startup-order documentation</a>. Docker distinguishes container start from application readiness; this audit's lifecycle changes preserve that distinction. These sources support mechanism choices, not a claim that the supplied deployment has been certified by those projects.</p></main></body></html>

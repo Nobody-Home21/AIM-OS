@@ -1,0 +1,15 @@
+--- central_services_v05.py
++++ central_services_v05.py
+@@ -870,8 +870,12 @@
+                     size += fp.stat().st_size
+             except Exception:
+                 pass
+ 
++        # Audio.cpp GGUFs belong to audio endpoints, never text-chat catalogs.
++        from .audio_bridge_v21 import architecture as _gguf_architecture_v21
++        if any(_gguf_architecture_v21(p) == 'audiocpp' for p in files if Path(p).is_file()):
++            continue
+         router_id = str(entry.get('router_model_id') or '').strip()
+         info = live_by_id.get(router_id) if router_id else None
+         if info is None:
+             # Resolve without raising so model inventory remains readable even if the

@@ -1,0 +1,62 @@
+--- a/audio_bridge_v21.py
++++ b/audio_bridge_v21.py
+@@ -31,6 +31,17 @@
+ MAX_MODEL_NAME = 128
+ AUDIO_PORT = 18082
+ 
++# Audio.cpp's shared Hugging Face repository is a multi-family collection of
++# audio workloads, not a single generative text-chat model.  Never advertise
++# or dispatch it through the llama.cpp chat catalog, even when legacy GGUF
++# metadata cannot be fully inspected.  This can only deny execution.
++KNOWN_AUDIO_REPOSITORIES = frozenset({'audio-cpp/audio.cpp-gguf'})
++
++def is_audio_repository_model(model: str) -> bool:
++    repo = str(model or '').strip().split(':', 1)[0].lower()
++    return repo in KNOWN_AUDIO_REPOSITORIES
++
++
+ 
+ # Bounded, streaming GGUF v2/v3 metadata reader.  Tokenizers commonly contain
+ # 100,000+ vocabulary strings; such arrays are skipped rather than materialized.
+@@ -98,8 +109,15 @@
+                 # GGUF arrays contain scalar values or strings, never nested arrays.
+                 if element_kind == 9 or (element_kind not in GGUF_SCALARS and element_kind != 8):
+                     raise ValueError('Unsupported GGUF array element type')
+-                if count > GGUF_ARRAY_LIMIT:
+-                    raise ValueError('GGUF array exceeds safety limit')
++                if count > GGUF_ARRAY_LIMIT and element_kind == 8:
++                    raise ValueError(f'GGUF string array exceeds safety limit: count={count}, max={GGUF_ARRAY_LIMIT}')
++                # Fixed-width arrays can be skipped in O(1), without allocating
++                # memory.  The metadata byte boundary and file size provide the
++                # meaningful bound, not a tokenizer-array element-count guess.
++                if element_kind != 8:
++                    item_size = struct.calcsize('<' + GGUF_SCALARS[element_kind])
++                    if count > max(0, limit - f.tell()) // item_size:
++                        raise ValueError(f'GGUF fixed-width array exceeds readable metadata: count={count}, item_bytes={item_size}')
+                 if capture:
+                     raise ValueError('Expected a scalar GGUF metadata value')
+                 if element_kind == 8:
+@@ -120,12 +138,17 @@
+         for _ in range(entry_count):
+             key = string(True, maximum=1024)
+             kind = struct.unpack('<I', read(4))[0]
+-            if key in keys:
+-                if key in result:
+-                    raise ValueError('Duplicate GGUF routing metadata key')
+-                result[key] = value(kind, True)
+-            else:
+-                value(kind, False)
++            try:
++                if key in keys:
++                    if key in result:
++                        raise ValueError('Duplicate GGUF routing metadata key')
++                    result[key] = value(kind, True)
++                else:
++                    value(kind, False)
++            except ValueError as exc:
++                # Explain which field failed; never silently accept malformed
++                # lengths or infer a model family from a failed read.
++                raise ValueError(f'GGUF metadata key {key[:100]!r}: {exc}') from exc
+     return result
+ 
+ 

@@ -1,0 +1,291 @@
+FFFFFFFFFFFFFFFFFFF                                                      [100%]
+=================================== FAILURES ===================================
+______ test_libre_command_failure_clears_stale_running_receipt[start-up] _______
+
+chat = None, verb = 'start', failed_command = 'up'
+
+    @pytest.mark.parametrize('verb,failed_command',[('start','up'),('restart','restart'),('install','config')])
+    def test_libre_command_failure_clears_stale_running_receipt(chat,verb,failed_command):
+        libre.action('install',lambda a:None)
+        def run(args):
+            if failed_command in args:raise RuntimeError('fixture command failed')
+        with pytest.raises(RuntimeError):libre.action(verb,run)
+>       assert libre.status()['running'] is False
+E       assert True is False
+
+IAM-OS/tests/test_app_sanity_v65.py:26: AssertionError
+___ test_libre_command_failure_clears_stale_running_receipt[restart-restart] ___
+
+chat = None, verb = 'restart', failed_command = 'restart'
+
+    @pytest.mark.parametrize('verb,failed_command',[('start','up'),('restart','restart'),('install','config')])
+    def test_libre_command_failure_clears_stale_running_receipt(chat,verb,failed_command):
+        libre.action('install',lambda a:None)
+        def run(args):
+            if failed_command in args:raise RuntimeError('fixture command failed')
+        with pytest.raises(RuntimeError):libre.action(verb,run)
+>       assert libre.status()['running'] is False
+E       assert True is False
+
+IAM-OS/tests/test_app_sanity_v65.py:26: AssertionError
+___ test_libre_command_failure_clears_stale_running_receipt[install-config] ____
+
+chat = None, verb = 'install', failed_command = 'config'
+
+    @pytest.mark.parametrize('verb,failed_command',[('start','up'),('restart','restart'),('install','config')])
+    def test_libre_command_failure_clears_stale_running_receipt(chat,verb,failed_command):
+        libre.action('install',lambda a:None)
+        def run(args):
+            if failed_command in args:raise RuntimeError('fixture command failed')
+        with pytest.raises(RuntimeError):libre.action(verb,run)
+>       assert libre.status()['running'] is False
+E       assert True is False
+
+IAM-OS/tests/test_app_sanity_v65.py:26: AssertionError
+_____________ test_libre_configuration_changes_trigger_recreation ______________
+
+chat = None
+
+    def test_libre_configuration_changes_trigger_recreation(chat):
+        libre.configure();(libre.ROOT/'librechat.yaml').write_text('{}')
+>       assert libre.configure()
+E       assert False
+E        +  where False = <function configure at 0x7fe34730c7c0>()
+E        +    where <function configure at 0x7fe34730c7c0> = libre.configure
+
+IAM-OS/tests/test_app_sanity_v65.py:31: AssertionError
+____ test_libre_never_silently_accepts_damaged_existing_secrets[CREDS_KEY] _____
+
+chat = None, field = 'CREDS_KEY'
+
+    @pytest.mark.parametrize('field',['CREDS_KEY','CREDS_IV','JWT_SECRET','JWT_REFRESH_SECRET'])
+    def test_libre_never_silently_accepts_damaged_existing_secrets(chat,field):
+        libre.configure();path=libre.ROOT/'.env';before=path.read_text()
+        path.write_text('\n'.join(field+'=' if line.startswith(field+'=') else line for line in before.splitlines())+'\n')
+        damaged=path.read_bytes()
+>       with pytest.raises(ValueError,match=field):libre.configure()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+IAM-OS/tests/test_app_sanity_v65.py:38: Failed
+_____ test_libre_never_silently_accepts_damaged_existing_secrets[CREDS_IV] _____
+
+chat = None, field = 'CREDS_IV'
+
+    @pytest.mark.parametrize('field',['CREDS_KEY','CREDS_IV','JWT_SECRET','JWT_REFRESH_SECRET'])
+    def test_libre_never_silently_accepts_damaged_existing_secrets(chat,field):
+        libre.configure();path=libre.ROOT/'.env';before=path.read_text()
+        path.write_text('\n'.join(field+'=' if line.startswith(field+'=') else line for line in before.splitlines())+'\n')
+        damaged=path.read_bytes()
+>       with pytest.raises(ValueError,match=field):libre.configure()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+IAM-OS/tests/test_app_sanity_v65.py:38: Failed
+____ test_libre_never_silently_accepts_damaged_existing_secrets[JWT_SECRET] ____
+
+chat = None, field = 'JWT_SECRET'
+
+    @pytest.mark.parametrize('field',['CREDS_KEY','CREDS_IV','JWT_SECRET','JWT_REFRESH_SECRET'])
+    def test_libre_never_silently_accepts_damaged_existing_secrets(chat,field):
+        libre.configure();path=libre.ROOT/'.env';before=path.read_text()
+        path.write_text('\n'.join(field+'=' if line.startswith(field+'=') else line for line in before.splitlines())+'\n')
+        damaged=path.read_bytes()
+>       with pytest.raises(ValueError,match=field):libre.configure()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+IAM-OS/tests/test_app_sanity_v65.py:38: Failed
+_ test_libre_never_silently_accepts_damaged_existing_secrets[JWT_REFRESH_SECRET] _
+
+chat = None, field = 'JWT_REFRESH_SECRET'
+
+    @pytest.mark.parametrize('field',['CREDS_KEY','CREDS_IV','JWT_SECRET','JWT_REFRESH_SECRET'])
+    def test_libre_never_silently_accepts_damaged_existing_secrets(chat,field):
+        libre.configure();path=libre.ROOT/'.env';before=path.read_text()
+        path.write_text('\n'.join(field+'=' if line.startswith(field+'=') else line for line in before.splitlines())+'\n')
+        damaged=path.read_bytes()
+>       with pytest.raises(ValueError,match=field):libre.configure()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+IAM-OS/tests/test_app_sanity_v65.py:38: Failed
+______________ test_libre_enables_agents_as_well_as_custom_models ______________
+
+    def test_libre_enables_agents_as_well_as_custom_models():
+>       assert set(libre.compose()['services']['api']['environment']['ENDPOINTS'].split(','))=={'custom','agents'}
+E       AssertionError: assert {'custom'} == {'agents', 'custom'}
+E         
+E         Extra items in the right set:
+E         'agents'
+E         Use -v to get more diff
+
+IAM-OS/tests/test_app_sanity_v65.py:42: AssertionError
+______________ test_http_health_never_accepts_error_response[404] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe347025190>
+code = 404
+
+    @pytest.mark.parametrize('code',[404,401,500,503])
+    def test_http_health_never_accepts_error_response(monkeypatch,code):
+        seen=[]
+        monkeypatch.setattr(central.httpx,'get',lambda *a,**k:(seen.append(k) or types.SimpleNamespace(status_code=code)))
+>       assert not central._http_ok('http://127.0.0.1:3080/health')
+E       AssertionError: assert not True
+E        +  where True = <function _http_ok at 0x7fe346ff37e0>('http://127.0.0.1:3080/health')
+E        +    where <function _http_ok at 0x7fe346ff37e0> = central._http_ok
+
+IAM-OS/tests/test_app_sanity_v65.py:48: AssertionError
+______________ test_http_health_never_accepts_error_response[401] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe3470267e0>
+code = 401
+
+    @pytest.mark.parametrize('code',[404,401,500,503])
+    def test_http_health_never_accepts_error_response(monkeypatch,code):
+        seen=[]
+        monkeypatch.setattr(central.httpx,'get',lambda *a,**k:(seen.append(k) or types.SimpleNamespace(status_code=code)))
+>       assert not central._http_ok('http://127.0.0.1:3080/health')
+E       AssertionError: assert not True
+E        +  where True = <function _http_ok at 0x7fe346ff37e0>('http://127.0.0.1:3080/health')
+E        +    where <function _http_ok at 0x7fe346ff37e0> = central._http_ok
+
+IAM-OS/tests/test_app_sanity_v65.py:48: AssertionError
+______________ test_http_health_never_accepts_error_response[500] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe347026f00>
+code = 500
+
+    @pytest.mark.parametrize('code',[404,401,500,503])
+    def test_http_health_never_accepts_error_response(monkeypatch,code):
+        seen=[]
+        monkeypatch.setattr(central.httpx,'get',lambda *a,**k:(seen.append(k) or types.SimpleNamespace(status_code=code)))
+        assert not central._http_ok('http://127.0.0.1:3080/health')
+>       assert seen[0]['trust_env'] is False
+               ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'trust_env'
+
+IAM-OS/tests/test_app_sanity_v65.py:49: KeyError
+______________ test_http_health_never_accepts_error_response[503] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe34707ec90>
+code = 503
+
+    @pytest.mark.parametrize('code',[404,401,500,503])
+    def test_http_health_never_accepts_error_response(monkeypatch,code):
+        seen=[]
+        monkeypatch.setattr(central.httpx,'get',lambda *a,**k:(seen.append(k) or types.SimpleNamespace(status_code=code)))
+        assert not central._http_ok('http://127.0.0.1:3080/health')
+>       assert seen[0]['trust_env'] is False
+               ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'trust_env'
+
+IAM-OS/tests/test_app_sanity_v65.py:49: KeyError
+________ test_docker_openwebui_requires_docker_before_queuing[install] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe34707f3e0>
+action = 'install'
+
+    @pytest.mark.parametrize('action',['install','start','restart'])
+    def test_docker_openwebui_requires_docker_before_queuing(monkeypatch,action):
+        monkeypatch.setattr(central,'interface_agent_status',lambda:[])
+        def deny(*a,**kw):raise ValueError('Install Docker explicitly')
+        monkeypatch.setattr(runtime,'require_exclusive',deny)
+        jobs=Jobs();service=types.SimpleNamespace(jobs=jobs)
+>       with pytest.raises(HTTPException) as exc:central.CentralServices.interface_agent_action(service,'open-webui',action,'docker')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE HTTPException
+
+IAM-OS/tests/test_app_sanity_v65.py:62: Failed
+_________ test_docker_openwebui_requires_docker_before_queuing[start] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe34707fe90>
+action = 'start'
+
+    @pytest.mark.parametrize('action',['install','start','restart'])
+    def test_docker_openwebui_requires_docker_before_queuing(monkeypatch,action):
+        monkeypatch.setattr(central,'interface_agent_status',lambda:[])
+        def deny(*a,**kw):raise ValueError('Install Docker explicitly')
+        monkeypatch.setattr(runtime,'require_exclusive',deny)
+        jobs=Jobs();service=types.SimpleNamespace(jobs=jobs)
+>       with pytest.raises(HTTPException) as exc:central.CentralServices.interface_agent_action(service,'open-webui',action,'docker')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE HTTPException
+
+IAM-OS/tests/test_app_sanity_v65.py:62: Failed
+________ test_docker_openwebui_requires_docker_before_queuing[restart] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe34707d0d0>
+action = 'restart'
+
+    @pytest.mark.parametrize('action',['install','start','restart'])
+    def test_docker_openwebui_requires_docker_before_queuing(monkeypatch,action):
+        monkeypatch.setattr(central,'interface_agent_status',lambda:[])
+        def deny(*a,**kw):raise ValueError('Install Docker explicitly')
+        monkeypatch.setattr(runtime,'require_exclusive',deny)
+        jobs=Jobs();service=types.SimpleNamespace(jobs=jobs)
+>       with pytest.raises(HTTPException) as exc:central.CentralServices.interface_agent_action(service,'open-webui',action,'docker')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE HTTPException
+
+IAM-OS/tests/test_app_sanity_v65.py:62: Failed
+__________________ test_librechat_is_listed_in_static_catalog __________________
+
+    def test_librechat_is_listed_in_static_catalog():
+        catalog=json.loads((ROOT/'core/aim-os-v05/catalog/catalog.json').read_text())
+>       assert any(row['id']=='librechat' for row in catalog['interfaces_agents'])
+E       assert False
+E        +  where False = any(<generator object test_librechat_is_listed_in_static_catalog.<locals>.<genexpr> at 0x7fe34705be00>)
+
+IAM-OS/tests/test_app_sanity_v65.py:67: AssertionError
+__________ test_generic_apps_cannot_remove_compose_members[librechat] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe347027680>
+app_id = 'librechat'
+
+    @pytest.mark.parametrize('app_id',['librechat','librechat-mongodb'])
+    def test_generic_apps_cannot_remove_compose_members(monkeypatch,app_id):
+        helper=load_helper();monkeypatch.setattr(helper,'require_role',lambda *a:None)
+        monkeypatch.setattr(helper,'command_exists',lambda a:True)
+        calls=[];monkeypatch.setattr(helper,'run',lambda args,**kw:calls.append(args))
+>       with pytest.raises((ValueError,SystemExit)):helper.app_remove(app_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (ValueError, SystemExit)
+
+IAM-OS/tests/test_app_sanity_v65.py:74: Failed
+______ test_generic_apps_cannot_remove_compose_members[librechat-mongodb] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe3470262d0>
+app_id = 'librechat-mongodb'
+
+    @pytest.mark.parametrize('app_id',['librechat','librechat-mongodb'])
+    def test_generic_apps_cannot_remove_compose_members(monkeypatch,app_id):
+        helper=load_helper();monkeypatch.setattr(helper,'require_role',lambda *a:None)
+        monkeypatch.setattr(helper,'command_exists',lambda a:True)
+        calls=[];monkeypatch.setattr(helper,'run',lambda args,**kw:calls.append(args))
+>       with pytest.raises((ValueError,SystemExit)):helper.app_remove(app_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (ValueError, SystemExit)
+
+IAM-OS/tests/test_app_sanity_v65.py:74: Failed
+=========================== short test summary info ============================
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_libre_command_failure_clears_stale_running_receipt[start-up]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_libre_command_failure_clears_stale_running_receipt[restart-restart]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_libre_command_failure_clears_stale_running_receipt[install-config]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_libre_configuration_changes_trigger_recreation
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_libre_never_silently_accepts_damaged_existing_secrets[CREDS_KEY]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_libre_never_silently_accepts_damaged_existing_secrets[CREDS_IV]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_libre_never_silently_accepts_damaged_existing_secrets[JWT_SECRET]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_libre_never_silently_accepts_damaged_existing_secrets[JWT_REFRESH_SECRET]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_libre_enables_agents_as_well_as_custom_models
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_http_health_never_accepts_error_response[404]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_http_health_never_accepts_error_response[401]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_http_health_never_accepts_error_response[500]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_http_health_never_accepts_error_response[503]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_docker_openwebui_requires_docker_before_queuing[install]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_docker_openwebui_requires_docker_before_queuing[start]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_docker_openwebui_requires_docker_before_queuing[restart]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_librechat_is_listed_in_static_catalog
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_generic_apps_cannot_remove_compose_members[librechat]
+FAILED IAM-OS/tests/test_app_sanity_v65.py::test_generic_apps_cannot_remove_compose_members[librechat-mongodb]
+19 failed in 0.80s

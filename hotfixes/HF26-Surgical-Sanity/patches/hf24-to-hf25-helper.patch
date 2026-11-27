@@ -1,0 +1,317 @@
+--- aim-os-node-helper-v05
++++ aim-os-node-helper-v05
+@@ -2111,71 +2111,208 @@
+ 
+ 
+ _KEY_OVERRIDE_UNSET = object()
+ 
+ 
++def _openwebui_env_read(path: Path) -> dict[str, str]:
++    """Read the small AIM-managed env file without logging credential values."""
++    values: dict[str, str] = {}
++    if path.is_symlink():
++        raise RuntimeError('Refusing symlinked AIM Open WebUI environment file')
++    if path.exists():
++        for line in path.read_text(encoding='utf-8').splitlines():
++            if '=' in line and not line.lstrip().startswith('#'):
++                k, v = line.split('=', 1)
++                values[k] = v
++    return values
++
++
++def _openwebui_env_write_if_changed(path: Path, values: dict[str, str]) -> bool:
++    """Avoid modifying the secret file or triggering config watchers for no-op syncs."""
++    if _openwebui_env_read(path) == values and path.exists():
++        return False
++    _atomic_text(path, ''.join(f'{k}={v}\n' for k, v in values.items()), mode=0o600)
++    return True
++
++
++def _openwebui_convergence_lock():
++    """Serialize concurrent privileged sync jobs, including credential rotation.
++
++    A per-process Python lock would not serialize AIM helper subprocesses. Lock
++    ownership stays with the privileged process; lock files contain no secrets.
++    """
++    from contextlib import contextmanager
++    @contextmanager
++    def locked():
++        lock_dir = Path('/run/aim-os')
++        lock_dir.mkdir(parents=True, exist_ok=True)
++        import stat
++        directory = lock_dir.lstat()
++        if (not stat.S_ISDIR(directory.st_mode) or directory.st_uid != os.geteuid()
++                or directory.st_mode & 0o022):
++            raise RuntimeError('Unsafe Open WebUI convergence lock directory')
++        flags = os.O_RDWR | os.O_CREAT | getattr(os, 'O_NOFOLLOW', 0)
++        fd = os.open(str(lock_dir / 'openwebui-convergence.lock'), flags, 0o600)
++        try:
++            info = os.fstat(fd)
++            import stat
++            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid():
++                raise RuntimeError('Unsafe Open WebUI convergence lock ownership or type')
++            fcntl.flock(fd, fcntl.LOCK_EX)
++            try:
++                yield
++            finally:
++                fcntl.flock(fd, fcntl.LOCK_UN)
++        finally:
++            os.close(fd)
++    return locked()
++
++
++
++
++def _openwebui_docker_existing_secret(env: dict[str, str]) -> str:
++    """Recover the *existing* signing/encryption key before Docker recreation.
++
++    The official Open WebUI start.sh writes a generated key outside the AIM data
++    mount by default. Replacing a container without retrieving it can invalidate
++    logins and render previously encrypted credentials unreadable. Never invent a
++    replacement key in the reconciliation path. Never log secret bytes.
++    """
++    present = env.get('WEBUI_SECRET_KEY') or env.get('WEBUI_JWT_SECRET_KEY')
++    if present:
++        return present
++    from pathlib import PurePosixPath
++    configured = str(env.get('WEBUI_SECRET_KEY_FILE') or '.webui_secret_key')
++    if not configured or len(configured) > 256:
++        raise RuntimeError('Invalid Docker Open WebUI secret-file path')
++    path = PurePosixPath(configured)
++    if not path.is_absolute():
++        path = PurePosixPath('/app/backend') / path
++    if '..' in path.parts or not str(path).startswith('/app/backend/'):
++        raise RuntimeError('Docker Open WebUI secret file is outside the approved backend path')
++    try:
++        proc = subprocess.run(['docker','exec','aimapp-open-webui','cat',str(path)],
++                              capture_output=True,text=True,timeout=10,check=False)
++    except (OSError, subprocess.TimeoutExpired) as exc:
++        raise RuntimeError('Unable to read the existing Docker Open WebUI secret; container not replaced') from exc
++    key = (proc.stdout or '').rstrip('\r\n')
++    if proc.returncode or len(key) < 24 or len(key.encode('utf-8')) > 4096 or any(x in key for x in ('\x00','\r','\n')):
++        raise RuntimeError('Existing Docker Open WebUI secret unavailable or invalid; container not replaced')
++    return key
++
+ def _normalize_openwebui_to_broker(key_override=_KEY_OVERRIDE_UNSET) -> dict:
+-    """Migrate AIM-managed Open WebUI provider connection to the v0.6 broker.
+-
+-    When ``key_override`` is explicitly supplied (including the empty string), use
+-    that exact value.  This lets API-key rotation restore a pre-rotation state where
+-    AIM_INTERFACE_KEY did not exist without the normal convergence path generating a
+-    replacement credential during rollback.
++    """Converge the AIM broker settings, restarting only for actual provider changes.
++
++    Model reconciliation is frequent (including coordinator startup); it must not
++    interrupt browser WebSockets when the installed configuration is already correct.
+     """
+     if key_override is _KEY_OVERRIDE_UNSET:
+         env = aim_env()
+         key = env.get('AIM_INTERFACE_KEY') or ''
+         if not key:
+             _ensure_coordinator_unit()
+             key = aim_env().get('AIM_INTERFACE_KEY') or ''
+     else:
+         key = str(key_override or '')
+-    result = {'native': False, 'docker': False, 'broker': 'http://127.0.0.1:7800/aim/v06/openai/v1'}
+-    env_file = Path('/etc/aim-os/open-webui.env')
+-    native_bin = INTERFACE_ROOT / 'open-webui' / 'venv' / 'bin' / 'open-webui'
+-    if native_bin.exists() and env_file.exists():
+-        values = {}
+-        for line in env_file.read_text(encoding='utf-8').splitlines():
+-            if '=' in line and not line.lstrip().startswith('#'):
+-                k,v=line.split('=',1); values[k]=v
+-        values.update({
+-            'ENABLE_OLLAMA_API':'False', 'OLLAMA_BASE_URL':'', 'ENABLE_OPENAI_API':'True',
+-            'OPENAI_API_BASE_URL':'http://127.0.0.1:7800/aim/v06/openai/v1',
+-            'OPENAI_API_KEY':key, 'ENABLE_BASE_MODELS_CACHE':'False', 'MODELS_CACHE_TTL':'5',
+-            'RESET_CONFIG_ON_START':'True',
+-            'RAG_EMBEDDING_ENGINE':'openai','RAG_OPENAI_API_BASE_URL':'http://127.0.0.1:7800/aim/v06/openai/v1',
+-            'RAG_OPENAI_API_KEY':key,'RAG_EMBEDDING_MODEL_AUTO_UPDATE':'False',
+-        })
+-        _atomic_text(env_file, ''.join(f'{k}={v}\n' for k,v in values.items()), mode=0o600); env_file.chmod(0o600)
+-        if _service_active('aim-os-open-webui.service'):
+-            run(['systemctl','restart','aim-os-open-webui.service'])
+-            if not wait_http('http://127.0.0.1:8080/health',90):
+-                raise RuntimeError('Open WebUI failed readiness after broker configuration change')
+-            values['RESET_CONFIG_ON_START']='False'
+-            _atomic_text(env_file, ''.join(f'{k}={v}\n' for k,v in values.items()), mode=0o600); env_file.chmod(0o600)
+-        result['native']=True
+-    # AIM Docker Open WebUI uses a bind-backed AIM app volume, so re-creating the
+-    # container preserves data while allowing one startup to reset only persisted
+-    # ConfigVar values to the new managed provider environment.
+-    if command_exists('docker'):
+-        info=_docker_inspect('aimapp-open-webui')
+-        if info:
+-            data_dir=APP_ROOT/'open-webui'/'data'
+-            mounts=info.get('Mounts') or []
+-            if any(row.get('Destination')=='/app/backend/data' and Path(row.get('Source',''))!=data_dir for row in mounts):
+-                raise RuntimeError('Open WebUI has a nonstandard data mount; preserve and migrate it before managed reconfiguration')
+-            original_env={row.split('=',1)[0]:row.split('=',1)[1] for row in (info.get('Config') or {}).get('Env',[]) if '=' in row}
+-            image=info.get('Image') or (info.get('Config') or {}).get('Image')
+-            if not image:raise RuntimeError('Installed Open WebUI image identity is unavailable')
+-            for reset in (True,False):
+-                values={**original_env,'ENABLE_OLLAMA_API':'False','OLLAMA_BASE_URL':'','ENABLE_OPENAI_API':'True',
+-                    'OPENAI_API_BASE_URL':result['broker'],'OPENAI_API_KEY':key,'ENABLE_BASE_MODELS_CACHE':'False',
+-                    'MODELS_CACHE_TTL':'5','RESET_CONFIG_ON_START':'True' if reset else 'False'}
+-                app_install({'id':'open-webui','name':'Open WebUI','image':image,'ports':[],
+-                    'env':values,'volumes':[{'name':'data','target':'/app/backend/data'}],
+-                    'network_mode':'host','add_host_gateway':False},local_image=True)
+-            result['docker']=True
++    broker='http://127.0.0.1:7800/aim/v06/openai/v1'
++    result = {'native': False, 'docker': False, 'broker': broker,
++              'native_restarted': False, 'docker_recreated': False,
++              'native_change_deferred': False, 'docker_change_deferred': False,
++              'docker_secret_not_explicit': False}
++    managed = {
++        'ENABLE_OLLAMA_API': 'False', 'OLLAMA_BASE_URL': '',
++        'ENABLE_OPENAI_API': 'True', 'OPENAI_API_BASE_URL': broker,
++        'OPENAI_API_KEY': key, 'ENABLE_BASE_MODELS_CACHE': 'False',
++        'MODELS_CACHE_TTL': '5', 'RAG_EMBEDDING_ENGINE': 'openai',
++        'RAG_OPENAI_API_BASE_URL': broker, 'RAG_OPENAI_API_KEY': key,
++        'RAG_EMBEDDING_MODEL_AUTO_UPDATE': 'False',
++    }
++    with _openwebui_convergence_lock():
++        env_file = Path('/etc/aim-os/open-webui.env')
++        native_bin = INTERFACE_ROOT / 'open-webui' / 'venv' / 'bin' / 'open-webui'
++        if native_bin.exists() and env_file.exists():
++            current = _openwebui_env_read(env_file)
++            changed = any(current.get(k) != v for k, v in managed.items())
++            was_active = _service_active('aim-os-open-webui.service')
++            if changed:
++                snapshot = _snapshot_text_file(env_file)
++                staged = {**current, **managed, 'RESET_CONFIG_ON_START': 'True'}
++                _openwebui_env_write_if_changed(env_file, staged)
++                if was_active:
++                    try:
++                        run(['systemctl', 'restart', 'aim-os-open-webui.service'])
++                        if not wait_http('http://127.0.0.1:8080/health', 90):
++                            raise RuntimeError('Open WebUI did not become healthy after broker update')
++                    except BaseException:
++                        # Restore known-good config and attempt to restore its service.
++                        _restore_text_file(env_file, snapshot, mode=0o600)
++                        run(['systemctl', 'restart', 'aim-os-open-webui.service'], check=False)
++                        raise
++                    _openwebui_env_write_if_changed(
++                        env_file, {**staged, 'RESET_CONFIG_ON_START': 'False'})
++                    result['native_restarted'] = True
++                else:
++                    # The first start will consume the persistent-config reset.
++                    result['native_change_deferred'] = True
++            elif current.get('RESET_CONFIG_ON_START', '').lower() == 'true' and was_active:
++                # A prior start has consumed its one-shot reset; do not restart.
++                if wait_http('http://127.0.0.1:8080/health', 10):
++                    _openwebui_env_write_if_changed(
++                        env_file, {**current, 'RESET_CONFIG_ON_START': 'False'})
++            result['native'] = True
++
++        if command_exists('docker') and docker_available():
++            info = _docker_inspect('aimapp-open-webui')
++            if info:
++                data_dir = APP_ROOT / 'open-webui' / 'data'
++                mounts = info.get('Mounts') or []
++                if any(row.get('Destination') == '/app/backend/data' and
++                       Path(row.get('Source', '')) != data_dir for row in mounts):
++                    raise RuntimeError('Open WebUI has a nonstandard data mount; preserve it before reconfiguration')
++                current = {row.split('=', 1)[0]: row.split('=', 1)[1]
++                           for row in (info.get('Config') or {}).get('Env', []) if '=' in row}
++                image = info.get('Image') or (info.get('Config') or {}).get('Image')
++                if not image:
++                    raise RuntimeError('Installed Open WebUI image identity is unavailable')
++                docker_updates = {k: managed[k] for k in (
++                    'ENABLE_OLLAMA_API', 'OLLAMA_BASE_URL', 'ENABLE_OPENAI_API',
++                    'OPENAI_API_BASE_URL', 'OPENAI_API_KEY',
++                    'ENABLE_BASE_MODELS_CACHE', 'MODELS_CACHE_TTL')}
++                changed = any(current.get(k) != v for k, v in docker_updates.items())
++                result['docker_secret_not_explicit'] = not bool(current.get('WEBUI_SECRET_KEY'))
++                reset_pending = current.get('RESET_CONFIG_ON_START', '').lower() == 'true'
++                if changed or reset_pending:
++                    # A stopped optional service must not be silently started by
++                    # model synchronization. Apply on an explicit admin start.
++                    if not (info.get('State') or {}).get('Running'):
++                        result['docker_change_deferred'] = True
++                    else:
++                        # app_install publishes a new container with a known minimal
++                        # mount/network shape. Refuse custom deployments rather than
++                        # silently dropping sidecars, bind mounts or port mappings.
++                        unexpected = [m.get('Destination') for m in mounts
++                                      if m.get('Destination') != '/app/backend/data']
++                        network = (info.get('HostConfig') or {}).get('NetworkMode')
++                        if unexpected or (network not in (None, 'host')):
++                            raise RuntimeError('Docker Open WebUI has nonstandard mounts or networking; '
++                                               'manual migration is required before managed reconfiguration')
++                        # A recreated container must carry forward the exact existing
++                        # signing/encryption key. Refuse to rotate it implicitly.
++                        docker_updates['WEBUI_SECRET_KEY'] = _openwebui_docker_existing_secret(current)
++                        # Environment variables on Docker containers are immutable.
++                        # Migrate persisted ConfigVars once, then disable the reset
++                        # flag; subsequent reconciliations never replace containers.
++                        for reset in ((True, False) if changed else (False,)):
++                            values = {**current, **docker_updates,
++                                      'RESET_CONFIG_ON_START': 'True' if reset else 'False'}
++                            app_install({'id': 'open-webui', 'name': 'Open WebUI',
++                                         'image': image, 'ports': [], 'env': values,
++                                         'volumes': [{'name': 'data', 'target': '/app/backend/data'}],
++                                         'network_mode': 'host', 'add_host_gateway': False},
++                                        local_image=True)
++                        result['docker_recreated'] = True
++                result['docker'] = True
+     return result
+ 
+ 
+ def sync_model_consumers(payload_b64: str) -> None:
+     require_role('coordinator', 'Model consumer synchronization')
+@@ -2244,38 +2381,35 @@
+         'openclaw': {'installed': False, 'refreshed': False, 'needs_model_reselection': False, 'deleted_references_scrubbed': 0},
+         'hermes': {'installed': False, 'refreshed': False, 'needs_model_reselection': False, 'deleted_references_scrubbed': 0},
+         'broker_provider_sync': broker_sync,
+     }
+ 
+-    # Open WebUI caches provider model lists. Keep AIM-local discovery effectively live
+-    # and restart an active instance once when the authoritative catalog changes.
++    # Open WebUI discovers AIM model changes through its broker. Disabling the
++    # provider model cache is sufficient: NEVER bounce the browser-serving process
++    # solely to reconcile model state (WebSockets/SSE would be disconnected).
+     env_file = Path('/etc/aim-os/open-webui.env')
+     native_bin = INTERFACE_ROOT / 'open-webui' / 'venv' / 'bin' / 'open-webui'
++    report['open_webui']['restarted_for_reconcile'] = False
++    report['open_webui']['refresh_strategy'] = 'broker-on-demand-no-cache'
+     if native_bin.exists():
+         report['open_webui']['installed'] = True
+-        _write_kv_env(env_file, {
+-            'ENABLE_BASE_MODELS_CACHE': 'False',
+-            'MODELS_CACHE_TTL': '5',
+-        })
+-        try:
+-            env_file.chmod(0o600)
+-        except OSError:
+-            pass
++        if env_file.exists():
++            current = _openwebui_env_read(env_file)
++            desired = {**current, 'ENABLE_BASE_MODELS_CACHE': 'False', 'MODELS_CACHE_TTL': '5'}
++            _openwebui_env_write_if_changed(env_file, desired)
+         if _service_active('aim-os-open-webui.service'):
+-            run(['systemctl', 'restart', 'aim-os-open-webui.service'], check=False)
+-            report['open_webui']['refreshed'] = wait_http('http://127.0.0.1:8080/', 60)
++            report['open_webui']['refreshed'] = wait_http('http://127.0.0.1:8080/health', 10)
+         else:
+             report['open_webui']['refreshed'] = True
+ 
+-    if command_exists('docker'):
+-        inspect = subprocess.run(['docker', 'inspect', 'aimapp-open-webui'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+-        if inspect.returncode == 0:
++    if command_exists('docker') and docker_available():
++        info = _docker_inspect('aimapp-open-webui')
++        if info:
+             report['open_webui']['installed'] = True
+-            running = subprocess.run(['docker', 'inspect', '-f', '{{.State.Running}}', 'aimapp-open-webui'], capture_output=True, text=True)
+-            if (running.stdout or '').strip().lower() == 'true':
+-                run(['docker', 'restart', 'aimapp-open-webui'], check=False)
+-            report['open_webui']['refreshed'] = True
++            state = info.get('State') or {}
++            report['open_webui']['refreshed'] = bool(state.get('Running'))
++            report['open_webui']['container_status'] = str(state.get('Status') or '')
+ 
+     # Detect unreadable private agent configuration without failing reconciliation
+     # for other consumers. Never print or return private file contents.
+     def read_private_agent_config(path: Path) -> tuple[str, str | None]:
+         try:

@@ -1,0 +1,9 @@
+test_collaborator_choice_is_cli_role (__main__.RoleSelection.test_collaborator_choice_is_cli_role) ... ok
+test_deferred_choice_remains_unconfigured (__main__.RoleSelection.test_deferred_choice_remains_unconfigured) ... ok
+test_kernel_seed_skips_interactive_frontend (__main__.RoleSelection.test_kernel_seed_skips_interactive_frontend) ... ok
+test_orchestrator_choice_registers_template_and_persists_role (__main__.RoleSelection.test_orchestrator_choice_registers_template_and_persists_role) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.025s
+
+OK

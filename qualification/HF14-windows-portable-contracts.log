@@ -1,0 +1,13 @@
+test_accelerator_profiles_are_additive_caches (__main__.BuilderContract.test_accelerator_profiles_are_additive_caches) ... ok
+test_embedded_builder_hash_and_wrapper_are_consistent (__main__.BuilderContract.test_embedded_builder_hash_and_wrapper_are_consistent) ... ok
+test_git_and_every_required_command_mapped (__main__.BuilderContract.test_git_and_every_required_command_mapped) ... ok
+test_linux_startup_dependencies_are_covered_by_windows_preflight (__main__.BuilderContract.test_linux_startup_dependencies_are_covered_by_windows_preflight) ... ok
+test_manifest_checksums_derived_from_contents (__main__.BuilderContract.test_manifest_checksums_derived_from_contents) ... ok
+test_runtime_build_failures_preserve_diagnostic_evidence (__main__.BuilderContract.test_runtime_build_failures_preserve_diagnostic_evidence) ... ok
+test_target_chroot_device_preflight_is_mandatory_in_both_paths (__main__.BuilderContract.test_target_chroot_device_preflight_is_mandatory_in_both_paths) ... ok
+test_windows_entrypoints_are_identical (__main__.BuilderContract.test_windows_entrypoints_are_identical) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.029s
+
+OK

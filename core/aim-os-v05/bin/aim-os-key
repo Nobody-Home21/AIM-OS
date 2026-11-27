@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+[[ ${EUID:-$(id -u)} -eq 0 ]] || { echo 'Run with sudo.' >&2; exit 1; }
+ENV=/etc/aim-mesh/aim.env; [[ -r "$ENV" ]] || { echo "Missing $ENV" >&2; exit 1; }
+read_value(){ awk -F= -v k="$1" '$1==k{print substr($0,index($0,"=")+1); exit}' "$ENV"; }
+case "${1:-}" in admin) read_value AIM_ADMIN_KEY;; cluster) read_value AIM_CLUSTER_KEY;; interface) read_value AIM_INTERFACE_KEY;; pairing) cat /var/lib/aim-mesh/pairing-v06.json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("code",""))';; locations) echo 'Credentials: /etc/aim-mesh/aim.env (root:aimmesh 0640)';; *) echo 'usage: sudo aim-os-key {admin|cluster|interface|pairing|locations}' >&2; exit 2;; esac

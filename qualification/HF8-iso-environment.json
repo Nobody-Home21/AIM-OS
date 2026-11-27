@@ -1,0 +1,12 @@
+{
+  "uid": 0,
+  "cap_eff": "0000000000000000",
+  "tools": {
+    "xorriso": null,
+    "mmdebstrap": null,
+    "debootstrap": null,
+    "qemu-system-x86_64": null
+  },
+  "source_iso_supplied": false,
+  "build_performed": false
+}

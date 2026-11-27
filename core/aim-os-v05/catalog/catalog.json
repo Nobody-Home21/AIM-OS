@@ -1,0 +1,126 @@
+{
+  "schema": "aim.catalog.v1",
+  "version": "0.8.1",
+  "architecture": "commercial-symbiotic-secure-stack-fabric",
+  "ownership": {
+    "coordinator": [
+      "Control Center",
+      "Runtime Manager",
+      "Ollama",
+      "llama.cpp user runtime",
+      "Docker application platform",
+      "Open WebUI",
+      "model store",
+      "application data",
+      "jobs",
+      "configuration",
+      "policies",
+      "native Open WebUI",
+      "OpenClaw (optional)",
+      "Hermes Agent (optional)"
+    ],
+    "workers": [
+      "AIM Mesh agent",
+      "hardware discovery",
+      "compute backends",
+      "optional llama.cpp RPC executor",
+      "telemetry",
+      "disposable compute cache"
+    ]
+  },
+  "milestones": {
+    "0.2": [
+      "Control Center",
+      "Central Runtime Manager",
+      "Compute Worker Detail",
+      "Jobs",
+      "Diagnostics"
+    ],
+    "0.3": [
+      "Central Model Manager",
+      "AI Playground",
+      "Compute-fabric visibility",
+      "Model usage telemetry"
+    ],
+    "0.4": [
+      "Signed AIM app manifests",
+      "Coordinator-only OCI app lifecycle",
+      "Docker runtime provider",
+      "Coordinator Open WebUI template"
+    ],
+    "0.5": [
+      "Autopilot",
+      "Central runtime self-healing",
+      "Central desired-model reconciliation",
+      "Predictive central caching",
+      "Distributed compute eligibility planning",
+      "Compute-only worker executors",
+      "Native Open WebUI without Docker",
+      "Selectable coordinator interfaces and agents (Open WebUI/OpenClaw/Hermes)",
+      "Runtime dependency/recommendation UX"
+    ],
+    "0.8.1-v33": [
+      "Runtime-neutral model discovery for Hugging Face GGUF and the public Ollama Library with explicit on-demand runtime",
+      "Single-worker and secure-sharded combined-compute model fit filtering",
+      "Coordinator authoritative storage and compact worker disk visibility",
+      "Persistent transactional client API-key rotation with AIM-managed consumer convergence"
+    ]
+  },
+  "runtime_guidance": {
+    "llama_cpp": "First-class GGUF catalog/management runtime; Cluster inference executes on approved AIM worker-only llama.cpp backends.",
+    "ollama": "On-demand Ollama CLI and daemonless model catalog on Orchestrators. No Ollama serving process runs there; inference executes on approved Collaborators. Uninstall before selecting llama.cpp or Docker.",
+    "docker": "Optional for OCI apps; native Open WebUI does not require Docker."
+  },
+  "interfaces_agents": [
+    {
+      "id": "open-webui",
+      "category": "interface",
+      "methods": [
+        "native",
+        "docker"
+      ],
+      "recommended_method": "native"
+    },
+    {
+      "id": "openclaw",
+      "category": "agent",
+      "methods": [
+        "native"
+      ],
+      "setup_required": true
+    },
+    {
+      "id": "hermes",
+      "category": "agent",
+      "methods": [
+        "native"
+      ],
+      "setup_required": true
+    },
+    {
+      "id": "librechat",
+      "category": "interface",
+      "methods": [
+        "docker"
+      ],
+      "recommended_method": "docker",
+      "requires_runtime": "docker",
+      "setup_required": true
+    }
+  ],
+  "runtime_notes": {
+    "llama_cpp": "Hugging Face GGUF browsing/pulls with hardware-fit quant selection. Cluster Coordinators do not execute locally.",
+    "ollama": "Ollama Library browsing/pulls with the same AIM OS fit policy. In Cluster mode the coordinator validates the local Ollama GGUF artifact and stages it to approved workers; native Ollama multi-host RPC is not used."
+  },
+  "runtime_installation_policy": {
+    "default": "none",
+    "mode": "explicit-on-demand",
+    "exclusive": [
+      "ollama",
+      "llama_cpp",
+      "docker"
+    ],
+    "switch": "uninstall current runtime, preserve models/app data, then install selected runtime",
+    "orchestrator": "management only; no local inference"
+  }
+}

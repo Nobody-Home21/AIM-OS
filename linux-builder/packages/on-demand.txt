@@ -1,0 +1,12 @@
+# Deliberately NOT installed in the slim base. AIM Hardware Enablement installs them when needed.
+nvme-cli
+smartmontools
+tpm2-tools
+cmake
+build-essential
+pkg-config
+libssl-dev
+patchelf
+vulkan-tools
+rdma-core
+mstflint

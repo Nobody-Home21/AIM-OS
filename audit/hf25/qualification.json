@@ -1,0 +1,49 @@
+{
+  "cause_confirmed_in_source": "HF24 model consumer synchronization can restart native Open WebUI twice and re-create/restart Docker Open WebUI repeatedly",
+  "limitations": [
+    "No access to live Open WebUI journal, reverse proxy, browser WebSocket trace or memory OOM evidence",
+    "No real Open WebUI server/container launched or chat persistence exercised",
+    "Actual 6-hour user-session soak, streaming under load, HA, and browser coverage pending",
+    "Broader suite contains environment/fixture failures outside modified helper"
+  ],
+  "product": "AIM OS 0.8.1 v65 HF25 cumulative full source",
+  "production_certified": false,
+  "security_finding": "Docker Open WebUI was not explicitly configured with a persistent WEBUI_SECRET_KEY; HF25 recovers the running container secret before managed replacement or refuses to replace the container",
+  "status": "release-candidate",
+  "tests": {
+    "focused_hf20_to_hf25_and_payload_parity": {
+      "failed": 0,
+      "passed": 63
+    },
+    "hf25_component_tests": {
+      "failed": 0,
+      "passed": 16
+    },
+    "isolated_hotfix_installer": {
+      "apply": "PASS",
+      "check": "PASS",
+      "conflicting_local_code_rejection": "PASS",
+      "repeat_apply": "PASS",
+      "rollback": "PASS"
+    },
+    "legacy_app_installation_tests": {
+      "failed": 0,
+      "passed": 66
+    },
+    "linux_builder_tests": {
+      "failed": 0,
+      "passed": 8
+    },
+    "syntax": {
+      "bash_n": "PASS",
+      "python_compileall": "PASS"
+    },
+    "wide_suite_environment_limited": {
+      "errors": 36,
+      "failed": 2,
+      "note": "2 MCP-dependent test failures (SDK missing); 36 existing HF19 enrollment fixture errors with Python 3.13 os.open(dir_fd=...); browser and PowerShell suites unavailable",
+      "passed": 434,
+      "skipped": 31
+    }
+  }
+}

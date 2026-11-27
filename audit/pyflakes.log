@@ -1,0 +1,13 @@
+IAM-OS/core/aim-os-v05/py/enrollment_v59.py:3:1: 'secrets' imported but unused
+IAM-OS/core/aim-os-v05/py/remote_tools_v59.py:3:1: 'hashlib' imported but unused
+IAM-OS/core/aim-os-v05/py/remote_tools_v59.py:4:1: 'pathlib.Path' imported but unused
+IAM-OS/core/aim-os-v05/py/remote_tools_v59.py:96:5: redefinition of unused 'sys' from line 105
+IAM-OS/core/aim-os-v05/py/remote_tools_v59.py:105:5: 'sys' imported but unused
+IAM-OS/core/aim-os-v05/py/role_api_v59.py:7:1: 'fastapi.responses.FileResponse' imported but unused
+IAM-OS/core/aim-os-v05/py/role_api_v59.py:117:9: 'pathlib.Path' imported but unused
+IAM-OS/core/aim-os-v05/py/model_store_v59.py:3:1: 'tempfile' imported but unused
+IAM-OS/core/aim-os-v05/py/hardware_converger_v41.py:14:1: 'tarfile' imported but unused
+IAM-OS/core/aim-os-v05/py/hardware_converger_v41.py:1194:9: local variable 'low' is assigned to but never used
+IAM-OS/core/aim-os-v05/py/ha_supervisor_v08.py:3:1: 'os' imported but unused
+IAM-OS/core/aim-os-v05/py/role_policy_v59.py:8:1: 'hashlib' imported but unused
+IAM-OS/linux-builder/tools/check-aim-installer-prereqs.py:12:1: 'sys' imported but unused

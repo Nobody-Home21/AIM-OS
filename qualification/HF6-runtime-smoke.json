@@ -1,0 +1,22 @@
+{
+  "commit": "7e4c0a96880dae4fc4268ad441f8a6446bd5460a",
+  "health": true,
+  "openai_chat_with_tool_schema": true,
+  "usage": {
+    "completion_tokens": 16,
+    "prompt_tokens": 32,
+    "total_tokens": 48,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "response": {
+    "finish_reason": "length",
+    "index": 0,
+    "message": {
+      "role": "assistant",
+      "content": "Aweak in the air. Aweak of ice cream is a"
+    }
+  },
+  "scope": "CPU inference smoke only; tiny test model does not qualify autonomous tool selection"
+}

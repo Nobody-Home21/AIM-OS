@@ -1,0 +1,98 @@
+test_defaults_prefer_native_linux_state_not_windows_or_tmp (__main__.ChrootWorkdirAllocationTests.test_defaults_prefer_native_linux_state_not_windows_or_tmp) ... ok
+test_failed_explicit_candidate_is_not_silently_replaced (__main__.ChrootWorkdirAllocationTests.test_failed_explicit_candidate_is_not_silently_replaced) ... ok
+test_fake_regular_file_device_rejected (__main__.ChrootWorkdirAllocationTests.test_fake_regular_file_device_rejected) ... ok
+test_mknod_success_but_open_denied_is_not_treated_as_valid (__main__.ChrootWorkdirAllocationTests.test_mknod_success_but_open_denied_is_not_treated_as_valid) ... ok
+test_nodev_mount_flag_fails_before_mknod (__main__.ChrootWorkdirAllocationTests.test_nodev_mount_flag_fails_before_mknod) ... ok
+test_noexec_mount_flag_fails_before_mknod (__main__.ChrootWorkdirAllocationTests.test_noexec_mount_flag_fails_before_mknod) ... ok
+test_rejects_nodev_candidate_and_uses_verified_alternative (__main__.ChrootWorkdirAllocationTests.test_rejects_nodev_candidate_and_uses_verified_alternative) ... ok
+test_symlink_candidate_rejected_and_never_modified (__main__.ChrootWorkdirAllocationTests.test_symlink_candidate_rejected_and_never_modified) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.004s
+
+OK
+test_empty_release_inventory_does_not_fire_error_trap (__main__.BuildDependencies.test_empty_release_inventory_does_not_fire_error_trap) ... ok
+test_missing_utilities_fail_before_selftest_or_artifact_creation (__main__.BuildDependencies.test_missing_utilities_fail_before_selftest_or_artifact_creation) ... ok
+test_readable_sources_do_not_need_executable_zip_permissions (__main__.BuildDependencies.test_readable_sources_do_not_need_executable_zip_permissions) ... ok
+test_runtime_diagnostics_are_outside_disposable_publish_stage (__main__.BuildDependencies.test_runtime_diagnostics_are_outside_disposable_publish_stage) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.800s
+
+OK
+test_absolute_rpath_is_not_hidden_by_chroot_library_override (__main__.RuntimeBundleTest.test_absolute_rpath_is_not_hidden_by_chroot_library_override) ... ok
+test_bootstrap_error_not_reported_as_cmake (__main__.RuntimeBundleTest.test_bootstrap_error_not_reported_as_cmake) ... ok
+test_compile_error_survives_chroot_cleanup (__main__.RuntimeBundleTest.test_compile_error_survives_chroot_cleanup) ... ok
+test_configure_error_survives_chroot_cleanup (__main__.RuntimeBundleTest.test_configure_error_survives_chroot_cleanup) ... ok
+test_missing_library_is_detected_before_runtime_launch (__main__.RuntimeBundleTest.test_missing_library_is_detected_before_runtime_launch) ... ok
+test_missing_transitive_library_is_rejected_before_launch (__main__.RuntimeBundleTest.test_missing_transitive_library_is_rejected_before_launch) ... ok
+test_preflight_error_has_specific_stage_and_never_starts_cmake (__main__.RuntimeBundleTest.test_preflight_error_has_specific_stage_and_never_starts_cmake) ... ok
+test_success_preserves_pinned_cpu_contract_and_hashes (__main__.RuntimeBundleTest.test_success_preserves_pinned_cpu_contract_and_hashes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.334s
+
+OK
+test_capacity_failure_prevents_package_download (__main__.AptTests.test_capacity_failure_prevents_package_download) ... ok
+test_empty_and_unsafe_plans_fail_closed (__main__.AptTests.test_empty_and_unsafe_plans_fail_closed) ... ok
+test_isolated_status_and_configuration (__main__.AptTests.test_isolated_status_and_configuration) ... ok
+test_plan_preserves_all_dependency_archives (__main__.AptTests.test_plan_preserves_all_dependency_archives) ... ok
+test_explicit_override_does_not_fall_back (__main__.StorageTests.test_explicit_override_does_not_fall_back) ... ok
+test_fallback_skips_ram_filesystem_and_uses_private_disk_workdir (__main__.StorageTests.test_fallback_skips_ram_filesystem_and_uses_private_disk_workdir) ... [AIM storage] Disk-backed slim workspace: /tmp/tmpxb0le3ha/second/aim-slim.66eh2lzd
+ok
+test_inode_exhaustion_is_rejected (__main__.StorageTests.test_inode_exhaustion_is_rejected) ... [AIM storage] /tmp/tmpsw7_e_kb: free=381.47 GiB, required=0.50 GiB, free-inodes=2, filesystem=overlay
+ok
+test_low_space_is_rejected_before_allocation (__main__.StorageTests.test_low_space_is_rejected_before_allocation) ... [AIM storage] /tmp/tmpmhed8o_b: free=0.00 GiB, required=4.50 GiB, free-inodes=9000, filesystem=ext4
+ok
+test_same_filesystem_demands_are_added (__main__.StorageTests.test_same_filesystem_demands_are_added) ... [AIM storage] /tmp/tmpjween1vl: free=0.00 GiB, required=0.00 GiB, free-inodes=9000, filesystem=overlay
+ok
+test_symlink_base_is_rejected (__main__.StorageTests.test_symlink_base_is_rejected) ... ok
+test_tmpfs_rejected_even_with_sufficient_capacity (__main__.StorageTests.test_tmpfs_rejected_even_with_sufficient_capacity) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.019s
+
+OK
+AIM installer prerequisite checker regression tests passed
+test_incomplete_stage_keeps_old_iso (__main__.PublicationTest.test_incomplete_stage_keeps_old_iso) ... ok
+test_rename_failure_restores_entire_previous_bundle (__main__.PublicationTest.test_rename_failure_restores_entire_previous_bundle) ... ok
+test_success_commits_last_manifest_and_rewrites_path (__main__.PublicationTest.test_success_commits_last_manifest_and_rewrites_path) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+OK
+test_collaborator_choice_is_cli_role (__main__.RoleSelection.test_collaborator_choice_is_cli_role) ... ok
+test_deferred_choice_remains_unconfigured (__main__.RoleSelection.test_deferred_choice_remains_unconfigured) ... ok
+test_kernel_seed_skips_interactive_frontend (__main__.RoleSelection.test_kernel_seed_skips_interactive_frontend) ... ok
+test_orchestrator_choice_registers_template_and_persists_role (__main__.RoleSelection.test_orchestrator_choice_registers_template_and_persists_role) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.037s
+
+OK
+test_proc_less_origin_failure_and_scoped_library_path (__main__.RuntimeOrigin.test_proc_less_origin_failure_and_scoped_library_path) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.269s
+
+OK
+test_corrupt_cached_payload_is_rebuilt (__main__.SlimRepository.test_corrupt_cached_payload_is_rebuilt) ... ok
+test_repository_includes_dependency_metadata_checksums_and_cache (__main__.SlimRepository.test_repository_includes_dependency_metadata_checksums_and_cache) ... ok
+test_resolution_failure_does_not_publish_cache_and_cleans_workspace (__main__.SlimRepository.test_resolution_failure_does_not_publish_cache_and_cleans_workspace) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.645s
+
+OK
+test_invalid_input_never_modifies_host_root (__main__.TargetChrootPreflightTest.test_invalid_input_never_modifies_host_root) ... ok
+test_mknod_refusal_reports_correct_next_action (__main__.TargetChrootPreflightTest.test_mknod_refusal_reports_correct_next_action) ... ok
+test_refuses_symlink_dev_directory (__main__.TargetChrootPreflightTest.test_refuses_symlink_dev_directory) ... ok
+test_regular_file_null_rejected_without_overwrite (__main__.TargetChrootPreflightTest.test_regular_file_null_rejected_without_overwrite) ... ok
+test_symlink_null_rejected_before_running_any_chroot_commands (__main__.TargetChrootPreflightTest.test_symlink_null_rejected_before_running_any_chroot_commands) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.020s
+
+OK
+AIM payload validator regression tests passed

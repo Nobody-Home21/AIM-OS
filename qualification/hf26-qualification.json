@@ -1,0 +1,83 @@
+{
+  "base_archive": "AIM-OS-0.8.1-v65-HF25-Full-Patched-Source.zip",
+  "coverage_gaps": [
+    "not_installed_or_executed_on_users_live_coordinator_or_worker",
+    "no_actual_openwebui_browser_websocket_tls_proxy_or_six_hour_soak_test",
+    "no_windows_vm_or_physical_iso_boot_test",
+    "no_live_audiocpp_asr_or_tts_model_validation",
+    "entire_legacy_test_suite_not_clean_in_this_environment_mcp_sdk_python313_enrollment_fixture_and_browser_powershell_dependencies",
+    "no_complete_external_vulnerability_or_dependency_supply_chain_audit",
+    "no_full_concurrent_fault_injection_power_loss_disk_full_or_network_partition_qualification",
+    "tests_test_gateway_v56_and_test_v57_not_executed_due_missing_mcp_sdk",
+    "tests_test_tunnel_v56_not_executed_due_import_staging_problem",
+    "tests_test_enrollment_hf19_unrunnable_legacy_python313_fixture",
+    "broad_unfiltered_regression_suite_not_clean_or_complete"
+  ],
+  "method": "offline_source_audit_with_isolated_functional_tests_and_sealed_artifact_checks",
+  "offline_test_suites": [
+    {
+      "failed": 0,
+      "name": "hf20_hf26_audio_and_app_combined",
+      "passed": 147,
+      "result": "passed"
+    },
+    {
+      "failed": 0,
+      "name": "v56_inference_integration_lease_regressions",
+      "passed": 60,
+      "result": "passed"
+    },
+    {
+      "failed": 0,
+      "name": "hf26_installer_isolation",
+      "note": "included_in_147_suite",
+      "passed": 6,
+      "result": "passed"
+    },
+    {
+      "failed": 0,
+      "name": "linux_builder_self_test",
+      "passed": 4,
+      "result": "passed"
+    },
+    {
+      "name": "hf26_nested_application_payload_validator",
+      "result": "passed"
+    },
+    {
+      "failed": 0,
+      "name": "core_v64_hardware_runtime_windows_dependency_and_builder_contracts",
+      "passed": 121,
+      "result": "passed_with_one_environment_skip",
+      "skipped": 1
+    },
+    {
+      "deselected": 2,
+      "failed": 0,
+      "name": "v58_v59_hf19_enrollment_permissions_browser_portal_and_worker_checks",
+      "passed": 143,
+      "result": "passed_with_browser_skips_and_missing_mcp_exclusions",
+      "skipped": 30
+    }
+  ],
+  "operator_action": "Run guarded --check on both nodes, preserve existing secrets/data, back up, apply only on matching baseline, complete live acceptance in docs/HF26-SURGICAL-AUDIT.md",
+  "product": "AIM OS 0.8.1 v65 HF26",
+  "release_classification": "source_release_candidate_not_live_production_certified",
+  "totals": {
+    "builder_selftest_cases_passed": 4,
+    "python_tests_deselected": 2,
+    "python_tests_failed_in_selected_suites": 0,
+    "python_tests_passed": 471,
+    "python_tests_skipped": 31
+  },
+  "verified_changes": [
+    "coordinator_worker_sse_requires_terminal_completion",
+    "llamacpp_worker_stream_requires_terminal_completion",
+    "bounded_choice_and_tool_call_delta_assembly",
+    "public_stream_does_not_emit_done_after_error",
+    "openwebui_generic_docker_reinstall_preserves_existing_key_or_fails_closed",
+    "openwebui_native_reinstall_pins_existing_version_and_does_not_force_settings_reset",
+    "role_aware_guarded_installer_and_backup_rollback",
+    "cumulative_linux_windows_payload_rebuild"
+  ]
+}

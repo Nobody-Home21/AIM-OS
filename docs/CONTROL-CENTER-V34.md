@@ -1,0 +1,9 @@
+# Control Center v34 hardware surface
+
+AIM OS packaging v41 adds the **Hardware** navigation surface while retaining the existing Control Center shell. Each node card shows platform/DMI/BIOS, OS/kernel, CPU and microcode state, Secure Boot, network/block-device counts, the background hardware-convergence state, configured-repository reachability, missing/unresolved package counts, firmware failures, reboot requirement and verified signed offline-pack count.
+
+Accelerator cards show PCI identity/vendor, bound driver, selected AIM compute backend, accelerator memory, the vendor/device functional probe, the activated AIM llama.cpp `--list-devices` probe and the scheduler-admission result. An unverified GPU is visible as hardware but contributes no GPU/VRAM capacity to model-fit or request scheduling. Processing accelerators/NPUs are inventoried as auxiliary accelerators; v41 keeps them scheduler-withheld until a certified AIM llama.cpp backend exists.
+
+**Rescan Hardware**, **Retry Now**, **Pause/Resume Auto Enablement**, **View Installation Plan**, and **View Logs** are administrator controls. Mutating actions proxy through the existing privileged broker and worker mTLS fabric; package/driver work is only queued from the request thread and runs asynchronously in `aim-os-hardware-converger.service`. Plan/log panels expose the resolved package intent and bounded maintenance receipts without exposing the package manager to the web process.
+
+The UI reports that hardware inventory is offline-capable and that loss of Internet or repository reachability does not make AIM OS unavailable. The completion-relative timer retries approximately three minutes after each pass with up to 45 seconds of jitter. PCI/DRM/USB hotplug and successful AIM network commits/rollbacks also hint the same background service so newly reachable repositories or newly attached hardware can converge without waiting for the periodic retry.

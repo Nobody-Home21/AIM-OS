@@ -1,0 +1,15 @@
+# Offline HTTPS/TLS trust and clock-synchronization baseline for AIM OS Slim.
+# These are explicit even when another requested package would pull them as a hard
+# dependency, so the ISO verifier can enforce the trust contract directly.
+ca-certificates
+openssl
+libssl3t64
+libgnutls30t64
+gnutls-bin
+p11-kit
+p11-kit-modules
+libp11-kit0
+debian-archive-keyring
+gpgv
+systemd-timesyncd
+tzdata

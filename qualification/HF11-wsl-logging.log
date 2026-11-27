@@ -1,0 +1,6 @@
+test_logging_and_native_exit_codes (__main__.NativeLogging.test_logging_and_native_exit_codes) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.541s
+
+OK

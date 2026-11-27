@@ -1,211 +1,146 @@
-# AIM OS
+# AIM OS v65 HF26-R2 — cumulative full source release candidate
 
-**Self-hosted AI orchestration, distributed GGUF inference, and permission-scoped model tools.**
+**New:** HF26 streaming integrity, bounded SSE parsing, Open WebUI signing-key and upgrade safety. See [FULL-SOURCE-HF26-R2.md](FULL-SOURCE-HF26-R2.md) and [FULL-SOURCE-HF26.md](FULL-SOURCE-HF26.md) and [HF26 surgical audit](docs/HF26-SURGICAL-AUDIT.md).
 
-> **Release:** AIM OS **0.8.1**, application package **v65**, cumulative source **HF28**  
-> **Paired fabric:** AIM Mesh **0.15.2** (canonical source archive included)  
-> **Status:** **Source release candidate — not production-certified.** This repository provides source code, installers, build inputs, tests, and release documentation; it does **not** provide a prebuilt, hardware-qualified bootable ISO.
+# AIM OS 0.8.1 v65 HF25 — cumulative reliability source candidate
 
-AIM OS is a self-hosted platform for managing model artifacts, applications, agents, and inference across a coordinator and approved compute workers. Its Control Center provides the administration surface; an AIM OS broker routes compatible inference requests to the compute plane. Optional, separately permissioned MCP services extend model and agent access to public-web research and scoped local/external resources.
+Read [HF25 full source notes](FULL-SOURCE-HF25.md) and [Open WebUI surgical audit](docs/HF25-OPENWEBUI-RELIABILITY-AUDIT.md). Includes cumulative HF19–HF25. Existing coordinator systems use the guarded `hotfixes/HF25-OpenWebUI-Reliability/Apply-HF25-OpenWebUI.sh`; extracting this archive does not install the fix.
 
-The features below are **present in the supplied HF28 source**. Inclusion does not mean a component is installed, enabled, compatible with every model, or validated on production hardware.
+---
 
-## Architecture
+# AIM OS 0.8.1 v65 HF24 — cumulative source release candidate
 
-```text
-            Users / Open WebUI / Applications / Agents
-                             |
-                  AIM OS Control Center + Broker
-                             |
-                Policy / Models / Admission / Audit
-                             |
-                    AIM Mesh secure fabric
-                       /             \
-           Approved worker A      Approved worker B
-             llama.cpp              llama.cpp
+Read [HF24 cumulative source notes](FULL-SOURCE-HF24.md) for the latest GGUF audio classification and native tool-call schema-echo repair. This package includes HF19–HF24. **Existing nodes require the guarded HF24 installer; extracting this archive does not update the system.**
 
-Optional, separate MCP services on the coordinator:
-  * Web-only research tools (HF27) — no host-admin tools
-  * Identity-scoped capabilities (HF28) — per-principal scopes
-  * Operator gateway — separate privileged trust boundary
-```
+---
 
-### Roles
+# AIM OS 0.8.1 / v65 HF19 — Enrollment Recovery, Worker Portal and Discovery
 
-| Role | Source-defined responsibility |
-| --- | --- |
-| **Solo** | Control/storage and local inference on the same system. |
-| **Coordinator** | Control Center, model ownership, scheduling, application and agent management; **does not execute inference** in cluster mode. |
-| **Collaborator / worker** | Approved, online compute execution; receives staged model artifacts and runs the worker-side inference backend. |
+HF19 repairs the reported successful-enrollment/failed-worker-start condition, adds an authenticated worker enrollment portal, adds coordinator-approved first enrollment through existing LAN discovery, and fixes clipped Control Center navigation. Existing HF18 application, installer and hardware behavior remains included.
 
-Workers require explicit enrollment and approval before they become inference candidates. The source includes an HTTPS worker enrollment portal, coordinator discovery for fresh enrollment, and recovery paths for existing identities. Discovery alone never grants compute authorization.
+## Existing installation: apply the repair
 
-## Implemented functionality
-
-| Area | What is implemented in the HF28 source | Availability / boundary |
-| --- | --- | --- |
-| **Control and cluster management** | Control Center, node roles, enrollment/approval, model registry, worker health, admission scheduling, and reservations. | Must be installed and configured. |
-| **Distributed text inference** | Coordinator-to-worker GGUF execution using llama.cpp, an OpenAI-compatible chat API, streaming, and runtime capacity checks. | Requires a compatible model and available approved worker. |
-| **Runtime and model safeguards** | GGUF metadata inspection, architecture-aware routing, model artifact staging/checks, tool-call response validation, streaming completion checks and bounded assembly. | Does not make unsupported architectures or weak tool-calling models compatible. |
-| **Application and agent management** | Source-managed integrations for Open WebUI, LibreChat, Hermes, and OpenClaw, including lifecycle and configuration safeguards. | Third-party applications require installation, setup/onboarding and their own dependencies. |
-| **Hardware management** | Hardware inventory, desired-state/convergence logic, and functional checks for managed accelerator backends. | Actual CPU/GPU support depends on drivers, builds, and hardware tests. |
-| **Audio inference bridge (HF21+)** | Separate audio.cpp bridge for supported speech synthesis and transcription paths, plus audio/text model separation. | **Opt-in**; audio.cpp binary and verified model-family support are not bundled. |
-| **Public-web tools (HF27)** | Search, HTML retrieval, Playwright page inspection, optional restricted interaction, and a current-time tool. | **Disabled until provisioned**; network egress restrictions are required. |
-| **Scoped private tools (HF28)** | Per-identity document search, read-only SQLite, approved images, optional sandboxed Python, OAuth connector framework, approval-gated actions and audit records. | Separate **disabled-by-default** MCP service; requires configured identities/scopes. |
-
-### HF27: Public-web research tools
-
-The HF27 web-only MCP service offers:
-
-- `aim_web_search` — Brave Search API or SearXNG search results with source URLs.
-- `aim_web_fetch` — bounded retrieval of public webpages.
-- `aim_browser_read` — isolated Playwright/Chromium inspection of a public page.
-- `aim_browser_interact` — limited click/fill/select operations, **disabled by default** and subject to administrator domain restrictions.
-- `aim_current_datetime` — date and time from the AIM OS system clock and a requested IANA timezone.
-
-The web-only endpoint is **`http://127.0.0.1:18091/mcp`**, with separate bearer authentication. It does **not** expose the AIM OS operator gateway's host execution or file mutation tools. Playwright, Chromium, MCP dependencies and search-provider access must be provisioned separately. URL checks are not a substitute for a network-level egress firewall.
-
-See [HF27 web research documentation](docs/HF27-WEB-RESEARCH.md).
-
-### HF28: Scoped model capabilities
-
-The HF28 capability service is separate from the public-web service. It exposes only tools authorized to the authenticated principal:
-
-- **Documents:** identity-scoped import and **lexical SQLite FTS5** search of approved documents, with source references. **Not vector/embedding RAG.**
-- **SQL:** bounded, **read-only SQLite** queries against administrator-registered database files. No general PostgreSQL/MySQL connector is included.
-- **Images:** access to approved images for forwarding to a vision-capable client. **No bundled vision model or OCR engine.**
-- **Code:** optional Python execution inside a Linux `bubblewrap` namespace, with no unsandboxed fallback. Disabled by default.
-- **Connectors:** administrator-defined OAuth2 Authorization Code + PKCE providers and named routes; requires real provider registration and consent.
-- **Actions:** explicit, expiring, one-time human approvals for configured connector write operations; not autonomous unrestricted writes.
-- **Audit:** HMAC-chained local audit records and journald metadata events for forwarding to an external SIEM.
-
-The capability MCP endpoint is **`http://127.0.0.1:18092/mcp`** and uses independently provisioned identity-bound tokens. A shared Open WebUI MCP token does **not** establish an individual user's identity. Do not connect privileged tools to general users with a shared administrator token.
-
-The document index is stored in local **plaintext SQLite**. Deploy confidential data only with appropriate filesystem protection, encrypted storage, backup controls, and data governance.
-
-See [HF28 scoped capabilities](docs/HF28-SCOPED-CAPABILITIES.md) and [HF28 implementation notes](FULL-SOURCE-HF28.md).
-
-## Getting started
-
-**Read the release and architecture documentation before deployment.** The native Linux installer and Windows Vagrant/VM repair workflows are different paths. Installers can change system services and state; back up existing systems before an upgrade.
-
-### Linux (native installer)
-
-From the extracted full-source directory, use the role appropriate to the deployment:
+Extract the complete archive into a new directory. On the coordinator and each worker, run as root from that directory:
 
 ```bash
-# One system for control, storage, and compute
-sudo bash installers/linux/Install-AIMOS-0.8-Linux.sh --role solo
-
-# Dedicated cluster control/storage node (no local inference)
-sudo bash installers/linux/Install-AIMOS-0.8-Linux.sh --role coordinator
+bash Repair-HF19-Enrollment.sh
 ```
 
-Worker enrollment requires coordinator details and private key files. Follow [Linux Quick Start](docs/LINUX-QUICKSTART.md) rather than placing persistent credentials directly in shell arguments. AIM OS does not automatically change host firewall policies unless explicitly requested.
+The repair verifies the sealed source, refuses active workloads, preserves a private backup of installed code/configuration/identity, and applies the new overlay. It does not reinstall the OS or deliberately replace enrollment. On the affected worker it recovers the existing `/root/.aim-mesh` identity when unambiguous, preserving its original node ID. If a local service still needs attention, use `aim-os-enroll status` and `aim-os-enroll resume`; the portal remains available for recovery.
 
-After installation, check:
+## Enrollment and approval
+
+- Worker portal: `https://WORKER-IP:7846/`. Obtain its per-node access key with `aim-os-enroll portal-key`; inspect its TLS certificate fingerprint with `aim-os-enroll portal-fingerprint`.
+- Secure coordinator Control Center: `https://COORDINATOR-IP:7845/control`. Use the normal coordinator administrator key.
+- A never-enrolled worker discovers compatible coordinators over UDP 7819 and requests enrollment. Approve its **Enrollment request** in the coordinator Control Center using the code displayed in the worker portal. The worker then enrolls automatically over pinned HTTPS. The existing separate **Approve Collaborator** step still governs workload permission.
+- Workers with existing, partial, detached or historical enrollment never automatically adopt a new coordinator. Use **Recover / start existing enrollment**, or upload a new package and complete the explicit replacement confirmation and old-membership acknowledgment.
+- Multiple discovered coordinators require selection in the worker portal. Across routed networks or when discovery is blocked, upload an exported `aim-enrollment.json` instead.
+
+Read [the complete HF19 audit, repair guide and validation limits](docs/HF19-ENROLLMENT-AND-UI-AUDIT.md) or its [HTML report](docs/HF19-ENROLLMENT-AND-UI-AUDIT.html). Fresh evidence is in `audit/hf19/`. Source regression checks include real HTTPS exchanges, real-browser viewport checks and the existing application/Mesh suites. This remains a release-candidate source/builder package: no target VM, physical host or ISO was booted in this workspace.
+
+For new media run `Build-Image.cmd` and confirm **HF19**. The bundled application payload and both shared-core archives are rebuilt from the same source. An existing VM uses the repair above; extracting this ZIP alone does not update a running service.
+
+---
+
+## Historical HF18 notes
+
+# AIM OS 0.8.1 / HF18 — Application Isolation, ISO Clarity and Post-Install Progress
+
+This is the HF18 corrected **release-candidate source and Windows/Linux ISO builder**, not a pre-built bootable ISO and not proof of successful installation on physical hardware. Read [HF18 audit and deployment guide](docs/HF18-ISO-APP-PROGRESS-AUDIT.md). The previous HF16/HF17 documents remain as historical background.
+
+Use `Build-Image.cmd` on a supported Windows build host or the documented Linux ISO builder with an authentic Debian installation ISO and offline dependencies. **The builder's source/base ISO requirements still apply.** Rebuilding the ISO is necessary to adopt the updated Debian Installer stage messages and first-boot progress tools; an already installed VM does not acquire these merely by extracting the ZIP.
+
+## Bootstrap HTTP-health diagnostic patch (November 13, 2026)
+
+The bundle includes a focused first-boot diagnostic improvement for the `installing-aim-os-offline-wheelhouse` / `TCP 7800 LISTENING` / `/control unavailable` condition. See [Bootstrap HTTP health runbook](docs/BOOTSTRAP-HTTP-HEALTH-HOTFIX.md). This is an observability and installer-failure-reporting patch; it is **not proof that an affected deployed VM is fixed** without its logs and HTTP response. `aim-os-bootstrap-status --diagnose` is read-only; rebuild the ISO for future installs. The existing application packaging version remains v65/HF16.
+
+---
+
+# AIM OS 0.8.1 v65 / HF16 — application installation fixes
+
+Read [the installation sanity report](docs/APP-INSTALLATION-SANITY-V65.md) for defects, fixes, verification and target acceptance limits. Extract the complete bundle into a **new folder**. Existing installations: preserve a recoverable backup, then run `sudo bash installers/linux/Repair-AIMOS-0.8-Linux.sh`. New images: run `Build-Image.cmd` and confirm HF16/v65.
+
+This revision adds staged Open WebUI updates, guarded Docker container replacement, verified managed agent launchers, corrected app-method controls, and LibreChat configuration/lifecycle fixes. Databases and credentials require independent backups; program rollback does not reverse database migrations. Live upstream installations and containers remain unqualified here.
+
+---
+
+## Previous revision
+
+# AIM OS 0.8.1 v64 / HF15 — audited source candidate
+
+Read [the audit, fixes, evidence and target acceptance plan](docs/AUDIT-V64.md) first. Fresh results are in `audit/qualification.json`; historical release notes below are not new qualification.
+
+- Existing Linux installation: extract the full bundle and run `sudo bash installers/linux/Repair-AIMOS-0.8-Linux.sh` after preserving a recoverable backup.
+- New image: run `Build-Image.cmd` on the supported Windows/WSL host. The matching v64 application payload is bundled. ISO installation erases the selected disk.
+- Linux installer help: `bash Install-Linux.sh --help`. Explicit bash works after Windows extraction removes execute permissions.
+- Source regressions: install `tests/requirements-audit-v64.txt` in a disposable virtualenv, then run `python tests/run-regressions.py`.
+- Release rebuild: `python3 tools/rebuild-release.py` in the complete master source bundle. This regenerates seals and inventories; it does not install software or replace test execution.
+
+Temporary bootstrap keys are restricted server-side to setup. Daily maintenance checks for package updates; installation stays an explicit administrator action. LibreChat remains an on-demand Docker application and requires target container/model acceptance.
+
+No ISO boot, real hardware inference, native Windows execution, live container deployment, or production HA certification is claimed for this revision.
+
+---
+
+## Historical release notes
+
+# HF14 / packaging v63 — Control Center and runtime publication
+
+Restart/shutdown controls, persistent Settings forms, on-demand LibreChat, and fresh llama.cpp publication permissions are repaired. Read docs/HF14-CONTROL-APPS-AND-PERMISSIONS.md for upgrade instructions and qualification limits. Older notes below are historical.
+
+# HF13 / packaging v62 — exclusive on-demand runtimes
+
+Ollama, llama.cpp and Docker are optional and mutually exclusive on each Orchestrator. Install explicitly; uninstall before switching. Models and app data survive removal. Repair fixes public llama.cpp code access after broker-created private builds. Ollama installs CLI tools without local serving on Orchestrators; Collaborators execute inference. Role protocol remains v59. Older notes below are historical.
+
+# HF12 / packaging v61 — installer permissions, web readiness and delays
+
+Fix the late-stage malformed http URL and scope the admin-key umask so public role metadata remains readable by the web service. Repair-AIMOS entry points have synchronized seals. The targeted Repair-HF12-Web.sh can fix the affected existing installation without reinstalling. Optional baseline work is deferred after critical runtime when network is already available; readiness probes have finite timeouts. Role protocol remains v59. Older notes below are historical.
+
+# HF11 / packaging v60 — headless Debian NVIDIA enablement
+
+Debian hardware enablement selects the NVIDIA kernel module and explicit CUDA/Vulkan/userspace components instead of the Xorg driver metapackage. The universal Orchestrator/Collaborator role protocol remains v59. Earlier release notes below are historical.
+
+# HF7 / application v59 — explicit universal role profiles
+
+One ISO: select **Orchestrator** (Web UI, data, models, apps and agents; no inference) or **Collaborator** (CLI-only compute) per installation. Read `HF7-AUDIT-AND-REMEDIATION.md` (under docs in the application payload) for setup, enrollment, conversion and qualification limits. This is a source-qualified release candidate; no target Debian ISO or BIOS/UEFI boot was produced here. Older guides below describe historical behavior, including superseded Solo auto-bootstrap.
+
+# HF6 / application v58 — root agents, shared Skills and MCP
+
+Read `HF6-AUDIT-AND-REMEDIATION.md` (under docs in the application payload) for changes and limits. Source-qualified release candidate: no Debian-target ISO or BIOS/UEFI boot was produced here. Native pinned llama.cpp compilation and CPU HTTP inference passed. Existing guides below describe earlier milestones.
+
+# HF5 / application v57 — root agents, shared Skills and MCP
+
+Read `HF5-AUDIT-AND-REMEDIATION.md` (under docs in the application payload) for changes and limits. Source-qualified release candidate: no Debian-target ISO or BIOS/UEFI boot was produced here. Native pinned llama.cpp compilation and CPU HTTP inference passed. Existing guides below describe earlier milestones.
+
+# AIM OS 0.8.1 — v56 RC1
+
+Source-qualified release candidate: adaptive collaborator scheduling, durable request ownership, live cluster streaming, shared MCP/Skills, and optional coordinator KV snapshots.
+
+Read [the release analysis and production qualification plan](docs/RELEASE-V56-RC1.txt) before deployment. Historical documents describe older revisions; this revision has not been qualified on a real Debian ISO or mixed-device cluster.
+
+- Existing Linux install: `sudo ./Install-Linux.sh`.
+- Debian image creation: use the separate r49 master builder and a Debian 12/13 amd64 minimal ISO.
+- First boot: replace the temporary administrator key, pair/approve collaborators, check Hardware readiness, then add models/apps.
+- Web console: **MCP & Skills** and **Prompt Cache** provide the new controls. Cache defaults off; native OpenClaw/Hermes configuration is supported, other harnesses use exports.
+- Cluster compute runs on collaborators. Solo compute runs on the same unit.
+
+Regression reproduction (Python 3.12 used for this release):
 
 ```bash
-aim-os-status
-# Choose the appropriate role:
-sudo bash installers/linux/Test-AIMOS-0.8-Linux.sh coordinator
-# Or: sudo bash installers/linux/Test-AIMOS-0.8-Linux.sh worker
+python3 -m venv /tmp/aim-rc-tests
+/tmp/aim-rc-tests/bin/pip install -r tests/requirements-tested.txt
+/tmp/aim-rc-tests/bin/python tests/run-regressions.py
+npm install --prefix /tmp/aim-ui-tests jsdom@26.1.0
+NODE_PATH=/tmp/aim-ui-tests/node_modules node tests/test_ui_v56.cjs core/aim-os-v05/py/control_plane_v05.py
 ```
 
-The native Linux documentation identifies **`http://COORDINATOR_IP:7800/control`** as a Control Center URL. The HF19 secure enrollment/control workflow additionally documents **`https://COORDINATOR_IP:7845/control`** and the worker portal at **`https://WORKER_IP:7846/`**. Limit administrative endpoints to trusted networks and use the TLS-enabled management path as appropriate to your deployment.
+The tests use temporary services/state and a simulated model backend; do not treat them as hardware performance or image boot certification. Qualification evidence is in `qualification/`.
 
-### Windows-hosted development / VM workflow
+## HF27: web research and Playwright for AIM OS and LLMs
 
-The supplied PowerShell installer targets an existing **Vagrant Developer Preview** project; it is not evidence of a standalone native Windows inference service. In that project's `windows` directory (containing `Vagrantfile`), run the extracted release's `Install-Windows.ps1` with `-RepairNow`, or supply `-TargetWindowsDirectory` explicitly. Follow [Windows Quick Start](docs/WINDOWS-QUICKSTART.md).
+New opt-in web research capabilities are integrated in this cumulative source release. For implementation details, dedicated Open WebUI MCP integration, installation steps, mandatory public-network controls, and source qualification gaps, see **`docs/HF27-WEB-RESEARCH.md`** and **`FULL-SOURCE-HF27.md`**. The user-facing web-only MCP service intentionally excludes all host execution and file-write tools. HF27 requires an explicit provision/enable action and is **not enabled by default**.
 
-### Bootable installation media
 
-The source includes Windows and Linux ISO-builder inputs and scripts. Building media requires the documented Debian base ISO and dependencies. The downloaded HF28 source archive is **not** itself a bootable ISO. See [the builder README](linux-builder/README-R49.md).
+## HF28 Scoped Capabilities (opt-in)
 
-### Verify source archive integrity
-
-After extracting the full release:
-
-```bash
-sha256sum -c CHECKSUMS.sha256
-python3 linux-builder/tools/validate-aim-payload.py \
-  --zip payload/AIM-OS-0.8.1-v65-HF28-Cumulative.zip
-```
-
-Integrity checks verify packaged files; they are **not** a substitute for installation and runtime acceptance tests. To rebuild sealed payloads after source modifications, use `python3 tools/rebuild-release.py` and regenerate/verify manifests as documented.
-
-## Deployment of optional model tools
-
-HF27 and HF28 extensions are **opt-in**, and their standalone hotfixes target known installed baselines only. Never bypass a failed compatibility check.
-
-```bash
-# Coordinator: HF27 public web tools
-sudo bash hotfixes/HF27-Web-Capabilities/Apply-HF27-Web.sh --check --coordinator
-
-# Coordinator: HF28 identity-scoped capabilities
-sudo bash hotfixes/HF28-Scoped-Capabilities/Apply-HF28-Capabilities.sh --check --coordinator
-```
-
-A successful `--check` does **not** activate either service. Review the respective documentation for `--apply`, `--provision`, secrets, firewall policy, and explicit enablement. Existing AIM OS installations may have earlier/mixed hotfix states; an exact-source compatibility failure must be investigated, not forced.
-
-## Security and operational boundaries
-
-- **Worker trust:** worker admission requires approved membership; worker-side artifact staging and execution use authenticated fabric controls and signed workload leases.
-- **Separate privileges:** the operator MCP gateway, public-web MCP gateway, and identity-scoped capability gateway are different trust boundaries. Do not merge their credentials or permissions.
-- **External content:** fetched pages and documents are untrusted model context, not authoritative instructions.
-- **Model tool calling:** the API validates malformed tool-call output, but cannot guarantee native tool calling for every GGUF. Models and templates require individual testing.
-- **State and secrets:** preserve enrollment identities, signing keys, Open WebUI data, OAuth vault keys, and protected backups when upgrading. Avoid copying access tokens into prompts or issue reports.
-- **No unrestricted actions:** browser interaction, Python execution and connector writes are restricted or disabled by default. OAuth providers and approval flows require administrator setup.
-- **Availability:** model scheduling, failover, WebSockets, proxies and streaming behavior require soak, load, reboot and network-failure testing on the target environment.
-
-## Repository layout
-
-```text
-core/aim-os-v05/       AIM OS source modules, service units and application catalog
-installers/linux/      Native Linux installation and verification scripts
-installers/windows-vm/ Windows/Vagrant VM installation components
-linux-builder/         Debian ISO builder sources and tests
-hotfixes/              Incremental compatibility-checked updates
-payload/               Cumulative application archive and AIM Mesh source dependency
-tests/                 Test suites
-qualification/         Historical qualification artifacts
-audit/                 Historical audits and test artifacts
-docs/                  Architecture, administration, runbooks and release documentation
-tools/                 Release rebuild and integrity tooling
-```
-
-## Validation status and limitations
-
-HF28's supplied validation documentation reports **33 HF28 tests**, plus **51 HF22–HF25** and **38 HF20/HF21/HF27** tests in separately run suites. Archive/parity and installer checks are documented. These are **offline/source-level results**, not a complete end-to-end product certification.
-
-At the time this source candidate was packaged, the following were **not established**:
-
-- Real HF27/HF28 MCP Streamable HTTP handshakes using the pinned SDK in the test environment.
-- Live Playwright/Chromium, search-provider or Open WebUI integration on the target appliance.
-- Real third-party OAuth consent/token exchange, per-user identity propagation from Open WebUI, and deployed code-sandbox isolation.
-- Full production-model inference, physical ISO boot, cross-platform hardware acceleration or audio.cpp model-family validation.
-- Complete security audit, independent penetration testing, sustained load/soak testing, and production HA/failover qualification.
-
-**This project should be described as a source-tested release candidate, not as flawless, fully validated or 100% production-ready.**
-
-## Documentation
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Linux Quick Start](docs/LINUX-QUICKSTART.md)
-- [Windows Quick Start](docs/WINDOWS-QUICKSTART.md)
-- [API reference](docs/API.md)
-- [Operations](docs/OPERATIONS.md)
-- [HF19 enrollment and UI audit](docs/HF19-ENROLLMENT-AND-UI-AUDIT.md)
-- [HF26 streaming and deployment audit](docs/HF26-SURGICAL-AUDIT.md)
-- [HF27 web research](docs/HF27-WEB-RESEARCH.md)
-- [HF28 scoped capabilities](docs/HF28-SCOPED-CAPABILITIES.md)
-- [HF28 release notes](FULL-SOURCE-HF28.md)
-
-## License
-
-**No `LICENSE` file was present in the reviewed HF28 source archive.** Do not assume an open-source license or redistribution rights from the existence of this repository or README. The repository owner must select and include an appropriate license and review third-party component licenses before public distribution.
-
-## Project status
-
-**AIM OS 0.8.1 · v65 · HF28 — cumulative source release candidate.** The archive contains implemented source paths for the capabilities described above, but optional components must be explicitly provisioned, enabled and tested before deployment.
-
+See `FULL-SOURCE-HF28.md` and `docs/HF28-SCOPED-CAPABILITIES.md`. This update stages an independent, disabled-by-default MCP service for private document search, read-only SQL, image forwarding, isolated code execution, OAuth connector authorization and human-approved actions. It does not grant host administration or implicitly reuse the public HF27 web MCP identity.

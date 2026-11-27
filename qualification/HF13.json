@@ -1,0 +1,14 @@
+{
+  "release": "r49 RC1 HF13 / application v62",
+  "application_tests": 265,
+  "builder_suites": 14,
+  "ui_checks": 35,
+  "local_coordinator_http": "PASS",
+  "runtime_lifecycle_cases": 34,
+  "installed_default": "none",
+  "runtime_choice": "exclusive on demand",
+  "public_native_build_repair": "PASS",
+  "iso_build": "NOT_EXECUTED",
+  "target_systemd_boot": "NOT_EXECUTED",
+  "status": "source-qualified release candidate"
+}

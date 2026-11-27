@@ -1,0 +1,53 @@
+{
+  "app_installation_pre_fix_failures": 19,
+  "app_installation_tests": 44,
+  "baseline": {
+    "failed": 19,
+    "new_failure_reproductions": 19,
+    "passed": 269,
+    "skipped": 1
+  },
+  "builder_selftest": "PASS",
+  "builder_suites": 14,
+  "canonical_coordinator_asgi_routes": "PASS; no background daemon lifecycle",
+  "date": "2026-11-12",
+  "dom_assertions": 78,
+  "dom_suites": 6,
+  "fresh_powershell_runtime": "NOT_EXECUTED",
+  "full_iso_build": "NOT_EXECUTED",
+  "live_app_installations": "NOT_EXECUTED",
+  "live_librechat_deployment": "NOT_EXECUTED",
+  "native_llama_compile": "NOT_EXECUTED",
+  "notes": [
+    "Historical HF14 qualification is preserved separately",
+    "Existing framework deprecation warnings remain",
+    "Pyflakes reports unused imports/locals; no undefined-name findings",
+    "Checksum inventories are generated after evidence packaging"
+  ],
+  "physical_gpu": "NOT_EXECUTED",
+  "power_loss_testing": "NOT_EXECUTED",
+  "production_ready": false,
+  "python_tests": {
+    "additional_subtests_passed": 2,
+    "failed": 0,
+    "passed": 377,
+    "skip_reason": "pwsh unavailable for WSL process emulation",
+    "skipped": 1,
+    "warnings": 27
+  },
+  "release": "r49 RC1 HF16 / application v65",
+  "root_fixtures": "Private ownership and root CLI/repair gates emulated; actual production UID checks remain intact",
+  "shared_core_members": 46,
+  "source_report": "docs/APP-INSTALLATION-SANITY-V65.md",
+  "source_syntax": {
+    "counts": {
+      "javascript": 7,
+      "python": 81,
+      "shell": 35
+    },
+    "errors": [],
+    "powershell": "NOT_EXECUTED; portable wrapper contracts run"
+  },
+  "status": "source-qualified-release-candidate",
+  "target_systemd_boot": "NOT_EXECUTED"
+}

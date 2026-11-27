@@ -1,0 +1,13 @@
+[Unit]
+Description=AIM OS Wi-Fi association helper
+After=systemd-udev-settle.service
+Wants=systemd-udev-settle.service
+Before=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/aim-os-wifi-autostart
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,676 @@
+{
+  "python": [
+    {
+      "file": "core/aim-os-v05/patch-aim-mesh-v05.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/patches/patch-enrollment-http-v8.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/enrollment_setup_hf19.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/worker_cache_v59.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/commercial_fabric_v08.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/agent_runner_v57.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/central_services_v05.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/streaming_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/remote_tools_v59.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/privileged_client_v14.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/hardware_converger_v41.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/role_api_v59.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/adaptive_fabric_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/host_tools_v57.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/enrollment_v59.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/access_policy_v57.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/cache_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/role_policy_v59.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/librechat_v63.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/worker_portal_hf19.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/runtime_policy_v62.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/control_plane_v05.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/bootstrap_guard_v64.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/node_control_v05.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/extensions_helper_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/ha_supervisor_v08.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/enrollment_discovery_hf19.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/model_store_v59.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/mcp_gateway_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/cluster_fabric_v06.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/agent_state_v58.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/secure_tunnel_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/extensions_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/worker_safety_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/system_power_v63.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/distributed_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/py/agent_backup_v58.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_audit_v64.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_control_apps_v63.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_integration_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_worker_portal_ui_hf19.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_payload_parity_v64.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_app_sanity_v65.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_leases_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_web_startup_v61.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/run-regressions.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_tunnel_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_runtime_lifecycle_v62.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_v58.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_coordinator_smoke_v64.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_windows_enrollment_hf19.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_hf18_progress_and_app_isolation.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_windows_dependency_map.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_gateway_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_hardware_headless_v60.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_bootstrap_status_hf17.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_wsl_process.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_worker_portal_hf19.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_agent_discovery_permissions_v66.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_v56.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_discovery_enrollment_hf19.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_enrollment_hf19.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_v57.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_ui_layout_hf19.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_v59.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tools/rebuild-release.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-runtime-origin.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-slim-repo.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-headless-policy.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/build_storage.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/validate-aim-payload.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-validate-aim-payload.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-build-dependencies.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-installer-startup.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-check-aim-installer-prereqs.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-role-selection.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-publish-iso.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/allocate-chroot-workdir.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/check-aim-installer-prereqs.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/headless_policy.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/verify-runtime-loader.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-target-chroot-preflight.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-build-runtime-bundle.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/download_slim_packages.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-allocate-chroot-workdir.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-build-storage.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/publish-iso.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/test-verifier-roles.py",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/bin/aim-os-node-helper-v05",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/bin/aim-os-privileged-broker-v14",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/bin/aim-os-role-check",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/bin/aim-os-role",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/bin/aim-os-agent",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "tests/test_hf19_enrollment_integration.py",
+      "ok": true,
+      "error": ""
+    }
+  ],
+  "shell": [
+    {
+      "file": "Install-Linux.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "Install-Witness-Linux.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "Repair-HF12-Web.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "Repair-HF19-Enrollment.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "installers/linux/Install-AIMOS-0.8-Linux.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "installers/linux/Repair-AIMOS-0.8-Linux.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "installers/linux/Rollback-AIMOS-0.8-Linux.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "installers/linux/Test-AIMOS-0.8-Linux.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "installers/windows-vm/provision-windows-vm.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "installers/windows-vm/selftest-security-v8.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "installers/windows-vm/verify-aim-os-v08.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "installers/windows-vm/verify-worker-v08.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/build-aimos-iso.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/build-image.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/install-build-deps.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/installer/aim-os-bootstrap-status.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/installer/aim-os-firstboot.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/installer/aim-os-network-repair.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/installer/aim-os-setup.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/installer/aim-os-trust-repair.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/installer/aim-os-update.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/installer/aim-os-wifi-autostart.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/installer/aim-os-zram.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/installer/install-slim-base.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/installer/late.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/installer/partman-early.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/installer/preseed-early.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/installer/select-role.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/selftest-builder.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/build-aim-wheelhouse.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/build-runtime-bundle.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/build-slim-repo.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/fetch-debian.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/tools/verify-target-chroot.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "linux-builder/verify-iso.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "repairs/Repair-AIMOS-HF12-Web.sh",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/bin/aim-os-key",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/bin/aim-os-root-welcome",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/bin/aim-os-status",
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "core/aim-os-v05/bin/aim-os-enroll",
+      "ok": true,
+      "error": ""
+    }
+  ]
+}

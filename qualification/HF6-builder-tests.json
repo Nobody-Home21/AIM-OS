@@ -1,0 +1,37 @@
+[
+  {
+    "file": "test-allocate-chroot-workdir.py",
+    "returncode": 0,
+    "output": "test_defaults_prefer_native_linux_state_not_windows_or_tmp (__main__.ChrootWorkdirAllocationTests.test_defaults_prefer_native_linux_state_not_windows_or_tmp) ... ok\ntest_failed_explicit_candidate_is_not_silently_replaced (__main__.ChrootWorkdirAllocationTests.test_failed_explicit_candidate_is_not_silently_replaced) ... ok\ntest_fake_regular_file_device_rejected (__main__.ChrootWorkdirAllocationTests.test_fake_regular_file_device_rejected) ... ok\ntest_mknod_success_but_open_denied_is_not_treated_as_valid (__main__.ChrootWorkdirAllocationTests.test_mknod_success_but_open_denied_is_not_treated_as_valid) ... ok\ntest_nodev_mount_flag_fails_before_mknod (__main__.ChrootWorkdirAllocationTests.test_nodev_mount_flag_fails_before_mknod) ... ok\ntest_noexec_mount_flag_fails_before_mknod (__main__.ChrootWorkdirAllocationTests.test_noexec_mount_flag_fails_before_mknod) ... ok\ntest_rejects_nodev_candidate_and_uses_verified_alternative (__main__.ChrootWorkdirAllocationTests.test_rejects_nodev_candidate_and_uses_verified_alternative) ... ok\ntest_symlink_candidate_rejected_and_never_modified (__main__.ChrootWorkdirAllocationTests.test_symlink_candidate_rejected_and_never_modified) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.003s\n\nOK\n"
+  },
+  {
+    "file": "test-build-runtime-bundle.py",
+    "returncode": 0,
+    "output": "test_bootstrap_error_not_reported_as_cmake (__main__.RuntimeBundleTest.test_bootstrap_error_not_reported_as_cmake) ... ok\ntest_compile_error_survives_chroot_cleanup (__main__.RuntimeBundleTest.test_compile_error_survives_chroot_cleanup) ... ok\ntest_configure_error_survives_chroot_cleanup (__main__.RuntimeBundleTest.test_configure_error_survives_chroot_cleanup) ... ok\ntest_preflight_error_has_specific_stage_and_never_starts_cmake (__main__.RuntimeBundleTest.test_preflight_error_has_specific_stage_and_never_starts_cmake) ... ok\ntest_success_preserves_pinned_cpu_contract_and_hashes (__main__.RuntimeBundleTest.test_success_preserves_pinned_cpu_contract_and_hashes) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.693s\n\nOK\n"
+  },
+  {
+    "file": "test-check-aim-installer-prereqs.py",
+    "returncode": 0,
+    "output": "AIM installer prerequisite checker regression tests passed\n"
+  },
+  {
+    "file": "test-publish-iso.py",
+    "returncode": 0,
+    "output": "test_incomplete_stage_keeps_old_iso (__main__.PublicationTest.test_incomplete_stage_keeps_old_iso) ... ok\ntest_rename_failure_restores_entire_previous_bundle (__main__.PublicationTest.test_rename_failure_restores_entire_previous_bundle) ... ok\ntest_success_commits_last_manifest_and_rewrites_path (__main__.PublicationTest.test_success_commits_last_manifest_and_rewrites_path) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.002s\n\nOK\n"
+  },
+  {
+    "file": "test-target-chroot-preflight.py",
+    "returncode": 0,
+    "output": "test_invalid_input_never_modifies_host_root (__main__.TargetChrootPreflightTest.test_invalid_input_never_modifies_host_root) ... ok\ntest_mknod_refusal_reports_correct_next_action (__main__.TargetChrootPreflightTest.test_mknod_refusal_reports_correct_next_action) ... ok\ntest_refuses_symlink_dev_directory (__main__.TargetChrootPreflightTest.test_refuses_symlink_dev_directory) ... ok\ntest_regular_file_null_rejected_without_overwrite (__main__.TargetChrootPreflightTest.test_regular_file_null_rejected_without_overwrite) ... ok\ntest_symlink_null_rejected_before_running_any_chroot_commands (__main__.TargetChrootPreflightTest.test_symlink_null_rejected_before_running_any_chroot_commands) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.013s\n\nOK\n"
+  },
+  {
+    "file": "test-validate-aim-payload.py",
+    "returncode": 0,
+    "output": "AIM payload validator regression tests passed\n"
+  },
+  {
+    "file": "test_windows_dependency_map.py",
+    "returncode": 0,
+    "output": "test_accelerator_profiles_are_additive_caches (__main__.BuilderContract.test_accelerator_profiles_are_additive_caches) ... ok\ntest_embedded_builder_hash_and_wrapper_are_consistent (__main__.BuilderContract.test_embedded_builder_hash_and_wrapper_are_consistent) ... ok\ntest_git_and_every_required_command_mapped (__main__.BuilderContract.test_git_and_every_required_command_mapped) ... ok\ntest_manifest_checksums_derived_from_contents (__main__.BuilderContract.test_manifest_checksums_derived_from_contents) ... ok\ntest_runtime_build_failures_preserve_diagnostic_evidence (__main__.BuilderContract.test_runtime_build_failures_preserve_diagnostic_evidence) ... ok\ntest_target_chroot_device_preflight_is_mandatory_in_both_paths (__main__.BuilderContract.test_target_chroot_device_preflight_is_mandatory_in_both_paths) ... ok\ntest_windows_entrypoints_are_identical (__main__.BuilderContract.test_windows_entrypoints_are_identical) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.018s\n\nOK\n"
+  }
+]

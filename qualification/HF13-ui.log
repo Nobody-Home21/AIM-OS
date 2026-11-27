@@ -1,0 +1,3 @@
+9 runtime UI checks passed: optional defaults, Ollama/llama uninstall controls, conflicts, cleanup access, escaping, global busy state, fresh-node view, management health
+17 UI checks passed: escaped backup/restore receipts, cancellation, backup, verification, restore, archive draft preservation, agent output escaping, task draft preservation, task submission, capability display, escaping, draft/revision, save, drive selection, cache settings, secret clearing, unique IDs
+9 role UI checks passed: role, local-inference policy, escaping, worker identity, independent default, scheduling save, authenticated enrollment download, enrolled approval, daemonless model controls

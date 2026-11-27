@@ -1,0 +1,3 @@
+PASS Build-AIMOS-ISO-Windows.ps1 : 42 required commands mapped to executables.
+PASS Build-AIMOS-ISO-Windows-r49.ps1 : 42 required commands mapped to executables.
+PASS Windows dependency-map regression and PowerShell syntax.

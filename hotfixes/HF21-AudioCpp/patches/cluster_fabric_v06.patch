@@ -1,0 +1,24 @@
+--- cluster_fabric_v06.py
++++ cluster_fabric_v06.py
+@@ -799,8 +799,10 @@
+             if runtime == 'ollama' else
+             'AIM OS attempted legacy Hugging Face cache-path recovery; re-pull the model with an explicit :quant only if its cached artifact is truly missing.'
+         )
+         raise HTTPException(409, f'Model {model} has no readable GGUF artifact in the central {runtime} store. {detail}')
++    from .audio_bridge_v21 import refuse_audio_in_chat
++    refuse_audio_in_chat(file, runtime)
+     st = file.stat()
+     index = _artifact_index()
+     key = str(file)
+     cached = index.get(key) if isinstance(index.get(key), dict) else None
+@@ -1538,8 +1540,10 @@
+     app.state.cluster_v06 = ClusterState()
+     app.state.cluster_v06.bind_mesh_membership(getattr(app.state, 'membership', None))
+     app.state.fabric_v06 = FabricExecutor(app, app.state.cluster_v06)
+     app.state.discovery_v06 = DiscoveryService(app.state.cluster_v06)
++    from .audio_bridge_v21 import install_coordinator_audio
++    install_coordinator_audio(app)
+ 
+ 
+ 
+     @app.get('/aim/v06/unit/pairing-code')

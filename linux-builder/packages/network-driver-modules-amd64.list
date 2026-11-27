@@ -1,0 +1,176 @@
+# AIM OS r23 network driver fallback contract for Debian amd64.
+# Missing modules are ignored at runtime because kernel configurations can change;
+# modalias probing remains authoritative. This list intentionally spans physical,
+# USB, server, cloud, and virtual NIC families commonly encountered on x86-64.
+
+# Intel Ethernet
+e100
+e1000
+e1000e
+igb
+igbvf
+igc
+ixgb
+ixgbe
+ixgbevf
+i40e
+iavf
+ice
+idpf
+fm10k
+
+# Realtek Ethernet / USB Ethernet
+r8169
+r8152
+rtl8150
+8139cp
+8139too
+
+# Broadcom Ethernet
+b44
+tg3
+bnx2
+bnx2x
+bnxt_en
+
+# NVIDIA nForce Ethernet and NVIDIA/Mellanox ConnectX
+forcedeth
+mlx4_core
+mlx4_en
+mlx5_core
+
+# QLogic / Marvell / Aquantia / server adapters
+qlcnic
+qede
+qed
+sky2
+skge
+atlantic
+
+# Cavium / Netronome / Myricom / Chelsio / Solarflare / Emulex
+liquidio
+liquidio_vf
+nfp
+myri10ge
+cxgb
+cxgb3
+cxgb4
+cxgb4vf
+sfc
+sfc_siena
+be2net
+
+# Qualcomm/Atheros wired and Wi-Fi
+alx
+atl1
+atl1c
+atl1e
+ath5k
+ath9k
+ath9k_htc
+ath10k_pci
+ath11k_pci
+ath12k
+
+# Intel Wi-Fi
+iwlwifi
+ipw2100
+ipw2200
+
+# Broadcom/Cypress Wi-Fi
+b43
+b43legacy
+brcmfmac
+brcmsmac
+
+# Realtek Wi-Fi
+rtl8xxxu
+rtl8192ce
+rtl8192cu
+rtl8192de
+rtl8192ee
+rtl8192se
+rtl8723ae
+rtl8723be
+rtl8821ae
+rtw88_core
+rtw88_pci
+rtw88_usb
+rtw89_core
+rtw89_pci
+
+# MediaTek/Ralink Wi-Fi
+rt2800pci
+rt2800usb
+rt2x00lib
+mt7601u
+mt76_usb
+mt76x2u
+mt7915e
+mt7921e
+mt7921u
+mt7925e
+mt7925u
+
+# Marvell/NXP Wi-Fi
+mwifiex_pcie
+mwifiex_usb
+libertas
+libertas_usb
+
+# TI / legacy USB Wi-Fi
+wl12xx
+wl18xx
+carl9170
+zd1211rw
+at76c50x_usb
+
+# ASIX / Aquantia / SMSC / Microchip / common OEM USB Ethernet
+asix
+ax88179_178a
+aqc111
+cdc_ether
+cdc_ncm
+cdc_mbim
+rndis_host
+smsc75xx
+smsc95xx
+lan78xx
+dm9601
+sr9700
+mcs7830
+pegasus
+kaweth
+catc
+
+# Other common x86 Ethernet controllers
+jme
+sis900
+sis190
+via_rhine
+via_velocity
+yellowfin
+sundance
+natsemi
+tulip
+de4x5
+tehuti
+tn40xx
+vxge
+
+# VMware / VirtualBox / KVM / generic hypervisors
+vmxnet3
+virtio_net
+pcnet32
+hv_netvsc
+xen_netfront
+
+# Common cloud virtual NICs
+ena
+gve
+mana
+
+# Offline optional DKMS modules (load only if Hardware Enablement installed them)
+r8125
+r8168
+wl

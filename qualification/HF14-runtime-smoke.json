@@ -1,0 +1,12 @@
+{
+  "production_patcher_used": true,
+  "actual_coordinator_process": true,
+  "http_control": 200,
+  "health": true,
+  "runtime_inventory_http": 200,
+  "librechat_inventory_http": 200,
+  "javascript_syntax": "PASS",
+  "power_unauthenticated": 403,
+  "power_or_docker_action_executed": false,
+  "scope": "local process; no systemd, LAN, ISO boot or live LibreChat deployment"
+}

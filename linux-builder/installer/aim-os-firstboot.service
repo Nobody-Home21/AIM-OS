@@ -1,0 +1,18 @@
+[Unit]
+Description=AIM OS unattended first-boot convergence
+After=local-fs.target aim-os-network-repair.service
+Wants=aim-os-network-repair.service
+ConditionPathExists=!/var/lib/aim-os/iso-bootstrap-v45.complete
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/aim-os-firstboot
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+CPUWeight=20
+IOWeight=20
+TimeoutStartSec=45min
+
+[Install]
+WantedBy=multi-user.target

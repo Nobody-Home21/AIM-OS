@@ -1,0 +1,54 @@
+[
+  {
+    "file": "test-allocate-chroot-workdir.py",
+    "returncode": 0
+  },
+  {
+    "file": "test-build-dependencies.py",
+    "returncode": 0
+  },
+  {
+    "file": "test-build-runtime-bundle.py",
+    "returncode": 0
+  },
+  {
+    "file": "test-build-storage.py",
+    "returncode": 0
+  },
+  {
+    "file": "test-check-aim-installer-prereqs.py",
+    "returncode": 0
+  },
+  {
+    "file": "test-headless-policy.py",
+    "returncode": 0
+  },
+  {
+    "file": "test-publish-iso.py",
+    "returncode": 0
+  },
+  {
+    "file": "test-role-selection.py",
+    "returncode": 0
+  },
+  {
+    "file": "test-runtime-origin.py",
+    "returncode": 0
+  },
+  {
+    "file": "test-slim-repo.py",
+    "returncode": 0
+  },
+  {
+    "file": "test-target-chroot-preflight.py",
+    "returncode": 0
+  },
+  {
+    "file": "test-validate-aim-payload.py",
+    "returncode": 0
+  },
+  {
+    "file": "test-verifier-roles.py",
+    "returncode": 0
+  }
+]

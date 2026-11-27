@@ -1,0 +1,149 @@
+{
+  "checksums_present": true,
+  "checksums_verified": 168,
+  "control_center_port": 7800,
+  "coordinator_conversion_supported": true,
+  "coordinator_eager_llama_runtime": false,
+  "explicit_role_profiles_supported": true,
+  "file_count": 169,
+  "installer_debian_prerequisites": [
+    "python3",
+    "python3-venv",
+    "python3-pip",
+    "curl",
+    "ca-certificates",
+    "unzip",
+    "sudo",
+    "iproute2",
+    "openssl",
+    "util-linux"
+  ],
+  "installer_hard_required_commands": [
+    "curl",
+    "ip",
+    "openssl",
+    "pip3",
+    "python3",
+    "runuser",
+    "setpriv",
+    "sha256sum",
+    "sudo",
+    "tar",
+    "unzip"
+  ],
+  "installer_optional_command_probes": [
+    "dnf",
+    "firewall-cmd",
+    "hostname",
+    "ufw"
+  ],
+  "installer_platform_commands": [
+    "apt-get",
+    "dpkg-query",
+    "systemctl"
+  ],
+  "installer_required_commands": [
+    "apt-get",
+    "curl",
+    "dnf",
+    "dpkg-query",
+    "firewall-cmd",
+    "hostname",
+    "ip",
+    "openssl",
+    "pip3",
+    "python3",
+    "runuser",
+    "setpriv",
+    "sha256sum",
+    "sudo",
+    "systemctl",
+    "tar",
+    "ufw",
+    "unzip"
+  ],
+  "mesh_api_contract": "aim-os-mesh-extension-v05",
+  "mesh_architecture": "commercial-symbiotic-secure-stack-fabric",
+  "mesh_build_id": "aim-mesh-0.15.2-aim-os-0.8.1-sync1",
+  "mesh_capabilities": {
+    "aim_os_managed_install_guard": true,
+    "canonical_artifact_required": true,
+    "device_attestation": true,
+    "exact_version_compatibility_contract": true,
+    "fabric_identity_selftest": true,
+    "fencing": true,
+    "firewall_opt_in": true,
+    "idempotent_package_bootstrap": true,
+    "legacy_private_ca_strict_runtime_compatibility": true,
+    "measured_scheduler": true,
+    "quorum_ha": true,
+    "raw_rpc_network_exposure": false,
+    "rfc5280_key_identifiers": true,
+    "secure_compute_transport_abstraction": true,
+    "service_account_key_validation": true,
+    "signed_ota_verification": true,
+    "stack_plugin_contract": "aim.stack.transport.v1",
+    "state_replication": true,
+    "two_node_witness": true,
+    "workload_recovery": true
+  },
+  "mesh_dependencies": [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "httpx>=0.27",
+    "psutil>=6.0",
+    "pydantic>=2.8",
+    "python-multipart>=0.0.9",
+    "cryptography>=43.0",
+    "pillow>=10.0",
+    "numpy>=1.26",
+    "zeroconf>=0.132",
+    "huggingface_hub>=0.34"
+  ],
+  "mesh_nested_checksums_verified": 114,
+  "mesh_paired_aim_os": "0.8.1",
+  "mesh_payload": "AIM-OS-0.8.1-v59-HF7/installers/linux/payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip",
+  "mesh_payloads": [
+    {
+      "build_id": "aim-mesh-0.15.2-aim-os-0.8.1-sync1",
+      "path": "AIM-OS-0.8.1-v59-HF7/installers/linux/payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip",
+      "sha256": "f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a"
+    },
+    {
+      "build_id": "aim-mesh-0.15.2-aim-os-0.8.1-sync1",
+      "path": "AIM-OS-0.8.1-v59-HF7/installers/windows-vm/payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip",
+      "sha256": "f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a"
+    },
+    {
+      "build_id": "aim-mesh-0.15.2-aim-os-0.8.1-sync1",
+      "path": "AIM-OS-0.8.1-v59-HF7/payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip",
+      "sha256": "f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a"
+    }
+  ],
+  "mesh_pyproject": "AIM-Mesh-v0.15.2-fabric-identity-recovery/pyproject.toml",
+  "mesh_sha256": "f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a",
+  "mesh_version": "0.15.2",
+  "preferred_installer": "AIM-OS-0.8.1-v59-HF7/installers/linux/Install-AIMOS-0.8-Linux.sh",
+  "release_root": "AIM-OS-0.8.1-v59-HF7",
+  "schema": "aim-os-release-preflight-v3",
+  "sealed_shared_cores": {
+    "linux": {
+      "entries": 42,
+      "layout": "aim-os-v05+patches",
+      "path": "AIM-OS-0.8.1-v59-HF7/installers/linux/payload/aim-os-shared-core-v08.tar.gz",
+      "sha256": "03abf0057e74927a98951ee69f23946541a5e607f078afbb4d65578c8a7b794f"
+    },
+    "windows": {
+      "entries": 42,
+      "layout": "aim-os-v05+patches",
+      "path": "AIM-OS-0.8.1-v59-HF7/installers/windows-vm/payload/aim-os-shared-core-v08.zip",
+      "sha256": "3069319c7cf64ebfa74c6328089c5bf2d02635c3f1c3bcc5e01102c42e494e4b"
+    }
+  },
+  "sha256": "04123e9178f0ba15dac7c525b47bc26399d16f1b066b291fa94f08737c8ec60b",
+  "supported_installers": [
+    "AIM-OS-0.8.1-v59-HF7/installers/linux/Install-AIMOS-0.8-Linux.sh",
+    "AIM-OS-0.8.1-v59-HF7/Install-Linux.sh"
+  ],
+  "zip": "/workspace/scratch/9458051192d8/work/AIM-OS-Master-Builder-r49-RC1/payload/AIM-OS-0.8.1-v59-HF7-Universal-Roles.zip"
+}

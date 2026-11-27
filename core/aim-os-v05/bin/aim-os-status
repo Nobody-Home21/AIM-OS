@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -u
+VERSION="0.8.1"; role="unknown"; mode="unknown"; plane="unknown"
+if [[ -r /etc/aim-mesh/aim.env ]]; then
+  env_role="$(awk -F= '$1=="AIM_OS_ROLE"{print substr($0,index($0,"=")+1);exit}' /etc/aim-mesh/aim.env 2>/dev/null)"
+  [[ -n "$env_role" ]] && role="$env_role"
+  mode="$(awk -F= '$1=="AIM_OS_MODE"{print substr($0,index($0,"=")+1);exit}' /etc/aim-mesh/aim.env 2>/dev/null)"
+fi
+if [[ "$role" == unknown ]]; then
+  systemctl is-active --quiet aim-mesh-coordinator.service 2>/dev/null && role="coordinator"
+  systemctl is-active --quiet aim-mesh-agent.service 2>/dev/null && role="worker"
+fi
+[[ "$role" == coordinator ]] && plane="control+storage"
+[[ "$role" == worker ]] && plane="compute"
+[[ "$mode" == solo ]] && plane="control+storage+compute"
+deployment="${AIM_OS_DEPLOYMENT:-}"
+if [[ -z "$deployment" && -r /etc/aim-mesh/aim.env ]]; then deployment="$(awk -F= '$1=="AIM_OS_DEPLOYMENT"{print substr($0,index($0,"=")+1);exit}' /etc/aim-mesh/aim.env 2>/dev/null)"; fi
+printf 'AIM OS %s\nRole: %s\nMode: %s\nPlane: %s\nDeployment: %s\nServices:\n' "$VERSION" "$role" "${mode:-unknown}" "$plane" "${deployment:-linux}"
+for s in aim-mesh-coordinator aim-mesh-agent aim-os-compute-rpc ollama docker; do
+  if systemctl list-unit-files "${s}.service" >/dev/null 2>&1; then printf '%-24s %s\n' "$s" "$(systemctl is-active "${s}.service" 2>/dev/null || true)"; fi
+done
+if [[ "$role" == coordinator ]]; then
+  printf 'Persistent stores:\n  Models: /var/lib/aim-os/models\n  Apps:   /var/lib/aim-os/apps\n'
+fi
+if [[ "$role" == worker ]]; then
+  printf 'Persistent AI state: prohibited\nDisposable cache: /var/cache/aim-os\n'
+fi
+printf 'Network:\n'; ip -br addr 2>/dev/null || true
+if [[ "$role" == coordinator ]]; then printf 'Portal: http://%s:7800/control\n' "$(hostname -I 2>/dev/null | awk '{print $1}')"; fi

@@ -1,0 +1,12 @@
+# Comprehensive wired/server NIC firmware safety set.
+# The corresponding drivers are supplied by Debian's full amd64 kernel package.
+firmware-linux-free
+firmware-misc-nonfree
+firmware-realtek
+firmware-bnx2
+firmware-bnx2x
+firmware-qlogic
+firmware-cavium
+firmware-netxen
+firmware-netronome
+firmware-myricom

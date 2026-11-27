@@ -1,0 +1,129 @@
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 57%]
+........................................................................ [ 76%]
+.............................s........................................ [ 94%]
+....................                                                     [100%]
+=============================== warnings summary ===============================
+../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/testclient.py:53
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/starlette/testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+test_coordinator_smoke_v64.py::test_full_coordinator_routes_and_temporary_key_boundary
+  /tmp/aim-regressions-hzpdj_4r/runtime/aim_mesh/coordinator.py:107: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+test_coordinator_smoke_v64.py::test_full_coordinator_routes_and_temporary_key_boundary
+test_coordinator_smoke_v64.py::test_full_coordinator_routes_and_temporary_key_boundary
+test_coordinator_smoke_v64.py::test_full_coordinator_routes_and_temporary_key_boundary
+test_integration_v56.py::test_worker_prepare_chat_preserves_agent_contract
+test_integration_v56.py::test_stream_rejects_wrong_bound_model_and_cleans_up
+test_leases_v56.py::test_tunnel_mutations_are_owned_and_legacy_routes_cannot_bypass
+test_v56.py::test_durable_worker_ownership_stale_release_and_warm
+test_v59.py::test_worker_embeddings_use_only_reserved_worker_backend
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/applications.py:4681: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+test_coordinator_smoke_v64.py::test_full_coordinator_routes_and_temporary_key_boundary
+  /tmp/aim-regressions-hzpdj_4r/runtime/aim_mesh/coordinator.py:117: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+test_coordinator_smoke_v64.py::test_full_coordinator_routes_and_temporary_key_boundary
+  /tmp/aim-regressions-hzpdj_4r/runtime/aim_mesh/cluster_fabric_v06.py:1934: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('startup')
+
+test_coordinator_smoke_v64.py::test_full_coordinator_routes_and_temporary_key_boundary
+  /tmp/aim-regressions-hzpdj_4r/runtime/aim_mesh/cluster_fabric_v06.py:1963: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('shutdown')
+
+test_coordinator_smoke_v64.py::test_full_coordinator_routes_and_temporary_key_boundary
+  /tmp/aim-regressions-hzpdj_4r/runtime/aim_mesh/commercial_fabric_v08.py:193: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('startup')
+
+test_coordinator_smoke_v64.py::test_full_coordinator_routes_and_temporary_key_boundary
+  /tmp/aim-regressions-hzpdj_4r/runtime/aim_mesh/commercial_fabric_v08.py:195: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('shutdown')
+
+test_coordinator_smoke_v64.py::test_full_coordinator_routes_and_temporary_key_boundary
+  /tmp/aim-regressions-hzpdj_4r/runtime/aim_mesh/control_plane_v05.py:2639: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('startup')
+
+test_coordinator_smoke_v64.py::test_full_coordinator_routes_and_temporary_key_boundary
+  /tmp/aim-regressions-hzpdj_4r/runtime/aim_mesh/control_plane_v05.py:2653: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('shutdown')
+
+test_integration_v56.py::test_worker_prepare_chat_preserves_agent_contract
+test_integration_v56.py::test_stream_rejects_wrong_bound_model_and_cleans_up
+test_leases_v56.py::test_tunnel_mutations_are_owned_and_legacy_routes_cannot_bypass
+test_v56.py::test_durable_worker_ownership_stale_release_and_warm
+test_v59.py::test_worker_embeddings_use_only_reserved_worker_backend
+  /tmp/aim-regressions-hzpdj_4r/runtime/aim_mesh/worker_safety_v56.py:98: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('startup')
+
+test_integration_v56.py::test_worker_prepare_chat_preserves_agent_contract
+test_integration_v56.py::test_stream_rejects_wrong_bound_model_and_cleans_up
+test_leases_v56.py::test_tunnel_mutations_are_owned_and_legacy_routes_cannot_bypass
+test_v56.py::test_durable_worker_ownership_stale_release_and_warm
+test_v59.py::test_worker_embeddings_use_only_reserved_worker_backend
+  /tmp/aim-regressions-hzpdj_4r/runtime/aim_mesh/worker_safety_v56.py:122: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('shutdown')
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] IAM-OS/tests/test_wsl_process.py:14: Requires Linux and PowerShell to emulate the native wsl.exe child
+377 passed, 1 skipped, 27 warnings, 2 subtests passed in 27.82s

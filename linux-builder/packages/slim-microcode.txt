@@ -1,0 +1,3 @@
+# Both are carried; late install selects the detected CPU vendor.
+intel-microcode
+amd64-microcode

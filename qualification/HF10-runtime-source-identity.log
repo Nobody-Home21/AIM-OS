@@ -1,0 +1,1 @@
+PASS: HF9 build-runtime-bundle.sh is byte-identical; source pin, portable CPU flags, selected targets and loader repair unchanged.

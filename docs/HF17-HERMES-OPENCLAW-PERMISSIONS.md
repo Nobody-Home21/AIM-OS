@@ -1,0 +1,11 @@
+# AIM OS v0.8.1 — HF17 Hermes/OpenClaw permission-safe installation metadata
+
+**Incident evidence:** Control Center `experience.install · hermes` printed `Installed hermes CLI; existing agent configuration and data were preserved`, then failed with `PermissionError` on `/var/lib/aim-os/agents/.openclaw/openclaw.json`.
+
+**Root cause:** `central_services_v05.interface_agent_status` checked the existence of both agent configuration files using `Path.exists()` under the coordinator identity. On Python 3.13, `PermissionError` on a protected parent directory propagates, so a successful Hermes installation can be reported as failed during an unrelated OpenClaw status check. Separately, agent installation recursively `chown -R`-ed the shared agent home, changing other applications' private-data ownership unnecessarily.
+
+**Fix:** Metadata-only configuration probes return `present`, `missing`, or `unknown` with a safe explanatory `discovery_error`. They never read configuration content or expose secrets. An unknown result does not claim onboarding is complete or required, and does not fail unrelated installations. Individual agent code installs now repair ownership only for that agent's state subtree; top-level shared directory ownership is managed separately. Symlinked agent state roots are rejected rather than recursively traversed. Existing data/configuration is preserved.
+
+**Validation:** 47 Python lifecycle/permission tests passed, including the new permission-denied simulation and the earlier application-focused v65 regressions. A full collected regression suite remains blocked in this environment because the optional `mcp` Python dependency is missing; previous v65 qualification logs are historical and have not been relabeled as this fix's results. Live VM installation/handshake remains to be validated.
+
+**Deployment:** Existing nodes should apply `AIM-OS-Hermes-Install-Live-Repair.zip`, which backs up code, patches only known v65 anchors, restarts the coordinator, validates `/control`, and reverts code on health failure. Fresh builds should use the updated sealed application payload and regenerated checksums, not a loose patched source directory. Neither procedure runs Hermes onboarding: configure it explicitly as `aimagent` before starting the service.

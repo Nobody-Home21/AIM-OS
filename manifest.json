@@ -1,0 +1,2979 @@
+{
+  "aim_mesh_compatibility": {
+    "api_contract": "aim-os-mesh-extension-v05",
+    "architecture": "commercial-symbiotic-secure-stack-fabric",
+    "canonical_filename": "AIM-Mesh-v0.15.2-fabric-identity-recovery.zip",
+    "canonical_sha256": "f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a",
+    "development_override_flag": "--allow-development-mesh-source",
+    "paired_aim_os": "0.8.1",
+    "production_override_policy": "canonical SHA-256 required",
+    "required_capabilities": [
+      "service_account_key_validation",
+      "rfc5280_key_identifiers",
+      "legacy_private_ca_strict_runtime_compatibility",
+      "idempotent_package_bootstrap",
+      "aim_os_managed_install_guard",
+      "exact_version_compatibility_contract",
+      "canonical_artifact_required",
+      "firewall_opt_in"
+    ],
+    "required_embedded_copies": 3,
+    "required_version": "0.15.2",
+    "schema": "aim-os-mesh-compat-v1"
+  },
+  "aim_mesh_version": "0.15.2",
+  "architecture": "commercial-symbiotic-secure-stack-fabric",
+  "compute": {
+    "accelerator_backends": [
+      "cpu",
+      "cuda",
+      "hip",
+      "vulkan",
+      "sycl"
+    ],
+    "accelerator_scheduler_admission": "execution-role plus vendor functional probe plus managed backend artifacts plus managed llama-server --list-devices",
+    "central_gguf_registry_path": "safe-hf-snapshot-lexical-path-with-resolved-containment",
+    "cluster_capacity_local_compute": "excluded; coordinator hardware never contributes Cluster execution capacity",
+    "cluster_context_admission": "runtime-authoritative-auto-fit; coordinator estimates and GGUF context metadata are telemetry only; exact loaded-model chat token count rejects only when no generation token fits",
+    "cluster_coordinator_execution": "disabled-by-policy",
+    "cluster_llama_local_service": "disabled-and-helper-start-restart-rejected",
+    "cluster_model_pull_local_execution": "never-started; authoritative-GGUF-store-only",
+    "cluster_request_telemetry": "coordinator-trace-store-populated-from-secure-worker-fabric-results",
+    "cluster_worker_health_source": "authoritative-current-mtls-fabric-probe; native heartbeat cache is not allowed to override successful live probe",
+    "coordinator_authoritative_data_root": "/var/lib/aim-os",
+    "coordinator_gguf_management_tooling": "required-https-enabled-unified-llama-client; repair-reuses-or-recovers-existing-build-before-rebuild",
+    "coordinator_https_build_validation": "LLAMA_OPENSSL=ON plus upstream CPPHTTPLIB_OPENSSL_SUPPORT compile definition and executable probe; no direct-ldd heuristic",
+    "coordinator_runtime_layout_reuse_policy": "reuse converges actual ldd closure plus $ORIGIN ELF RPATH/RUNPATH before atomic runtime-layout marker; legacy managed absolute paths repaired only when safe",
+    "gguf_staging_validation": "readable-file-plus-GGUF-magic-before-hash-transfer",
+    "hardware_enablement_plane": "v41 offline-first non-blocking maintenance convergence",
+    "hardware_inventory_network_dependency": false,
+    "hardware_network_retry": "completion-relative 180s timer plus <=45s jitter plus PCI/DRM/USB and AIM network-transition hints",
+    "hardware_offline_packs": "signed manifest with host compatibility, complete payload coverage, SHA-256/size verification and explicit package classification",
+    "hardware_reboot_policy": "never automatic; report waiting-reboot",
+    "hardware_remediation_active_compute_policy": "defer disruptive package/runtime changes; never block request/control planes",
+    "legacy_hf_blob_registry_recovery": "offline-exact-blob-to-snapshot-repair",
+    "llama_cli_unified_fallback": "forbidden; dedicated llama-cli required when CLI link is exposed",
+    "llama_cpp_binary_provenance": "coordinator binaries must resolve under /opt/llama.cpp; worker binaries under /opt/aim-os/compute/llama.cpp; presence alone is insufficient without validated runtime-loader closure",
+    "llama_cpp_build_target_policy": "management: llama-app + llama-cli + llama-server + llama-bench; worker: llama-server + ggml-rpc-server",
+    "llama_cpp_low_memory_build_policy": "CPU/RAM-aware parallelism with backend-specific caps; at least one job; 2-4 GiB host reserve",
+    "llama_cpp_rebuild_policy": "unique-staging-build; origin-relative shared-library RUNPATH; validate dependency closure before and after swap; restore prior build/links on post-swap failure",
+    "llama_cpp_runtime_loader_policy": "shared internal libraries use $ORIGIN; ldd closure mandatory; legacy absolute staging RPATH repaired only when unresolved libraries already exist in managed build/bin",
+    "llama_cpp_source_provenance": {
+      "commit": "7e4c0a96880dae4fc4268ad441f8a6446bd5460a",
+      "mutable_master_following": false,
+      "origin": "https://github.com/ggml-org/llama.cpp.git",
+      "release": "b10434"
+    },
+    "measured_scheduling": true,
+    "metrics": [
+      "prompt_tps",
+      "generation_tps",
+      "usable_context",
+      "memory_bandwidth",
+      "fabric_bandwidth",
+      "latency",
+      "power",
+      "temperature",
+      "throttling",
+      "success",
+      "prompt_tokens_consumed",
+      "completion_tokens_generated",
+      "total_tokens",
+      "per_worker_generation_tps",
+      "per_worker_prompt_tps",
+      "active_request_elapsed_seconds"
+    ],
+    "model_catalog_categories": "all, chat, coding, vision, reasoning, roleplay, agentic, embeddings, pentest, uncensored",
+    "model_catalog_runtime_selection": "llama_cpp or ollama; identical fit/category/optimization surface when the selected runtime is installed and ready",
+    "ollama_cluster_execution": "Coordinator pulls/stores Ollama models; local GGUF layer is verified and staged through AIM secure worker execution fabric",
+    "ollama_combined_capacity_policy": "Combined worker capacity is used only through AIM secure sharding eligibility; otherwise recommendations must fit one real execution participant",
+    "optional_telemetry_failure_policy": "does-not-mark-worker-offline",
+    "pentest_category_policy": "explicit offensive-security/infosec metadata classification plus bounded targeted discovery; same hardware-fit and Auto Optimize admission as every other category",
+    "prepare_failure_cleanup": "selected worker stop after every unsuccessful prepare attempt including ambiguous/lost prepare response",
+    "processing_accelerator_policy": "offline inventory and driver-gap remediation; scheduler withheld until certified backend",
+    "qualification": "Physical/runtime validation pending; see qualification/RC1.json",
+    "raw_llama_rpc_service": "disabled-by-default-laboratory-only",
+    "recovery_ledger": true,
+    "runtime_install_readiness_gate": "refreshed inventory must prove installed plus runtime-specific management/service readiness before success",
+    "runtime_install_timeout_policy": "privileged client and broker share a bounded four-hour ceiling with explicit timeout diagnostic",
+    "runtime_source_fetch_retry": "three bounded attempts for pinned llama.cpp clone/release-tag fetch; mutable master forbidden",
+    "safe_retry_boundary": "pre-first-token only",
+    "safe_retry_worker_selection": "exclude exact failed leader once; no membership-position inference or unrelated worker fencing",
+    "scheduler_live_inference_load": true,
+    "secure_transport_abstraction": true,
+    "signed_artifact_size_policy": "positive signed size required; streaming hard bound; exact final size and SHA-256 required",
+    "token_generation_policy": "no AIM OS default generation-token ceiling in Cluster or Solo; llama.cpp n_predict=-1; caller max_tokens is optional and in Cluster is clamped only to exact remaining allocated context",
+    "uncensored_category_policy": "explicit reduced-refusal/safety-tuning metadata classification plus bounded targeted discovery; same hardware-fit and Auto Optimize admission as every other category",
+    "unsafe_rpc_install_policy": "laboratory-only; converges complete managed worker build before enabling RPC service; never replaces shared compute tree with rpc-only build",
+    "worker_activity_request_accounting": "active-inference-separated-from-management-jobs",
+    "worker_compute_build_profile": "target-scoped llama-server + ggml-rpc-server only; no coordinator downloader/CLI/OpenSSL prerequisite",
+    "worker_compute_tls_requirement": "none-at-llama-layer; worker llama-server/RPC remain loopback-only behind AIM Mesh mTLS and signed workload leases",
+    "worker_context_slot_policy": "single llama.cpp slot per serialized worker execution so the request receives the full host-fitted context",
+    "worker_dispatch_membership_state": "authoritative-post-probe",
+    "worker_execution_activation": "on-demand-after-secure-model-staging",
+    "worker_execution_reservation_visibility": "active_execution_reservations included in active_workloads without chat double-count",
+    "worker_execution_service_boot_policy": "disabled at boot; started/reconfigured only by explicit prepare; restart state reset before controlled activation",
+    "worker_execution_slot": "single-owner signed request/model reservation across prepare-to-chat",
+    "worker_execution_state_upgrade_policy": "repair/provision stops and removes stale per-request execution unit plus execution-v06 metadata before backend convergence; cached GGUF artifacts preserved; next signed prepare recreates current capacity-driven policy",
+    "worker_inference_token_telemetry": "persistent-worker-ledger-plus-live-loopback-llama-metrics-sampling-finalized-from-runtime-usage",
+    "worker_liveness_gate": "authenticated-mtls-node-status",
+    "worker_repair_backend_policy": "preserve/recover server+RPC compute binaries only when loader closure is healthy; narrowly repair v25/v26 internal stale RPATH; rebuild when execution artifacts or external dependencies are absent",
+    "worker_token_accounting_scope": "execution-leader-authoritative; secure shard peers assist without duplicate token attribution",
+    "worker_token_telemetry_refresh": "coordinator lightweight authenticated aggregation; Control Center Cluster page 1000ms while visible"
+  },
+  "deployment_targets": {
+    "linux": "Native systemd Solo, Cluster Coordinator, Worker, plus independent Linux quorum witness",
+    "windows": "Windows 10/11 host via Vagrant/VirtualBox Linux Coordinator + Worker lab"
+  },
+  "execution_profile": {
+    "network": "unrestricted",
+    "new_state_ha_replication": false,
+    "profile": "trusted-full-access",
+    "root": "/",
+    "uid": 0
+  },
+  "files": [
+    {
+      "bytes": 3502,
+      "path": "FULL-SOURCE-HF21.md",
+      "sha256": "7119fe2ab579a83c2d769bc42f42f5a918fd58b2e874d92d406bb9b0911f7215"
+    },
+    {
+      "bytes": 1611,
+      "path": "FULL-SOURCE-HF22.md",
+      "sha256": "51bd9eba6fd953d31ad55ff8f73b524c2fbfb03a16fe300a6e39763f79062c48"
+    },
+    {
+      "bytes": 2256,
+      "path": "FULL-SOURCE-HF23.md",
+      "sha256": "75c4e3100defbe9dd2251bd4d082da54dfdc46a8274822523350329f274417de"
+    },
+    {
+      "bytes": 2074,
+      "path": "FULL-SOURCE-HF24.md",
+      "sha256": "da8c343cf04ab25f6bcb1fa38339979efaaa3dcae6d907e9d0230f1051c4af67"
+    },
+    {
+      "bytes": 3270,
+      "path": "FULL-SOURCE-HF25.md",
+      "sha256": "d3bc93e6a8f84af20054b169822f1ee1242448440e64c8bdff9867d515a35178"
+    },
+    {
+      "bytes": 2911,
+      "path": "FULL-SOURCE-HF26-R2.md",
+      "sha256": "063a3077cbaedcbcf39917339646974e5e0a3e4c45ebff5a1082f0649d0c6626"
+    },
+    {
+      "bytes": 3894,
+      "path": "FULL-SOURCE-HF26.md",
+      "sha256": "b0cad46ddc98a362954c57bf69139b1ddb46c0a1d3d3c90ed057dee00da33b85"
+    },
+    {
+      "bytes": 1077,
+      "path": "FULL-SOURCE-HF27.md",
+      "sha256": "18bf5474b1246b95935eee9cacac5b4351aecb243f215c42f5c8278aa0327ae9"
+    },
+    {
+      "bytes": 2825,
+      "path": "FULL-SOURCE-HF28.md",
+      "sha256": "20fee03394d38bc9d81f73c7c54e0f14a05e95e21459dcb94a72587cd7c2f74a"
+    },
+    {
+      "bytes": 2180,
+      "path": "INTEGRATION-MANIFEST-HF21.json",
+      "sha256": "81a48c0a11a97b648e5074a97038fbe49822a687d99171800f42dc06e8070011"
+    },
+    {
+      "bytes": 165,
+      "path": "Install-Linux.sh",
+      "sha256": "3737b6c5751ed1897f3d03c5887a05c33bfd0787518cec44ffea31afadfc8d42"
+    },
+    {
+      "bytes": 1482,
+      "path": "Install-Windows.ps1",
+      "sha256": "9f53cfefba9e51b3faf2bc89dcd56c65be72e60971ce84d81f0a44d199894d93"
+    },
+    {
+      "bytes": 1153,
+      "path": "Install-Witness-Linux.sh",
+      "sha256": "9d295c864ef15d2b4055422975d819253109afd84aa439b328d5261bc44d717e"
+    },
+    {
+      "bytes": 13291,
+      "path": "README.md",
+      "sha256": "1b4060427e37471249d19774a287776c8898257a881f66a5f68908d17c484405"
+    },
+    {
+      "bytes": 3412,
+      "path": "Repair-HF12-Web.sh",
+      "sha256": "5879c0143985077f65cedadacd10e4f2d8aa93af126b7fd2061b5e2239912ea4"
+    },
+    {
+      "bytes": 5764,
+      "path": "Repair-HF19-Enrollment.sh",
+      "sha256": "419809d5dfa59efe91c03428b333c7eb99e7aeb9c9e2bd308d5267f85d999898"
+    },
+    {
+      "bytes": 7168,
+      "path": "audit/application-tests.log",
+      "sha256": "ba1a52094d898073678aa4c2ed7d7cdd292775c21a475805247e729b8ee3a7cd"
+    },
+    {
+      "bytes": 36600,
+      "path": "audit/application-tests.xml",
+      "sha256": "617f999f76d6cdd67724291c78dbb662d435b06d610023aa95fb61b0da7adaf0"
+    },
+    {
+      "bytes": 15830,
+      "path": "audit/apps-v65/app-defects-baseline.log",
+      "sha256": "0ebd92b5750bd9080bc0c91875d16f31d4689b8c2c16a0b909ebe7712dc8ce29"
+    },
+    {
+      "bytes": 16834,
+      "path": "audit/apps-v65/app-defects-baseline.xml",
+      "sha256": "b61d605f6c776573805b2ac8d466a4f25c2f523c9632af105cd2dff26d5fc9e7"
+    },
+    {
+      "bytes": 7248,
+      "path": "audit/apps-v65/application-tests.log",
+      "sha256": "68ccd62661aa1d43d1cf8eaaab14700d3a0d6aeeb7c043e47ab6d49c0f3567ec"
+    },
+    {
+      "bytes": 42210,
+      "path": "audit/apps-v65/application-tests.xml",
+      "sha256": "41da2db0a40ce8a86ed1a483e83b25237dfd7359506fcab14b2a7a64f5f38d24"
+    },
+    {
+      "bytes": 1958,
+      "path": "audit/apps-v65/builder-selftest.log",
+      "sha256": "219ca6e519b374e7bbb7a65e26fdab39f6e83a17e0a873b03af289cb82b0406d"
+    },
+    {
+      "bytes": 11577,
+      "path": "audit/apps-v65/builder-suites.json",
+      "sha256": "2efe832cb07f6ae260e0b5a848e99558dd8b5ff96a70499ecaac06b3cb54df28"
+    },
+    {
+      "bytes": 0,
+      "path": "audit/apps-v65/changed-source-pyflakes.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1566,
+      "path": "audit/apps-v65/dom-suites.json",
+      "sha256": "377488dad83b2900b8e4fba10984e5bb79d8ca8b73d294fbec245e1551a97cce"
+    },
+    {
+      "bytes": 1553,
+      "path": "audit/apps-v65/previous-qualification-v64.json",
+      "sha256": "29d57f6415d4223e3f384cf14baabd6a81b4e58b3c65d345a86d0d1e3bd2b14d"
+    },
+    {
+      "bytes": 1718,
+      "path": "audit/apps-v65/qualification.json",
+      "sha256": "37b3f7ddd6870b3f85ade6c7e7e7d4b1360a51f674e64e61ed29819e321d5ad9"
+    },
+    {
+      "bytes": 85789,
+      "path": "audit/apps-v65/source-changes-from-v64.diff",
+      "sha256": "8c552489da0e455c623b04042e7787353a27e5cc3513a4ba5efbd5fc650de113"
+    },
+    {
+      "bytes": 156,
+      "path": "audit/apps-v65/syntax.json",
+      "sha256": "c2c8560a470e28abe18c937a18cd34fa4ed3e7ed2ec441b70f568f9bd6150b82"
+    },
+    {
+      "bytes": 99,
+      "path": "audit/apps-v65/targeted-app-tests.log",
+      "sha256": "1040f3516d3ade5b0e27249229ff5db9e0d3127b351ddce6e6504ad0a4aa32ba"
+    },
+    {
+      "bytes": 333,
+      "path": "audit/apps-v65/upstream-reference-identities.json",
+      "sha256": "242c4927682822ca3f1118d45a7f8fef3f6a681da1ae72087e463e1485355b75"
+    },
+    {
+      "bytes": 49711,
+      "path": "audit/baseline-tests.log",
+      "sha256": "73834e204def6eef6c7666f58acad00c2e48169a3a04b017234ab909a8f8ee5e"
+    },
+    {
+      "bytes": 77134,
+      "path": "audit/baseline-tests.xml",
+      "sha256": "9c2a820c4049df9314e57bcd0a527b5a1ec83a793832d3f2cf8b3732d1b24ed0"
+    },
+    {
+      "bytes": 1958,
+      "path": "audit/builder-selftest.log",
+      "sha256": "c06881cf187c06b1fcbe0a2d5f73dbbce75ba381175442c9f3382a6e0f309933"
+    },
+    {
+      "bytes": 11577,
+      "path": "audit/builder-suites.json",
+      "sha256": "24efc86e446cad5fecbf63a71f983eaecc6980e3b4b60e7dd8dd3d2e42c7226b"
+    },
+    {
+      "bytes": 1372,
+      "path": "audit/dom-suites.json",
+      "sha256": "2022cb70b59ce5136e815849838de77bae904b5fb70813d6320e9eb9cd03441d"
+    },
+    {
+      "bytes": 622,
+      "path": "audit/environment.json",
+      "sha256": "04eb5a9e51c5d4f0b25d862b8adff5c0c0f35e76e61ced60e0680d9b2b7b432f"
+    },
+    {
+      "bytes": 19694,
+      "path": "audit/failure-reproductions.log",
+      "sha256": "e163be555afe8ab91dcab36cf0599f290527b67ec4d65cf917a72a424c963c47"
+    },
+    {
+      "bytes": 21120,
+      "path": "audit/failure-reproductions.xml",
+      "sha256": "b9580ed8d3d5096d4bc7113e39f9a884673dadbebdf3a5268f123dbe96ef2731"
+    },
+    {
+      "bytes": 7520,
+      "path": "audit/hf19/application-final.log",
+      "sha256": "e349e6500027b5f550be9b794ffc905a2a2ecc333b8812a26b3e3111dd69c2ed"
+    },
+    {
+      "bytes": 62099,
+      "path": "audit/hf19/application-final.xml",
+      "sha256": "18622d3cac6488b8ce49a45a60f680c754082079f2f7a94a0c64358df1024f5d"
+    },
+    {
+      "bytes": 957,
+      "path": "audit/hf19/baseline-pyflakes.log",
+      "sha256": "51f72e1d5ded7f7b96cba7c9614d433f877c19272d50dc3b0371b0056651bc1c"
+    },
+    {
+      "bytes": 7060,
+      "path": "audit/hf19/baseline.log",
+      "sha256": "32c9aee5c806d2f52fc89c1b96197bef0eb7c2fd9a53b1e0b7130b8e3d4003f2"
+    },
+    {
+      "bytes": 44321,
+      "path": "audit/hf19/baseline.xml",
+      "sha256": "5ffa16edc89d4ce5fb547a14abed86b98048753994999d76a42e94759b031afc"
+    },
+    {
+      "bytes": 4051,
+      "path": "audit/hf19/browser-ui-hf19.xml",
+      "sha256": "d976b2ef27791a5100a8a4095bc0fc0101afcb7c898a0c5e85e2cbbf6cfa825d"
+    },
+    {
+      "bytes": 1958,
+      "path": "audit/hf19/builder-selftest.log",
+      "sha256": "b093775db88111cb86dd2675dd2baa570ccd8c1169ecefb41da4fee5cfeeeb66"
+    },
+    {
+      "bytes": 1851,
+      "path": "audit/hf19/builders/results.json",
+      "sha256": "d5d6bf1136bc2d8c15264fb4a6315a2e89a50328bac88374a8aff6b0e97888c4"
+    },
+    {
+      "bytes": 1403,
+      "path": "audit/hf19/builders/test-allocate-chroot-workdir.log",
+      "sha256": "def38dec6265db3426d58497f02302c2781f87f6afb95f511987c785cfc0f4d2"
+    },
+    {
+      "bytes": 726,
+      "path": "audit/hf19/builders/test-build-dependencies.log",
+      "sha256": "4ffcbc9cc69421036cf47f585f0ab562c46ba87f382c1334b2385b3df277448d"
+    },
+    {
+      "bytes": 1230,
+      "path": "audit/hf19/builders/test-build-runtime-bundle.log",
+      "sha256": "602bebc657cfe272056dddfe216da1752eae21ed12bf71588721e2c5c4d48450"
+    },
+    {
+      "bytes": 1761,
+      "path": "audit/hf19/builders/test-build-storage.log",
+      "sha256": "6baa3f09359a099ea648b60e111e85c4cee8c3ec1cda4c2c275eacc848c5a094"
+    },
+    {
+      "bytes": 59,
+      "path": "audit/hf19/builders/test-check-aim-installer-prereqs.log",
+      "sha256": "2bcd76b0ce955d5cd1a86d875fe967fcc62d0bc2bcca28944a1a7faf9852a1cc"
+    },
+    {
+      "bytes": 636,
+      "path": "audit/hf19/builders/test-headless-policy.log",
+      "sha256": "fa2b8d4eeb3b5260ca79ad1fe4d89011b2c3a73952fc3b52375f59b560d60dbd"
+    },
+    {
+      "bytes": 780,
+      "path": "audit/hf19/builders/test-installer-startup.log",
+      "sha256": "e8101eca399a1c60f832d3e241c1ae1f22d26abc5a0c20a795c2ef4c40db2a95"
+    },
+    {
+      "bytes": 482,
+      "path": "audit/hf19/builders/test-publish-iso.log",
+      "sha256": "7eed03d414ad430e6983a80ce6f66daf3a1ca407fa57d0f959ad8649915c2c4a"
+    },
+    {
+      "bytes": 596,
+      "path": "audit/hf19/builders/test-role-selection.log",
+      "sha256": "31bee83aa9fc5e30536a75297e3fc1386e4675edf75b9a6bf142106043b8e11f"
+    },
+    {
+      "bytes": 237,
+      "path": "audit/hf19/builders/test-runtime-origin.log",
+      "sha256": "455553f9f2c299eb2297c567bffcca42971bdc735919fccbc789781b93162c3c"
+    },
+    {
+      "bytes": 866,
+      "path": "audit/hf19/builders/test-slim-repo.log",
+      "sha256": "14a76bd7c5c59a44b40a3e9450fdecc8daff87fd3f5b50c5a5077e87a7c30505"
+    },
+    {
+      "bytes": 794,
+      "path": "audit/hf19/builders/test-target-chroot-preflight.log",
+      "sha256": "2f7c92af45d9afa9a1cb76d27b2a48df47dacef3546a1e3ed22a8c0e303e88ae"
+    },
+    {
+      "bytes": 46,
+      "path": "audit/hf19/builders/test-validate-aim-payload.log",
+      "sha256": "052834daaa1c3811a9c8561295c2ca536da748f492a593640eb0680d565e31d4"
+    },
+    {
+      "bytes": 584,
+      "path": "audit/hf19/builders/test-verifier-roles.log",
+      "sha256": "7cacae7c0ba41ea6c9a553d6a8643fde566a87aa156ec08b11c6c30864287432"
+    },
+    {
+      "bytes": 423,
+      "path": "audit/hf19/canonical-mesh-preserved.json",
+      "sha256": "0833599a24aa2ff1df0d3e2ec59f6ebbc8942975df970784e822d68d5d789370"
+    },
+    {
+      "bytes": 1944,
+      "path": "audit/hf19/control-center-dom-hf19.json",
+      "sha256": "c6d6ea9d5a80a6e3f711994f53c7af85d2b77604cb6fdaf2dfd6becae9da8b75"
+    },
+    {
+      "bytes": 812,
+      "path": "audit/hf19/current-pyflakes.log",
+      "sha256": "4c073850ab13a9c96063c85c96c95a8099994001b18c8f1e8c5c62d396da4e22"
+    },
+    {
+      "bytes": 1262,
+      "path": "audit/hf19/environment.json",
+      "sha256": "ca9c0b2d85c50e5f0e0178647ebb25a1eed4d22213193bff7d3564bf8dede24c"
+    },
+    {
+      "bytes": 116,
+      "path": "audit/hf19/packaging-gate.log",
+      "sha256": "b187e84b9518af05394fdd05553a8378b0e64fc9b348b84890ff73aecab242c3"
+    },
+    {
+      "bytes": 2205,
+      "path": "audit/hf19/packaging-gate.xml",
+      "sha256": "8ac41e28dd132d8fe41aea589fe11db61abd9d5fe967031b90b4f9262c346990"
+    },
+    {
+      "bytes": 8286,
+      "path": "audit/hf19/qualification.json",
+      "sha256": "b0bea6e7ab1f31d5dd8cbea1aa5dfb09596f98a2c97a2d6ab25ef36be2f4ed70"
+    },
+    {
+      "bytes": 312117,
+      "path": "audit/hf19/source-changes.diff",
+      "sha256": "b6ede00c7498cd84df183b13631f1ebdc6d0ebeb38ca7e0ad55071bb50bcd870"
+    },
+    {
+      "bytes": 2676,
+      "path": "audit/hf19/source-changes.json",
+      "sha256": "8e66aadc27a976ae8bd9a38770e44c027ff4f4c1acaad6b912b711a62ceeece2"
+    },
+    {
+      "bytes": 215,
+      "path": "audit/hf19/static-analysis.json",
+      "sha256": "375b8f91048324fcb81dd8145eead9b0ca87ef239285d9840873edf6685806c5"
+    },
+    {
+      "bytes": 13994,
+      "path": "audit/hf19/syntax.json",
+      "sha256": "8f07fe76767cbfaac111731a139e00960b53bef6bde2db87417f3f58e9c8568d"
+    },
+    {
+      "bytes": 1475,
+      "path": "audit/hf19/ui-validation-hf19.json",
+      "sha256": "a4eb73c61baaf352495230bb0d222a7e8605bafe1c86cb43c44b8717106c1781"
+    },
+    {
+      "bytes": 2465,
+      "path": "audit/hf19/worker-portal-browser.xml",
+      "sha256": "2ce68d1e633c8deba827ddbf41fcdd683e36c2dab9bab1bf251a5a4f52fe5de8"
+    },
+    {
+      "bytes": 1080,
+      "path": "audit/hf21-cumulative/README.md",
+      "sha256": "c996084de49675702cd4d91cfca1d32d57c20aeb3175ce74e8a391268a4c12fc"
+    },
+    {
+      "bytes": 188,
+      "path": "audit/hf25/INSTALLER-SIMULATION.txt",
+      "sha256": "c95eb869a98bdc28cc7188d0fe4231aee73c3f68ae85f6914298ae03ea8fa4a1"
+    },
+    {
+      "bytes": 1821,
+      "path": "audit/hf25/qualification.json",
+      "sha256": "4bb89aa0dfa88d3ebe7abd93f2c71a228b06be3acbe958421c09aa6379f12bfa"
+    },
+    {
+      "bytes": 135,
+      "path": "audit/launcher-baseline.log",
+      "sha256": "cc8d640b44763a6361c176dd9c9ecddaa24a428984058d982684712c2df7fcc1"
+    },
+    {
+      "bytes": 2402,
+      "path": "audit/pyflakes-baseline.txt",
+      "sha256": "a300c12ec2c54220c6f66a3cf20c0549ffd75dc0878b08026db4ed4e38188449"
+    },
+    {
+      "bytes": 1131,
+      "path": "audit/pyflakes.log",
+      "sha256": "d2c823055a1d2d0fe024537c3d4e80561f3c8faa8e45bdf774214c2ffc3a227b"
+    },
+    {
+      "bytes": 1718,
+      "path": "audit/qualification.json",
+      "sha256": "37b3f7ddd6870b3f85ade6c7e7e7d4b1360a51f674e64e61ed29819e321d5ad9"
+    },
+    {
+      "bytes": 97,
+      "path": "audit/runner-baseline.log",
+      "sha256": "51f5550d86043279227c92b72199d4ee1f66d30623405f70c98442058ffe76c7"
+    },
+    {
+      "bytes": 95568,
+      "path": "audit/source-changes.diff",
+      "sha256": "aeddb6f0d62957e46aa6a6944cff8aab61eaeb95db8c090338e9515be03ff832"
+    },
+    {
+      "bytes": 152,
+      "path": "audit/syntax.json",
+      "sha256": "3b7ae4c1fd56d366f07dd0e7cc8d04df51c2a56c1aa1d97081c93af3a6b46eea"
+    },
+    {
+      "bytes": 1472,
+      "path": "core/aim-os-v05/bin/aim-os-agent",
+      "sha256": "d7dc4bb83afb73dd6fe2ba24c8df4b88fe849e10609087fb923974ff4d4186bc"
+    },
+    {
+      "bytes": 506,
+      "path": "core/aim-os-v05/bin/aim-os-enroll",
+      "sha256": "ec9a17bac50d442ad9a5b321b538fcd502bb268dbf4e186d579980a4731b54ff"
+    },
+    {
+      "bytes": 723,
+      "path": "core/aim-os-v05/bin/aim-os-key",
+      "sha256": "e1feb1568045f8b1e871ff2774af8fb57f118adaa0bd46be4f307de3d0993603"
+    },
+    {
+      "bytes": 316090,
+      "path": "core/aim-os-v05/bin/aim-os-node-helper-v05",
+      "sha256": "e502b09a32bdfa4ec732f277b234a5d32c3ec5095094a6148a43999e8cb3c5a6"
+    },
+    {
+      "bytes": 7941,
+      "path": "core/aim-os-v05/bin/aim-os-openwebui-diagnose",
+      "sha256": "0ea8c1cd169aae36198501981e27f025aab0e61bf61470f0ebbfd13cd6e26ade"
+    },
+    {
+      "bytes": 10614,
+      "path": "core/aim-os-v05/bin/aim-os-privileged-broker-v14",
+      "sha256": "b3280b1c5c0d8454bf2563df9aa78dca32de5b65152d46c9878e2a15c24ee438"
+    },
+    {
+      "bytes": 239,
+      "path": "core/aim-os-v05/bin/aim-os-role",
+      "sha256": "2b8b1fabf622888fb3d670f57bc0f2f86169c75226524b6806815f61fcbe4350"
+    },
+    {
+      "bytes": 253,
+      "path": "core/aim-os-v05/bin/aim-os-role-check",
+      "sha256": "05618f06378e18bee7f4bcce957afb2515e6cd1d78732fc65957b35fba50ec08"
+    },
+    {
+      "bytes": 2668,
+      "path": "core/aim-os-v05/bin/aim-os-root-welcome",
+      "sha256": "1e50369d44855ab8c644922f9af8066c6788ce814eb69a18dc367d139f3da3c1"
+    },
+    {
+      "bytes": 1834,
+      "path": "core/aim-os-v05/bin/aim-os-status",
+      "sha256": "0e9b1fc2727a44c219bf7e7bd67167bae91d85321ae256a9b09baca409ddc033"
+    },
+    {
+      "bytes": 3877,
+      "path": "core/aim-os-v05/catalog/catalog.json",
+      "sha256": "72f600f05e5eac45d4ba2fcfeef052c1cff5cd855ab233a5040ca28fb4625350"
+    },
+    {
+      "bytes": 3406,
+      "path": "core/aim-os-v05/catalog/hardware-enablement-catalog-v01.json",
+      "sha256": "2a9903c78e6cb3603fcd8faad963f9d86c594e9d2d17a0eeb77112a9c4ad5fed"
+    },
+    {
+      "bytes": 42,
+      "path": "core/aim-os-v05/extension-requirements.txt",
+      "sha256": "5353815c5bb56ada6a78bd218d3d022532bd18d084f91c89d7842498bf860bbd"
+    },
+    {
+      "bytes": 21753,
+      "path": "core/aim-os-v05/patch-aim-mesh-v05.py",
+      "sha256": "91be8d4698a7849dfe0585b82c3a205f1cf92b09702f68212eb40de8ce0e6202"
+    },
+    {
+      "bytes": 2263,
+      "path": "core/aim-os-v05/py/access_policy_v57.py",
+      "sha256": "eb3f82ded0c6a1cf30b1287ddbf853d6e641fb0bbf8bfca9c9fcf8ee415ffdb0"
+    },
+    {
+      "bytes": 9682,
+      "path": "core/aim-os-v05/py/adaptive_fabric_v56.py",
+      "sha256": "ab05173a8853c8271dd5e348428a648c8888b8fbf62eeff6f36ebc994de3225d"
+    },
+    {
+      "bytes": 10281,
+      "path": "core/aim-os-v05/py/agent_backup_v58.py",
+      "sha256": "71e44204e42980ebd72377912226b0304c9b05e3339a75822a1d669494e3e223"
+    },
+    {
+      "bytes": 11718,
+      "path": "core/aim-os-v05/py/agent_runner_v57.py",
+      "sha256": "fd980da2d090f395a9a0928144b72c9f1647cecc0f123ed44b62892c900cd819"
+    },
+    {
+      "bytes": 5336,
+      "path": "core/aim-os-v05/py/agent_state_v58.py",
+      "sha256": "8254c31d23e505228cbdd66ffe7d69caf434d6865d48c8cdf6c5b1271a34fb83"
+    },
+    {
+      "bytes": 25161,
+      "path": "core/aim-os-v05/py/audio_bridge_v21.py",
+      "sha256": "3f1975c1467b2f9c93113934fae05e5c0b31f56ea20fd119d37629793c37a608"
+    },
+    {
+      "bytes": 1121,
+      "path": "core/aim-os-v05/py/bootstrap_guard_v64.py",
+      "sha256": "0644938cf13cb4adb068003f1f9f185845bfb3ec9e97b8b11a669bd51dc29486"
+    },
+    {
+      "bytes": 13412,
+      "path": "core/aim-os-v05/py/cache_v56.py",
+      "sha256": "d0070293fb6cd603dd6294d243637703ea0389970464ccc4597be2293a9bc840"
+    },
+    {
+      "bytes": 7209,
+      "path": "core/aim-os-v05/py/capability_admin_v28.py",
+      "sha256": "505c6f76caca8cd90ae32b08d1122fd4feb5e6ab581c4853643fefe039aeffb0"
+    },
+    {
+      "bytes": 29946,
+      "path": "core/aim-os-v05/py/capability_core_v28.py",
+      "sha256": "5c185dfa1f68b82cceb262005577d207682de00e93b9d6b328f56216152d69ea"
+    },
+    {
+      "bytes": 10405,
+      "path": "core/aim-os-v05/py/capability_mcp_v28.py",
+      "sha256": "3ad76abc323329ef6ebff1d7443bae3c9d8445f5aba093b110bff82a609c3142"
+    },
+    {
+      "bytes": 98345,
+      "path": "core/aim-os-v05/py/central_services_v05.py",
+      "sha256": "4598cbaaf980c533e0b0b81679a60c2dd6fad3e3dac0caa690352f84c1d7bc86"
+    },
+    {
+      "bytes": 113557,
+      "path": "core/aim-os-v05/py/cluster_fabric_v06.py",
+      "sha256": "82bc4dbc9584f2cd4d2981aa78ca51aa5ce7ab0097daad16451c6d26073987a0"
+    },
+    {
+      "bytes": 16505,
+      "path": "core/aim-os-v05/py/commercial_fabric_v08.py",
+      "sha256": "338d47445dceaacc1c676d24e29c58430db85e6ad6fcc4618b0e97b937eaf615"
+    },
+    {
+      "bytes": 281960,
+      "path": "core/aim-os-v05/py/control_plane_v05.py",
+      "sha256": "680df533512d462d9171d25cf3c6399c5750b82eaffe57afe49356e1e9ccec57"
+    },
+    {
+      "bytes": 9408,
+      "path": "core/aim-os-v05/py/distributed_v56.py",
+      "sha256": "cd0c604ebc88ed13e1f35eaf50264fe506d9d351903899fa00c5b54e46b7fa63"
+    },
+    {
+      "bytes": 31670,
+      "path": "core/aim-os-v05/py/enrollment_discovery_hf19.py",
+      "sha256": "750d2cb8b559d98508ce25db284472a59848492565ef97576f129167dca06978"
+    },
+    {
+      "bytes": 3313,
+      "path": "core/aim-os-v05/py/enrollment_setup_hf19.py",
+      "sha256": "b794ca7d8d97ed1079e46ed1dda7bc2967c45758fceb21b9db14a52f90892e60"
+    },
+    {
+      "bytes": 35958,
+      "path": "core/aim-os-v05/py/enrollment_v59.py",
+      "sha256": "2a5d7410f980ef22c5c299e0b27cb1b9210d36ac7f4f894b128129edb476145b"
+    },
+    {
+      "bytes": 14270,
+      "path": "core/aim-os-v05/py/extensions_helper_v56.py",
+      "sha256": "853082e8019304bf967e385c89dac85c0946797e41195d9accc4d70a3997207a"
+    },
+    {
+      "bytes": 16913,
+      "path": "core/aim-os-v05/py/extensions_v56.py",
+      "sha256": "ebe81a7c9f67880df67d7c82d0ce42e814d92dd01b564d868d41125e2fff0985"
+    },
+    {
+      "bytes": 3201,
+      "path": "core/aim-os-v05/py/ha_supervisor_v08.py",
+      "sha256": "0852027a16208da2d53de41e8265d041b910449e8959df09a155bec24c31c626"
+    },
+    {
+      "bytes": 86706,
+      "path": "core/aim-os-v05/py/hardware_converger_v41.py",
+      "sha256": "a41daf37c59ab72d4709e7a43ce4e0d393397d794475eb1b92c7f5d49ad62c8e"
+    },
+    {
+      "bytes": 8690,
+      "path": "core/aim-os-v05/py/host_tools_v57.py",
+      "sha256": "09d6cdca1abc30dcbbdd6a483cc527e4bdec1ff3251ed71a1241a344c77e93b1"
+    },
+    {
+      "bytes": 8312,
+      "path": "core/aim-os-v05/py/librechat_v63.py",
+      "sha256": "728ef381d2edc2065f5642ef9ff9aec9f90b210eff551f1e8773d6a5fdb7140c"
+    },
+    {
+      "bytes": 20515,
+      "path": "core/aim-os-v05/py/mcp_gateway_v56.py",
+      "sha256": "4ba5807097ac5b65dbb1ab0959793a0adc65814dbce20e608ee44cf3ce002927"
+    },
+    {
+      "bytes": 5905,
+      "path": "core/aim-os-v05/py/model_store_v59.py",
+      "sha256": "30e34b78396e0f0c4b31471b14f871438d878333b16df0c7bbd93887827de49d"
+    },
+    {
+      "bytes": 88706,
+      "path": "core/aim-os-v05/py/node_control_v05.py",
+      "sha256": "f7eb92725562ae94f4b5102c44ebb2c926c0f21fecf6ba9e7d753637fb78fea8"
+    },
+    {
+      "bytes": 3883,
+      "path": "core/aim-os-v05/py/privileged_client_v14.py",
+      "sha256": "8dda2556384f126efec0ba897887f6601ba2fb7c6b826346afb6a004cdb616d2"
+    },
+    {
+      "bytes": 6951,
+      "path": "core/aim-os-v05/py/remote_tools_v59.py",
+      "sha256": "328c9516721f273ae1899ef0bb0aca58e9536189a0eea0b99cb3fc0e44376933"
+    },
+    {
+      "bytes": 9703,
+      "path": "core/aim-os-v05/py/role_api_v59.py",
+      "sha256": "c923893438fdb4d54a74739b91aef3a54c38395596fe2e271a21ce715ed5a5f6"
+    },
+    {
+      "bytes": 21117,
+      "path": "core/aim-os-v05/py/role_policy_v59.py",
+      "sha256": "7503e2a54e9d45cc8409e77e6567a4d2869dbc4c54221d952cb439e68a599286"
+    },
+    {
+      "bytes": 3694,
+      "path": "core/aim-os-v05/py/runtime_policy_v62.py",
+      "sha256": "b7e42917e164c4721665e54a3f11a73e906cf718df16271f245ced2b9472088b"
+    },
+    {
+      "bytes": 9050,
+      "path": "core/aim-os-v05/py/secure_tunnel_v56.py",
+      "sha256": "4b8fb4da211bc99faac2175a24ae06877f5aa027bdbf98eda8eb38671109d472"
+    },
+    {
+      "bytes": 10850,
+      "path": "core/aim-os-v05/py/streaming_v56.py",
+      "sha256": "5fe9174f0f4b8f9da6dc01bfe2063aff19559448770abfa285eec52a14859760"
+    },
+    {
+      "bytes": 3150,
+      "path": "core/aim-os-v05/py/system_power_v63.py",
+      "sha256": "eb29b932d4475c48371f28de889fb258337358403c8cfc1dfbfccf67e68230b9"
+    },
+    {
+      "bytes": 7071,
+      "path": "core/aim-os-v05/py/tool_call_guard_v23.py",
+      "sha256": "b6e54d6f30f84d7a13316ec0d3e5d3420562e0059eee1ae49406f9b79aa2b7c5"
+    },
+    {
+      "bytes": 6703,
+      "path": "core/aim-os-v05/py/web_mcp_v27.py",
+      "sha256": "5934c40882d527fb5f4c7dd48b24675e118484a71645e90f1dd04857345d643b"
+    },
+    {
+      "bytes": 15333,
+      "path": "core/aim-os-v05/py/web_tools_v27.py",
+      "sha256": "60274b92c1a7a2470164b5f246c85b6129051c805a2d309f3eaebb4c59700278"
+    },
+    {
+      "bytes": 5493,
+      "path": "core/aim-os-v05/py/worker_cache_v59.py",
+      "sha256": "fb6d5baf83dec6cb9a8abe9b71dc548b8835d802fc691e60648a6798471e7771"
+    },
+    {
+      "bytes": 29419,
+      "path": "core/aim-os-v05/py/worker_portal_hf19.py",
+      "sha256": "309e3c9dc9ac18bf66189f69377b3baefe114f71df00c06b24339d56ad3d7e8a"
+    },
+    {
+      "bytes": 8406,
+      "path": "core/aim-os-v05/py/worker_safety_v56.py",
+      "sha256": "7c2fa48b08b5d0762cfe23088163867602282e1c06e21ea3d2c81659e0c957b2"
+    },
+    {
+      "bytes": 748,
+      "path": "core/aim-os-v05/systemd/aim-os-audio-cpp.service",
+      "sha256": "fe354c8fbacfff45717205da7e356956d99de45a1972f966a2f3f6ad0cd09b9e"
+    },
+    {
+      "bytes": 1050,
+      "path": "core/aim-os-v05/systemd/aim-os-capabilities-mcp.service",
+      "sha256": "7e3f314cbbdbe3422fde8f2377c0d806a81500ae84e842d9bcf9a675eef0bd87"
+    },
+    {
+      "bytes": 839,
+      "path": "core/aim-os-v05/systemd/aim-os-web-mcp.service",
+      "sha256": "6b1f76be4104d4d7302097ba2ef1e2d8be206672ff885df7aab822b9e7ba8214"
+    },
+    {
+      "bytes": 9675,
+      "path": "core/patches/patch-enrollment-http-v8.py",
+      "sha256": "948f506ddfb3aaf5882ef4a9329958d1e86d2e350923b057db5321a735d30e8f"
+    },
+    {
+      "bytes": 2609,
+      "path": "docs/ACTION-PLAN-0.7.md",
+      "sha256": "9467af9140f1712eae0ca1e5c85deefaa15eae9139517a1eb47784a3db144648"
+    },
+    {
+      "bytes": 1894,
+      "path": "docs/ACTION-PLAN-0.8.md",
+      "sha256": "509f85101b313fc53891bc9fbf99e897787b860725dcf70b1bd2fec60dda5271"
+    },
+    {
+      "bytes": 1209,
+      "path": "docs/ADMIN-BOOTSTRAP-V53.md",
+      "sha256": "64194af37411c56ee53fc55a847d3e43f0d01def3a552ddf1a311c322f4aa407"
+    },
+    {
+      "bytes": 2003,
+      "path": "docs/AIM-MESH-0.14-CHANGES.md",
+      "sha256": "cd7d4bf04ad572841a8ae17989990fc41b6540eb701d7cd26ce786f7331303ef"
+    },
+    {
+      "bytes": 958,
+      "path": "docs/AIM-MESH-SYNC-V47.md",
+      "sha256": "f3467616f03b21e276ac6b220581081dd6579525e547a9097e5aa3b57a3650c2"
+    },
+    {
+      "bytes": 11982,
+      "path": "docs/API.md",
+      "sha256": "b6494a851072f93ade3b4a490c73448c691b26e053f13fba1ef08a164bb8d2c1"
+    },
+    {
+      "bytes": 16078,
+      "path": "docs/APP-INSTALLATION-SANITY-V65.html",
+      "sha256": "c1995d6efb76944141e70df00c29af0485b54f7a69b864ebac39d56ae7a412a1"
+    },
+    {
+      "bytes": 13129,
+      "path": "docs/APP-INSTALLATION-SANITY-V65.md",
+      "sha256": "008bb2a42965964ffad995d962708e7b8b3e49f39ad207887f5ab2cb9d3fda4e"
+    },
+    {
+      "bytes": 2379,
+      "path": "docs/ARCHITECTURE.md",
+      "sha256": "6a3f6bbb9e762b4cff578cddd1b2f001301927b3dc66e6f5d4109c5dd986a018"
+    },
+    {
+      "bytes": 26500,
+      "path": "docs/AUDIT-V64.html",
+      "sha256": "26e7cd80e0e08967242bd4d7bf232d2c6ce0e53fc6cea00a468311c786d6ed87"
+    },
+    {
+      "bytes": 22559,
+      "path": "docs/AUDIT-V64.md",
+      "sha256": "e6574eb3354ec330324236b70c0c96f36c2270c5180a358d75d43d9dea8e2dca"
+    },
+    {
+      "bytes": 1082,
+      "path": "docs/BACKGROUND-SYNC-0.5.12.md",
+      "sha256": "4387bbf79918ff836bd9d8e43ae92c1d18c683d51865ad58f5de88b8ae3246fb"
+    },
+    {
+      "bytes": 3767,
+      "path": "docs/BOOTSTRAP-HTTP-HEALTH-HOTFIX.md",
+      "sha256": "456eadf390b7b2e25a1a286d06faf7050de949e18c0719f44a9a6028f910457f"
+    },
+    {
+      "bytes": 65602,
+      "path": "docs/CHANGELOG.md",
+      "sha256": "ba11bd0236dbda9410084becea4de4bc326bf9b862cb1e701f15703a3b23f11a"
+    },
+    {
+      "bytes": 2983,
+      "path": "docs/COMMERCIAL-FABRIC-0.8.md",
+      "sha256": "bb747fc22a6a38c48f253ed85f2e6abb1a4fda951ba702df2ad66407d1369692"
+    },
+    {
+      "bytes": 1117,
+      "path": "docs/CONTROL-CENTER-RUNTIMES-V51.md",
+      "sha256": "a212501360a9dd6b8452c16e2362f893372bc1307b1a7c96721e4792131cc75d"
+    },
+    {
+      "bytes": 6726,
+      "path": "docs/CONTROL-CENTER-V32.md",
+      "sha256": "f883441bf44e5caf15e823b77e5abc417e9cbacf534e43f26af1cf6374622674"
+    },
+    {
+      "bytes": 6448,
+      "path": "docs/CONTROL-CENTER-V33.md",
+      "sha256": "21f76c6fa8dbb53a4c2165b9f24a94259deff1d13c435c0f79254615a5af99ec"
+    },
+    {
+      "bytes": 1933,
+      "path": "docs/CONTROL-CENTER-V34.md",
+      "sha256": "d5a41fa091c8db1b2ef5da5cc2a2843ae88c99855d1ff8b2223a4408b464d845"
+    },
+    {
+      "bytes": 1546,
+      "path": "docs/CONTROL-CENTER-V45.md",
+      "sha256": "73dd37f6a42091f14433a07d6928bd83ab49d556ec0936dc2c1b6f5391f82990"
+    },
+    {
+      "bytes": 2261,
+      "path": "docs/CONTROL-CENTER-V46.md",
+      "sha256": "48e1660f5ff245489e90e2b171d94575fc723691ab1e7efb9ad200d32ed8c7ef"
+    },
+    {
+      "bytes": 1358,
+      "path": "docs/CONTROL-CENTER-V48.md",
+      "sha256": "d12ed0ca5950ea6771f49e8022ce55d8d81e2c7d7a2e732ba76dac187b41593f"
+    },
+    {
+      "bytes": 3858,
+      "path": "docs/HA-OTA-TRUST.md",
+      "sha256": "93906213e20643de58a5eeee29385a015c418ef11ccc5609c38614b6985e5f5c"
+    },
+    {
+      "bytes": 8617,
+      "path": "docs/HARDWARE-ENABLEMENT-V41.md",
+      "sha256": "18f16859f9e37b529932686c149383377140d3d3cc53ae9d19644987bdb6884b"
+    },
+    {
+      "bytes": 6965,
+      "path": "docs/HF14-CONTROL-APPS-AND-PERMISSIONS.md",
+      "sha256": "d94361bf3bf65cd9bce4150688d9b50fe429ccbfaabf7b3ac67c6a6c0a02b9e5"
+    },
+    {
+      "bytes": 2295,
+      "path": "docs/HF17-HERMES-OPENCLAW-PERMISSIONS.md",
+      "sha256": "922eb07ceff5d60abf4e1355b9c98732c6f4740fe8713dbde4372eb6d957db21"
+    },
+    {
+      "bytes": 8673,
+      "path": "docs/HF18-ISO-APP-PROGRESS-AUDIT.md",
+      "sha256": "3f9683e803b7ea89d2f32948f1e88ae00ff89c018eb0738e3fc1a1f0e3ddbf1f"
+    },
+    {
+      "bytes": 30906,
+      "path": "docs/HF19-ENROLLMENT-AND-UI-AUDIT.html",
+      "sha256": "0f29d4de97288988951e19d72c47c3878d283483c2f136aef2a120741e3debb5"
+    },
+    {
+      "bytes": 25803,
+      "path": "docs/HF19-ENROLLMENT-AND-UI-AUDIT.md",
+      "sha256": "a8c4cdce0c0f9e361e67b7613fe523784075eaaeff1837bd1383547cf944369c"
+    },
+    {
+      "bytes": 2344,
+      "path": "docs/HF22-GGUF-METADATA-VALIDATION.md",
+      "sha256": "b97611edf541bd36c8584aa2cdcfb8f7b2c4432910383b4da674e3e8ff62e9de"
+    },
+    {
+      "bytes": 1107,
+      "path": "docs/HF23-NATIVE-TOOLS.md",
+      "sha256": "d84e67b1767e78db07b958bf4a29cd09afc61df711d115b8d88c056a71684dd8"
+    },
+    {
+      "bytes": 3702,
+      "path": "docs/HF25-OPENWEBUI-RELIABILITY-AUDIT.md",
+      "sha256": "9ae5d5741c447340c2c9c564965d3520a25191ff37310e700aa702cab244d836"
+    },
+    {
+      "bytes": 6782,
+      "path": "docs/HF26-SURGICAL-AUDIT.md",
+      "sha256": "f2145b6d9bca341bb3d0ce341eb96c818fe9a8f9de5f8f8b55a9a5d16f42014d"
+    },
+    {
+      "bytes": 2748,
+      "path": "docs/HF27-VALIDATION.md",
+      "sha256": "cfe867bd2eaf60975cc02a4d80f765a7420e8d6705e13eabe64b17d9d1e45c15"
+    },
+    {
+      "bytes": 9881,
+      "path": "docs/HF27-WEB-RESEARCH.md",
+      "sha256": "4b64ae25a5a837a2ce2f8c8a1cb82f44ff132e91fcf509ec4b2b688f5557d27d"
+    },
+    {
+      "bytes": 8240,
+      "path": "docs/HF28-SCOPED-CAPABILITIES.md",
+      "sha256": "9e157ec4a47670b5d8393980f7bc1baa6397e0dad523348e6a6e6ed883525cd7"
+    },
+    {
+      "bytes": 3125,
+      "path": "docs/HF28-VALIDATION.md",
+      "sha256": "17b008fa94e11746f515d113f81d390ef3ca911d452cc9c0bb77c879568a44cd"
+    },
+    {
+      "bytes": 20542,
+      "path": "docs/HF5-AUDIT-AND-REMEDIATION.md",
+      "sha256": "458c1ded2a1b432fdfddf577734a8ea50a694b298016a65c0c9063c2a0bf477c"
+    },
+    {
+      "bytes": 15103,
+      "path": "docs/HF6-AUDIT-AND-REMEDIATION.md",
+      "sha256": "ed8ee8ec21167f9ce3e07fe1eb82b9faa162cb188ae026a9e4993d3b480b2b27"
+    },
+    {
+      "bytes": 13391,
+      "path": "docs/HF7-AUDIT-AND-REMEDIATION.md",
+      "sha256": "8e57db2e2945e8c4ca693db4e75017c6f50268d9da92e48bd545406523fcaa20"
+    },
+    {
+      "bytes": 2926,
+      "path": "docs/LINUX-QUICKSTART.md",
+      "sha256": "0822d3da077dd320f72b7970f7522319473837a0eb109e64baee66bf5fadebaa"
+    },
+    {
+      "bytes": 1755,
+      "path": "docs/LIVE-COMPUTE-FABRIC-0.5.13.md",
+      "sha256": "4db1f3ae0f6c6dd1a38550e28727035a1801b71c4b6f8da674e265601e19dcfc"
+    },
+    {
+      "bytes": 2051,
+      "path": "docs/MODEL-CATEGORIES-V44.md",
+      "sha256": "e7eef9c2448b6565021c1137dc97eaa4e17c4a6b73fe2f263fe6b85fbce68e5f"
+    },
+    {
+      "bytes": 2738,
+      "path": "docs/MODEL-LIFECYCLE-0.5.15.md",
+      "sha256": "9a2206b3d91a05a522610a37c41d25c3e674874d90a3bd942bc8a49a1509bb20"
+    },
+    {
+      "bytes": 1756,
+      "path": "docs/MODEL-LOAD-RECOVERY-0.5.14.md",
+      "sha256": "5b03a4eaa9acbce0f55d6218e0f7651b9b4eb28248b57b8c5c547a0f1d667221"
+    },
+    {
+      "bytes": 1928,
+      "path": "docs/MTLS-IDENTITY-RECOVERY-0.8.1.md",
+      "sha256": "30e56f084561940ecfec0e859205192180677ffaa959395386329e02f12dab11"
+    },
+    {
+      "bytes": 1507,
+      "path": "docs/OPENWEBUI-NATIVE-RECOVERY-0.5.10.md",
+      "sha256": "cb9d6cbaefa2a9fe61f89b2acd8d691146a1c5d8554e26b4fe04d6cb5f7b5911"
+    },
+    {
+      "bytes": 33263,
+      "path": "docs/OPERATIONS.md",
+      "sha256": "76e34927c16a55bb553965e18b1bf6d0f182330046403da6c4e50cbf2db7cc19"
+    },
+    {
+      "bytes": 15581,
+      "path": "docs/RELEASE-V56-RC1.txt",
+      "sha256": "3332e717319aefd8ecc51a9541abba258de4ddb7c9bb9522b3c1d0390af2d145"
+    },
+    {
+      "bytes": 985,
+      "path": "docs/ROUTER-IDENTITY-RECOVERY-0.5.11.md",
+      "sha256": "5596d6aa37b2703d188b7c2c9372f2f50a091bf363f14d4e24a0174ca9335209"
+    },
+    {
+      "bytes": 2254,
+      "path": "docs/RUNTIME-INSTALL-RECOVERY-V54.md",
+      "sha256": "3e859fdf732e6bb6bfdba4764057d9a520001dcadc02eb02750b3fa168113d81"
+    },
+    {
+      "bytes": 1276,
+      "path": "docs/RUNTIME-RECOVERY-0.5.8.md",
+      "sha256": "dbfb9a9ffaf81b88db1fa5ab82ba7f3456a2e10199eca9e803028b4fbb257185"
+    },
+    {
+      "bytes": 1446,
+      "path": "docs/SSH-COORDINATOR-AUTH-FIX-V49.md",
+      "sha256": "cc27c7cb0f36bcf8fdca462cf305918426ef433b25889f90fe5596fe33e3ae95"
+    },
+    {
+      "bytes": 1495,
+      "path": "docs/SSH-OPENSSH-PASSWORD-METHOD-FIX-V50.md",
+      "sha256": "4b10cb7be06c35e0c204a1c0f4a4d783f6084035d5b7d6d59c62deeb07dc030d"
+    },
+    {
+      "bytes": 2537,
+      "path": "docs/SUPPORT.md",
+      "sha256": "68171cba1fe1657f5cbaef4ebb507de8adc5e78352597433e093e0852ec00903"
+    },
+    {
+      "bytes": 3017,
+      "path": "docs/SYMBIOTIC-STACK-FABRIC-0.7.md",
+      "sha256": "5ec23e348bb3135c66b591b2df04c269417897447004dd270ad37e8ac341a296"
+    },
+    {
+      "bytes": 3271,
+      "path": "docs/SYSTEM-UPDATES-CLUSTER-ONBOARDING-V55.md",
+      "sha256": "6c1ef21a2ab3ab1937b08352dcad0b6b4d6f03e4775a14771fc775a32e32989b"
+    },
+    {
+      "bytes": 847,
+      "path": "docs/TLS-GGUF-RECOVERY-0.5.9.md",
+      "sha256": "e227727184843b6ac769d93d7c911bddc7ce73d4e1188abb3ceb18b70b24e8d7"
+    },
+    {
+      "bytes": 1678,
+      "path": "docs/UNIVERSAL-ROLE-AUTO-V52.md",
+      "sha256": "f4d10da79049cd7d5b7b4c2b104b969f7d198d61fa5571db2a8b0d4b3aa6eea2"
+    },
+    {
+      "bytes": 43938,
+      "path": "docs/VALIDATION.md",
+      "sha256": "d81b3768dda55bd6ec46a43fa8be1418d240f1162f4bd0fca93240f94fa4d242"
+    },
+    {
+      "bytes": 924,
+      "path": "docs/WINDOWS-MIGRATION-0.5.6.md",
+      "sha256": "6f7ba16fbb0e18a9573d2d329fc7cd8f13a8afc8c560fb47c5d1367aeb999203"
+    },
+    {
+      "bytes": 7555,
+      "path": "docs/WINDOWS-QUICKSTART.md",
+      "sha256": "2d697fc5e62486e834199b08d94ca47cffd0c8d678eff6add4d54da1343f3dab"
+    },
+    {
+      "bytes": 959,
+      "path": "docs/WINDOWS-WORKER-VALIDATION-0.5.7.md",
+      "sha256": "8211d518c44682872bdee68d9638628fe8eadffad863d52ca21e72ee44bd3bfd"
+    },
+    {
+      "bytes": 4449,
+      "path": "docs/WORKER-ONLY-COMPUTE-FABRIC-0.6.0.md",
+      "sha256": "158b151fda46ae3739539d33cdd132cb267fcd6bf06c8e7739bd582e4b6e8e8b"
+    },
+    {
+      "bytes": 3494,
+      "path": "hotfixes/HF20-Admission/Apply-HF20-Coordinator.sh",
+      "sha256": "e17dcdfa55b9b2e7d82e360065def68dabc0694166f52c601af7ed3c4f14a291"
+    },
+    {
+      "bytes": 446,
+      "path": "hotfixes/HF20-Admission/CHECKSUMS.sha256",
+      "sha256": "4bc3f9b05c42559211005c4e9b5129a7d457cd8bb6eb33bc93cd931c73ed64d0"
+    },
+    {
+      "bytes": 3394,
+      "path": "hotfixes/HF20-Admission/README.md",
+      "sha256": "2f389b93fd31d1fdbdc4f6161fc31f968349751ecf7bec5678bec3646dbe240b"
+    },
+    {
+      "bytes": 7170,
+      "path": "hotfixes/HF20-Admission/adaptive.patch",
+      "sha256": "48793f636c641d5180e5bf6fb9a823f8dcd00b35b56cf222da2ba3d25af7831b"
+    },
+    {
+      "bytes": 9552,
+      "path": "hotfixes/HF20-Admission/cluster.patch",
+      "sha256": "e926b4e684cdd1ba64a72f8e9fb86cdfd7594c56790aa13f237fce06389fc421"
+    },
+    {
+      "bytes": 5539,
+      "path": "hotfixes/HF20-Admission/original/adaptive_fabric_v56.py",
+      "sha256": "1401ee4f7cd1e5c963bc1f744147abaa804dbdb6e298b09ec300deb2771a5a7f"
+    },
+    {
+      "bytes": 108906,
+      "path": "hotfixes/HF20-Admission/original/cluster_fabric_v06.py",
+      "sha256": "958688b6109284dd7902a2e98c9d2d5159074e97ea0d8e64d392c69d7842fad3"
+    },
+    {
+      "bytes": 9682,
+      "path": "hotfixes/HF20-Admission/patched/adaptive_fabric_v56.py",
+      "sha256": "ab05173a8853c8271dd5e348428a648c8888b8fbf62eeff6f36ebc994de3225d"
+    },
+    {
+      "bytes": 112897,
+      "path": "hotfixes/HF20-Admission/patched/cluster_fabric_v06.py",
+      "sha256": "cd9bd30f13ab81944bc7246d488191f636c797f3657d2d7b38f55dcc224fbfbc"
+    },
+    {
+      "bytes": 3585,
+      "path": "hotfixes/HF20-Admission/tests/test_admission_hf20.py",
+      "sha256": "2fd2879637ec841743a8e2673b4b8d1c5c453bd8a13a32cf2ec8f17c66464996"
+    },
+    {
+      "bytes": 2518,
+      "path": "hotfixes/HF21-AudioCpp/AUDIT-RESULTS.md",
+      "sha256": "be76c064fb12ab08002ecf27c4ff85c449405003e49e0bba5e5c5b832191fe18"
+    },
+    {
+      "bytes": 6362,
+      "path": "hotfixes/HF21-AudioCpp/Apply-HF21-Audio.sh",
+      "sha256": "da302f934e5293527177dae971da1ad153c3f7bb6432810079b67e4ee2e48110"
+    },
+    {
+      "bytes": 1167,
+      "path": "hotfixes/HF21-AudioCpp/Build-HF21-AudioCpp.sh",
+      "sha256": "fabc62ca0295911396d3c8675337bc358a0f51208c01405a60c3180d055aa315"
+    },
+    {
+      "bytes": 1662,
+      "path": "hotfixes/HF21-AudioCpp/CHECKSUMS.sha256",
+      "sha256": "fec04fb270d8b5e0353696f8523db13b87898edbab33fda9f2c30ef0128d8db3"
+    },
+    {
+      "bytes": 5136,
+      "path": "hotfixes/HF21-AudioCpp/Configure-HF21-Audio.sh",
+      "sha256": "08626b78fe5207982467f75a8482e739a752a6f3ccfc970fcd8832f53c3e593a"
+    },
+    {
+      "bytes": 9711,
+      "path": "hotfixes/HF21-AudioCpp/README.md",
+      "sha256": "047c04da3f4dc5c3f273791e52082d184b24f5c884b7ee1b256f1dc029bcec0b"
+    },
+    {
+      "bytes": 748,
+      "path": "hotfixes/HF21-AudioCpp/aim-os-audio-cpp.service",
+      "sha256": "fe354c8fbacfff45717205da7e356956d99de45a1972f966a2f3f6ad0cd09b9e"
+    },
+    {
+      "bytes": 21358,
+      "path": "hotfixes/HF21-AudioCpp/audio_bridge_v21.py",
+      "sha256": "1f0b4d39bd6ea5df271a2e4c7f3a552d384ec08bd856e17a5847e4efc639fbc6"
+    },
+    {
+      "bytes": 97793,
+      "path": "hotfixes/HF21-AudioCpp/original/central_services_v05.py",
+      "sha256": "8c5f5cc84c743bb0204285356006c01af9142631d7fa15b29b12ea3a5926ec51"
+    },
+    {
+      "bytes": 112897,
+      "path": "hotfixes/HF21-AudioCpp/original/cluster_fabric_v06.py",
+      "sha256": "cd9bd30f13ab81944bc7246d488191f636c797f3657d2d7b38f55dcc224fbfbc"
+    },
+    {
+      "bytes": 88049,
+      "path": "hotfixes/HF21-AudioCpp/original/node_control_v05.py",
+      "sha256": "f01b8a798d2b6db32782640d0d3207c343bbaa1a0e1a91a6f3d96967124c6d54"
+    },
+    {
+      "bytes": 98063,
+      "path": "hotfixes/HF21-AudioCpp/patched/central_services_v05.py",
+      "sha256": "6a2ea69be2d5b2b7fedf6a7bb4e7abb8dae31f1dc21ec6ece7b97ca832d4a150"
+    },
+    {
+      "bytes": 113087,
+      "path": "hotfixes/HF21-AudioCpp/patched/cluster_fabric_v06.py",
+      "sha256": "bc9477de8fe6e4cacee2ad40c60139736eb5fa661de219531de0c8a703440629"
+    },
+    {
+      "bytes": 88134,
+      "path": "hotfixes/HF21-AudioCpp/patched/node_control_v05.py",
+      "sha256": "0df9e9161065863c1a608ef45ca27b7c7b9469bca1e66377ff040799f0bd2229"
+    },
+    {
+      "bytes": 700,
+      "path": "hotfixes/HF21-AudioCpp/patches/central_services_v05.patch",
+      "sha256": "20175505d53875e7f4afdccb8e9a551c6034d01207c5eb201c9d14eaac6d1786"
+    },
+    {
+      "bytes": 1099,
+      "path": "hotfixes/HF21-AudioCpp/patches/cluster_fabric_v06.patch",
+      "sha256": "6a207ae182ac26b953fae0d826babcca1cbde77baf293240340b82087edf865d"
+    },
+    {
+      "bytes": 538,
+      "path": "hotfixes/HF21-AudioCpp/patches/node_control_v05.patch",
+      "sha256": "14cb304a929a8ddfdda7a88551406fddd3dd1c281d2af12453d2b5129c32f3ed"
+    },
+    {
+      "bytes": 11503,
+      "path": "hotfixes/HF21-AudioCpp/tests/test_hf21_audio.py",
+      "sha256": "9115e790b658700a2e9924afb9bdc54d345f380a23e432f573b6b4afc4084142"
+    },
+    {
+      "bytes": 2232,
+      "path": "hotfixes/HF21-AudioCpp/tests/test_install_smoke.py",
+      "sha256": "e7a6b7bf8edaa063c12b2df66e626028eb04c9a4bb2b4c32c4210e195a1c5a25"
+    },
+    {
+      "bytes": 4748,
+      "path": "hotfixes/HF22-GGUF-Metadata/Apply-HF22-GGUF.sh",
+      "sha256": "98963434678547e767b77dc2b008937099049b7de964ceea0048c5a6ea9de80f"
+    },
+    {
+      "bytes": 340,
+      "path": "hotfixes/HF22-GGUF-Metadata/CHECKSUMS.sha256",
+      "sha256": "50d3cb54926dee5ebffaffd52bb53f763108f1fe46a40d9da3138da731f79cd0"
+    },
+    {
+      "bytes": 2660,
+      "path": "hotfixes/HF22-GGUF-Metadata/README.md",
+      "sha256": "d92320ea067f6f822a2b49b4652cd9fe09010a3cc1a3376f3154c862114cabde"
+    },
+    {
+      "bytes": 23694,
+      "path": "hotfixes/HF22-GGUF-Metadata/audio_bridge_v21.py",
+      "sha256": "a9a30b795a81372b9c2704118df1af10fa44981c82c6c62a30603f8ae7d6f505"
+    },
+    {
+      "bytes": 4792,
+      "path": "hotfixes/HF22-GGUF-Metadata/test_hf22_gguf_metadata.py",
+      "sha256": "1e2d5ea9cbab60799094740b0381309020b1605c2fef0b1e7caa6559d58390e3"
+    },
+    {
+      "bytes": 5360,
+      "path": "hotfixes/HF23-Native-Tools/Apply-HF23-Tools.sh",
+      "sha256": "cb48061c61b6231ed7a18ecb12e5feaf1e83b308e9b31dfb0a23f66de8328bc9"
+    },
+    {
+      "bytes": 603,
+      "path": "hotfixes/HF23-Native-Tools/CHECKSUMS.sha256",
+      "sha256": "7e95c359369deda72a4b0e8495ad254d6c9603deff305972c9ebbebd85eef1e8"
+    },
+    {
+      "bytes": 2585,
+      "path": "hotfixes/HF23-Native-Tools/Probe-HF23-Native-Tools.py",
+      "sha256": "f2c5b97bdc4c2df88261e1e95fab3e9116fe4f8fedb7595757fcf0573d7e2823"
+    },
+    {
+      "bytes": 2973,
+      "path": "hotfixes/HF23-Native-Tools/README.md",
+      "sha256": "5d2058ea640a99570fa2b8da57217f8505b920d660726899aecace69ca20ebcc"
+    },
+    {
+      "bytes": 88706,
+      "path": "hotfixes/HF23-Native-Tools/node_control_v05.py",
+      "sha256": "f7eb92725562ae94f4b5102c44ebb2c926c0f21fecf6ba9e7d753637fb78fea8"
+    },
+    {
+      "bytes": 8835,
+      "path": "hotfixes/HF23-Native-Tools/streaming_v56.py",
+      "sha256": "903e5570fae70e219d23ade82a3beab2de415deeffcd666fed360ce89dbd1aab"
+    },
+    {
+      "bytes": 5260,
+      "path": "hotfixes/HF23-Native-Tools/test_hf23_tool_calls.py",
+      "sha256": "d19ba74e5904967bb071b1380795f7bc3aac5bd96ff04e49e37e36fe125c8455"
+    },
+    {
+      "bytes": 5839,
+      "path": "hotfixes/HF23-Native-Tools/tool_call_guard_v23.py",
+      "sha256": "90e166101cbfe5fb242c9c309ee0ac72d4301950abe383800eb4cd727da358ec"
+    },
+    {
+      "bytes": 6464,
+      "path": "hotfixes/HF24-Audio-Tool-Routing/Apply-HF24-Audio-Tools.sh",
+      "sha256": "6955032ff2c44598b4cc84d657986635ed157ffd2acb6924853b5a392f04d3e2"
+    },
+    {
+      "bytes": 684,
+      "path": "hotfixes/HF24-Audio-Tool-Routing/PATCH-CHECKSUMS.sha256",
+      "sha256": "28e354d6e5b15e36343574075cb6b3589bc0d848fe6a5bcabaf9b9e11243d0e9"
+    },
+    {
+      "bytes": 3339,
+      "path": "hotfixes/HF24-Audio-Tool-Routing/README.md",
+      "sha256": "cb3e342197946abb643a09896d86d932d102af29b3a2cba9916a201d8f53db8d"
+    },
+    {
+      "bytes": 3106,
+      "path": "hotfixes/HF24-Audio-Tool-Routing/patches/audio_bridge_v21.py.patch",
+      "sha256": "00fdd1fd133535f21806ecc2f819d0218d795db4ae121ae3eb93d79c758f0ba3"
+    },
+    {
+      "bytes": 792,
+      "path": "hotfixes/HF24-Audio-Tool-Routing/patches/central_services_v05.py.patch",
+      "sha256": "304fe86ffbbf3ca4911f90e795dbb3d3ee1ca080d5616fee9519419b6ca46d25"
+    },
+    {
+      "bytes": 896,
+      "path": "hotfixes/HF24-Audio-Tool-Routing/patches/cluster_fabric_v06.py.patch",
+      "sha256": "3b41b2dbf36fea0a311293dd84f410ad5a731c612928dff6e8ea4c17981bb682"
+    },
+    {
+      "bytes": 2509,
+      "path": "hotfixes/HF24-Audio-Tool-Routing/patches/tool_call_guard_v23.py.patch",
+      "sha256": "7c99b58f2ae85a98902cecfff6506a8bb8899640c1bf5f3f98bfd69e80d25f69"
+    },
+    {
+      "bytes": 4569,
+      "path": "hotfixes/HF24-Audio-Tool-Routing/tests/test_hf24_audio_tool_correction.py",
+      "sha256": "af2386df95e1bc2200817979c6f3544d17c02120fead42dcd6940533d5e54b11"
+    },
+    {
+      "bytes": 4424,
+      "path": "hotfixes/HF25-OpenWebUI-Reliability/Apply-HF25-OpenWebUI.sh",
+      "sha256": "7dbafdde5df04a4901122a5223e0155192cc9c2e0aaec0f7630c479eb2faa2ff"
+    },
+    {
+      "bytes": 5804,
+      "path": "hotfixes/HF25-OpenWebUI-Reliability/README.md",
+      "sha256": "3a048761bdb6f1d7d168155e8c56b82960c6c2b143ba1929b5295eec5621226f"
+    },
+    {
+      "bytes": 7941,
+      "path": "hotfixes/HF25-OpenWebUI-Reliability/bin/aim-os-openwebui-diagnose",
+      "sha256": "0ea8c1cd169aae36198501981e27f025aab0e61bf61470f0ebbfd13cd6e26ade"
+    },
+    {
+      "bytes": 18583,
+      "path": "hotfixes/HF25-OpenWebUI-Reliability/patches/aim-os-node-helper-v05.patch",
+      "sha256": "a4ffdb4022e230e123c9e1a7139f8582158ca41570cf54551add37e8fd50b96f"
+    },
+    {
+      "bytes": 9962,
+      "path": "hotfixes/HF26-Surgical-Sanity/Apply-HF26-Sanity.sh",
+      "sha256": "600e0264f2093b2ed1ddf3c70826d4752ecd5bd8d1d8bf523cd7875276c4745a"
+    },
+    {
+      "bytes": 3371,
+      "path": "hotfixes/HF26-Surgical-Sanity/README.md",
+      "sha256": "af899704433251106ef257ad5b1b0e5d76845860016a6eeda79299f63533f238"
+    },
+    {
+      "bytes": 819,
+      "path": "hotfixes/HF26-Surgical-Sanity/SHA256SUMS.txt",
+      "sha256": "e73f7b894364dcd45b057e21b93d60a4739daf177b9ff56c5227227acbfa4b4e"
+    },
+    {
+      "bytes": 316090,
+      "path": "hotfixes/HF26-Surgical-Sanity/bin/aim-os-node-helper-v05",
+      "sha256": "e502b09a32bdfa4ec732f277b234a5d32c3ec5095094a6148a43999e8cb3c5a6"
+    },
+    {
+      "bytes": 311780,
+      "path": "hotfixes/HF26-Surgical-Sanity/original/bin/aim-os-node-helper-v05",
+      "sha256": "1dab01393dec1fcbbbaa0a64a1b754a874704afc3a32bf5907db9edc09d6366c"
+    },
+    {
+      "bytes": 8835,
+      "path": "hotfixes/HF26-Surgical-Sanity/original/py/streaming_v56.py",
+      "sha256": "903e5570fae70e219d23ade82a3beab2de415deeffcd666fed360ce89dbd1aab"
+    },
+    {
+      "bytes": 18583,
+      "path": "hotfixes/HF26-Surgical-Sanity/patches/hf24-to-hf25-helper.patch",
+      "sha256": "a4ffdb4022e230e123c9e1a7139f8582158ca41570cf54551add37e8fd50b96f"
+    },
+    {
+      "bytes": 10850,
+      "path": "hotfixes/HF26-Surgical-Sanity/py/streaming_v56.py",
+      "sha256": "5fe9174f0f4b8f9da6dc01bfe2063aff19559448770abfa285eec52a14859760"
+    },
+    {
+      "bytes": 304619,
+      "path": "hotfixes/HF26-Surgical-Sanity/tests/fixtures/hf24-helper",
+      "sha256": "375d292045b1436b0260c9f9922c88e785e54eb8f06772e2e64e13b0465051f5"
+    },
+    {
+      "bytes": 311780,
+      "path": "hotfixes/HF26-Surgical-Sanity/tests/fixtures/hf25-helper",
+      "sha256": "1dab01393dec1fcbbbaa0a64a1b754a874704afc3a32bf5907db9edc09d6366c"
+    },
+    {
+      "bytes": 8835,
+      "path": "hotfixes/HF26-Surgical-Sanity/tests/fixtures/hf25-streaming_v56.py",
+      "sha256": "903e5570fae70e219d23ade82a3beab2de415deeffcd666fed360ce89dbd1aab"
+    },
+    {
+      "bytes": 7953,
+      "path": "hotfixes/HF26-Surgical-Sanity/tests/test_hf26_r2.py",
+      "sha256": "13b53aadb7fbd11331b1720d32001a06ebef965de119700f93dca17a34e99ba3"
+    },
+    {
+      "bytes": 8018,
+      "path": "hotfixes/HF27-Web-Capabilities/Apply-HF27-Web.sh",
+      "sha256": "3668fc82ec6cbcc1837bcd2849d5298bb740dfaf805c637d506d7d024d7ec272"
+    },
+    {
+      "bytes": 762,
+      "path": "hotfixes/HF27-Web-Capabilities/README.md",
+      "sha256": "fa4a4dbe7139ed000e5a2a16a78cb3fe9689d1d548b9f3666da39327868ddbe5"
+    },
+    {
+      "bytes": 839,
+      "path": "hotfixes/HF27-Web-Capabilities/aim-os-web-mcp.service",
+      "sha256": "6b1f76be4104d4d7302097ba2ef1e2d8be206672ff885df7aab822b9e7ba8214"
+    },
+    {
+      "bytes": 11718,
+      "path": "hotfixes/HF27-Web-Capabilities/files/agent_runner_v57.py",
+      "sha256": "fd980da2d090f395a9a0928144b72c9f1647cecc0f123ed44b62892c900cd819"
+    },
+    {
+      "bytes": 20515,
+      "path": "hotfixes/HF27-Web-Capabilities/files/mcp_gateway_v56.py",
+      "sha256": "4ba5807097ac5b65dbb1ab0959793a0adc65814dbce20e608ee44cf3ce002927"
+    },
+    {
+      "bytes": 6703,
+      "path": "hotfixes/HF27-Web-Capabilities/files/web_mcp_v27.py",
+      "sha256": "5934c40882d527fb5f4c7dd48b24675e118484a71645e90f1dd04857345d643b"
+    },
+    {
+      "bytes": 15333,
+      "path": "hotfixes/HF27-Web-Capabilities/files/web_tools_v27.py",
+      "sha256": "60274b92c1a7a2470164b5f246c85b6129051c805a2d309f3eaebb4c59700278"
+    },
+    {
+      "bytes": 5974,
+      "path": "hotfixes/HF28-Scoped-Capabilities/Apply-HF28-Capabilities.sh",
+      "sha256": "25bc5ac3a3877b0f0b1a168af4f3369ffcfa7e100ad1ce7abd7ef4ee348ac1dc"
+    },
+    {
+      "bytes": 383,
+      "path": "hotfixes/HF28-Scoped-Capabilities/MANIFEST.sha256",
+      "sha256": "46f9598a24ebf654abbd28da6c48523460d57176068b68b5e2a7db8e664705d1"
+    },
+    {
+      "bytes": 2035,
+      "path": "hotfixes/HF28-Scoped-Capabilities/README.md",
+      "sha256": "de94d248baa8aadf6039dc768199a6b989e0a4eee8f88a03989c0df45a9a9e9a"
+    },
+    {
+      "bytes": 1050,
+      "path": "hotfixes/HF28-Scoped-Capabilities/aim-os-capabilities-mcp.service",
+      "sha256": "7e3f314cbbdbe3422fde8f2377c0d806a81500ae84e842d9bcf9a675eef0bd87"
+    },
+    {
+      "bytes": 7209,
+      "path": "hotfixes/HF28-Scoped-Capabilities/files/capability_admin_v28.py",
+      "sha256": "505c6f76caca8cd90ae32b08d1122fd4feb5e6ab581c4853643fefe039aeffb0"
+    },
+    {
+      "bytes": 29946,
+      "path": "hotfixes/HF28-Scoped-Capabilities/files/capability_core_v28.py",
+      "sha256": "5c185dfa1f68b82cceb262005577d207682de00e93b9d6b328f56216152d69ea"
+    },
+    {
+      "bytes": 10405,
+      "path": "hotfixes/HF28-Scoped-Capabilities/files/capability_mcp_v28.py",
+      "sha256": "3ad76abc323329ef6ebff1d7443bae3c9d8445f5aba093b110bff82a609c3142"
+    },
+    {
+      "bytes": 33292,
+      "path": "installers/linux/Install-AIMOS-0.8-Linux.sh",
+      "sha256": "65a2aeef2d76c2867928d5212e4ea1812de8269d5f8c39a325484f14e10a40e4"
+    },
+    {
+      "bytes": 3417,
+      "path": "installers/linux/Repair-AIMOS-0.8-Linux.sh",
+      "sha256": "945f8aa751e7f1dcf197a2334663a84095ce115c25ce2b5485da0fd0e650796c"
+    },
+    {
+      "bytes": 4366,
+      "path": "installers/linux/Rollback-AIMOS-0.8-Linux.sh",
+      "sha256": "9bc1a692c2022e4031b9d46aa8bd669a17be95f1479779ffade43b10f2d4b884"
+    },
+    {
+      "bytes": 22610,
+      "path": "installers/linux/Test-AIMOS-0.8-Linux.sh",
+      "sha256": "33c0c5ee0f8ef5a46aef1a7e34d9a74db5072a27d91020ed96b108608cb16c34"
+    },
+    {
+      "bytes": 178894,
+      "path": "installers/linux/payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip",
+      "sha256": "f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a"
+    },
+    {
+      "bytes": 390758,
+      "path": "installers/linux/payload/aim-os-shared-core-v08.tar.gz",
+      "sha256": "3d8984c851c33ab73255083a3c6d6ce266bdc1c29a950fa7c4dc9c7780b849e4"
+    },
+    {
+      "bytes": 11473,
+      "path": "installers/windows-vm/Install-AIMOS-0.8-WindowsVM.ps1",
+      "sha256": "4e3f2b442661a0aba2bbe6571a56c152a12e3d07722e93d9bcb45ef703b63074"
+    },
+    {
+      "bytes": 30424,
+      "path": "installers/windows-vm/Repair-AIMOS-0.8-WindowsLab.ps1",
+      "sha256": "43894d17d2773b7c86b6d8161da998f0b6fb1394f70d0389ae7c913c7b354885"
+    },
+    {
+      "bytes": 10070,
+      "path": "installers/windows-vm/Rollback-AIMOS-0.8-WindowsLab.ps1",
+      "sha256": "fc650e6edfde618328b371a5131cdea3d7095a4cd85efcb6c93d716d01cd2d89"
+    },
+    {
+      "bytes": 1634,
+      "path": "installers/windows-vm/Test-AIMOS-0.8-WindowsLab.ps1",
+      "sha256": "ce5116fa0bc5cb041beb82a4f17f42bb69f07e447726a0fdd60c10f8d6889b44"
+    },
+    {
+      "bytes": 178894,
+      "path": "installers/windows-vm/payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip",
+      "sha256": "f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a"
+    },
+    {
+      "bytes": 425580,
+      "path": "installers/windows-vm/payload/aim-os-shared-core-v08.zip",
+      "sha256": "68160eb6bbf4f6c985ce98043bceca43a84365a171f6689b44d1365aae309247"
+    },
+    {
+      "bytes": 37781,
+      "path": "installers/windows-vm/provision-windows-vm.sh",
+      "sha256": "380270af8dd0da830767cb41db7e969cd6114c2fb5a89afd3dc30cade6212fae"
+    },
+    {
+      "bytes": 3184,
+      "path": "installers/windows-vm/selftest-security-v8.sh",
+      "sha256": "1659e7ace2c61836af26c2fade2d18e3f454cbf23d725c8ab64f9e64f8a23a8f"
+    },
+    {
+      "bytes": 21612,
+      "path": "installers/windows-vm/verify-aim-os-v08.sh",
+      "sha256": "09f4cd84dfe67732755a58cfd0a3e392524a3bacda5e3ad84b88897dc1da931b"
+    },
+    {
+      "bytes": 8509,
+      "path": "installers/windows-vm/verify-worker-v08.sh",
+      "sha256": "49356830385c9c0eb07514172051bf4ab156aa842e61c3e06a2a01ce677913e4"
+    },
+    {
+      "bytes": 178894,
+      "path": "payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip",
+      "sha256": "f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a"
+    },
+    {
+      "bytes": 477,
+      "path": "payload/README.md",
+      "sha256": "2aeb8240d8c6b71801683a85e7c18792538f31171067ed16519e9f3694a6a88d"
+    },
+    {
+      "bytes": 3412,
+      "path": "repairs/Repair-AIMOS-HF12-Web.sh",
+      "sha256": "5879c0143985077f65cedadacd10e4f2d8aa93af126b7fd2061b5e2239912ea4"
+    },
+    {
+      "bytes": 2634,
+      "path": "tests/Test-Windows-DependencyMap.ps1",
+      "sha256": "e71acd91da9cd6b3a306d7129297bb1278fc2a4b28600eedbc46219024b3810e"
+    },
+    {
+      "bytes": 2740,
+      "path": "tests/Test-WslProcess.ps1",
+      "sha256": "8a8287c1fcdbed78603c3e0211559ca96e1bd81715fb07e2973e3a78758be416"
+    },
+    {
+      "bytes": 52,
+      "path": "tests/pytest.ini",
+      "sha256": "11acc70260315b1fa93eda40f52141b1a7fe45fb9cf5ee972b8c11ecb16b93ea"
+    },
+    {
+      "bytes": 313,
+      "path": "tests/requirements-audit-v64.txt",
+      "sha256": "51c19da8cce3fd02b82701edd7e9e78b24b4baff62b9520f7554c1c7be61e7f0"
+    },
+    {
+      "bytes": 306,
+      "path": "tests/requirements-hf19.txt",
+      "sha256": "dca3f9eb0315059157d77a5c1730ae2edc5b431b412aefd4e09c24374f34ec84"
+    },
+    {
+      "bytes": 919,
+      "path": "tests/requirements-tested.txt",
+      "sha256": "b4a2e5d987628980250da0f8448695e417c2620b58e92493f15771023ae18c71"
+    },
+    {
+      "bytes": 205,
+      "path": "tests/requirements-ui-hf19.json",
+      "sha256": "7351b829620b69b50335265446bebf0e7dcd4d5f072eb7df6aa66d5f8ca050a8"
+    },
+    {
+      "bytes": 1351,
+      "path": "tests/run-regressions.py",
+      "sha256": "74aa657bb3d94d7c2cb804c0e82ecbdf12550f7011016083268d501f56003fbe"
+    },
+    {
+      "bytes": 3585,
+      "path": "tests/test_admission_hf20.py",
+      "sha256": "2fd2879637ec841743a8e2673b4b8d1c5c453bd8a13a32cf2ec8f17c66464996"
+    },
+    {
+      "bytes": 4309,
+      "path": "tests/test_agent_discovery_permissions_v66.py",
+      "sha256": "dfbb195473cc84e09ce7674e85054237ac7362fdac0154f0048c99ad863ebba1"
+    },
+    {
+      "bytes": 1833,
+      "path": "tests/test_app_installs_v65.cjs",
+      "sha256": "571eb3d3c95417027f7fae7ace67fc3d3fdacc0cc06b1fd0e732a39de9e8e579"
+    },
+    {
+      "bytes": 17723,
+      "path": "tests/test_app_sanity_v65.py",
+      "sha256": "8c9e9145ee6ec5237dc0ad2a76c8e17fa4be09972e3fde5e9b210f131448b103"
+    },
+    {
+      "bytes": 1616,
+      "path": "tests/test_audit_ui_v64.cjs",
+      "sha256": "78b02ad026057d6aedcf4da0a0b403531c10a64367dacf93bae81a9d65573c79"
+    },
+    {
+      "bytes": 14316,
+      "path": "tests/test_audit_v64.py",
+      "sha256": "e72f05dc8036290570ab23c2e7d6cb1ece61e079b8f88f41c5b40a1ae4d1e352"
+    },
+    {
+      "bytes": 3843,
+      "path": "tests/test_bootstrap_status_hf17.py",
+      "sha256": "dc39783594400b1e2f7407990b94bd12ef216a132af96f3986308645d27818f3"
+    },
+    {
+      "bytes": 10948,
+      "path": "tests/test_control_apps_v63.py",
+      "sha256": "1aa8ad0ca50dbcf8996371f206bdaefc2e522749034c4970202b3d4bc3912042"
+    },
+    {
+      "bytes": 2135,
+      "path": "tests/test_coordinator_smoke_v64.py",
+      "sha256": "c70e1959cb4d2eb38c0718b63168396cc1ecde82fbdf16226719355b0a9ff0b3"
+    },
+    {
+      "bytes": 3581,
+      "path": "tests/test_cumulative_package_hf22.py",
+      "sha256": "bef70b3c51526028f84660b412d49d9ecca6eef465640bc48c7986479367d31d"
+    },
+    {
+      "bytes": 21039,
+      "path": "tests/test_discovery_enrollment_hf19.py",
+      "sha256": "864525c96fb645bd5d72fc676e42a4d4da42441283840da3c68b4d7bb7014a6d"
+    },
+    {
+      "bytes": 16601,
+      "path": "tests/test_enrollment_hf19.py",
+      "sha256": "385b25fb4f1c981a58b523679df540c4ab9fd5faf7173b1cb96312d3cdc730f3"
+    },
+    {
+      "bytes": 7091,
+      "path": "tests/test_enrollment_ui_hf19.cjs",
+      "sha256": "27428c6a21abce69df16caf14f5567cbab7b1d35cd613c4192bb2fc34b470065"
+    },
+    {
+      "bytes": 5108,
+      "path": "tests/test_gateway_v56.py",
+      "sha256": "111266fb13ad56c943f4cb80bbcbde2671c51ee3b0854e847e1ae8658be9cb4e"
+    },
+    {
+      "bytes": 2566,
+      "path": "tests/test_hardware_headless_v60.py",
+      "sha256": "8982a29c8d978bb5bd7673d3d4618846a2d6b79819ad5ca3cf1e0a3c5e696ec0"
+    },
+    {
+      "bytes": 8826,
+      "path": "tests/test_hf18_progress_and_app_isolation.py",
+      "sha256": "894a648ef5cafbd0710dab15ed1e37dcbfc09ae942f0ede6a22a3a5ab3880750"
+    },
+    {
+      "bytes": 9751,
+      "path": "tests/test_hf19_enrollment_integration.py",
+      "sha256": "77ece99164af4b3765fb6d4114b56abc2655584060d44764c92fbf1349d74441"
+    },
+    {
+      "bytes": 11522,
+      "path": "tests/test_hf21_audio.py",
+      "sha256": "6fcbd0392fbd5b985b82a9b733723087008a617ce4e6da26aacddcf5fa62951f"
+    },
+    {
+      "bytes": 2257,
+      "path": "tests/test_hf21_install_smoke.py",
+      "sha256": "033276b2fbc398b73f866ce518812b8f884381d3ee5f74f96ff206a1817602e2"
+    },
+    {
+      "bytes": 4792,
+      "path": "tests/test_hf22_gguf_metadata.py",
+      "sha256": "1e2d5ea9cbab60799094740b0381309020b1605c2fef0b1e7caa6559d58390e3"
+    },
+    {
+      "bytes": 5260,
+      "path": "tests/test_hf23_tool_calls.py",
+      "sha256": "d19ba74e5904967bb071b1380795f7bc3aac5bd96ff04e49e37e36fe125c8455"
+    },
+    {
+      "bytes": 4569,
+      "path": "tests/test_hf24_audio_tool_correction.py",
+      "sha256": "af2386df95e1bc2200817979c6f3544d17c02120fead42dcd6940533d5e54b11"
+    },
+    {
+      "bytes": 10307,
+      "path": "tests/test_hf25_openwebui_reliability.py",
+      "sha256": "e2e80dd27f775db812c7cf0b4e3d75399154fea5c9aa47a92852e7d884975bcf"
+    },
+    {
+      "bytes": 3364,
+      "path": "tests/test_hf26_installer.py",
+      "sha256": "9d386c0d5c95cee45d09b2d011eee2af1897940d21e56ec787d338953f62032b"
+    },
+    {
+      "bytes": 7985,
+      "path": "tests/test_hf26_r2.py",
+      "sha256": "8e78ea4d9ce30f16945afcd6afdbc9bd7eccdc4fdc06bf041de33904173b5cb7"
+    },
+    {
+      "bytes": 8804,
+      "path": "tests/test_hf26_surgical_sanity.py",
+      "sha256": "8ab671df0831925845f980904cb5811bca952d68a5498798960286b2d09e85d1"
+    },
+    {
+      "bytes": 9414,
+      "path": "tests/test_hf27_web_tools.py",
+      "sha256": "95a127db9cc6789b7efc52f8be0eff2a5f8129a8dfb5eeda557ab4df74b930bb"
+    },
+    {
+      "bytes": 13501,
+      "path": "tests/test_hf28_capabilities.py",
+      "sha256": "f3cd06240a5d2f3fce69e6be35729aac790ab8b035ac36ae13ca64c004e3ec73"
+    },
+    {
+      "bytes": 3633,
+      "path": "tests/test_hf28_installer.py",
+      "sha256": "224f64b41d38618dafee1303af1b691f0797865556960452a3e6d73941a906a0"
+    },
+    {
+      "bytes": 1963,
+      "path": "tests/test_hf28_package.py",
+      "sha256": "51047f2965872e8d52d0b8f873fa9fe0920d2144ee551296737f188c30fec055"
+    },
+    {
+      "bytes": 6149,
+      "path": "tests/test_integration_v56.py",
+      "sha256": "1eab868a8cef99261b2064c81ffd74da3d33c9f5bb8e3048e0984de6acccb5f6"
+    },
+    {
+      "bytes": 3770,
+      "path": "tests/test_leases_v56.py",
+      "sha256": "9e69077021d5f1fb37b9d07007eaa0afd4e922b6cb52dbd12356cfb87a1cb5cb"
+    },
+    {
+      "bytes": 2221,
+      "path": "tests/test_payload_parity_v64.py",
+      "sha256": "6921455588c1dc21976e05c5198316301e7d6274952bce39e5dee8a614f01101"
+    },
+    {
+      "bytes": 2936,
+      "path": "tests/test_roles_v59.cjs",
+      "sha256": "8edd7a6c13de0e100ef1adc7db9426cbfda2ad38aee10919729d93b9013db66f"
+    },
+    {
+      "bytes": 11602,
+      "path": "tests/test_runtime_lifecycle_v62.py",
+      "sha256": "eede6b09ea682c4014ab1282cf7b0bf54b476ed4e81cc8fedd019b4e8c0bbe6d"
+    },
+    {
+      "bytes": 2824,
+      "path": "tests/test_runtime_ui_v62.cjs",
+      "sha256": "db164cf554904c06642ede85a9fabce08d1963441f60b0ad698328d6782fe22d"
+    },
+    {
+      "bytes": 4223,
+      "path": "tests/test_settings_apps_v63.cjs",
+      "sha256": "78e29675628473ff835964d282cba5ef26c1456de30b67684213bd7593e4c02b"
+    },
+    {
+      "bytes": 2498,
+      "path": "tests/test_tunnel_v56.py",
+      "sha256": "267fcd40e2c6d889dd0259382536020f18ceaab9601c13793b7c277baa046864"
+    },
+    {
+      "bytes": 5747,
+      "path": "tests/test_ui_layout_hf19.py",
+      "sha256": "4423d90c258de092fb3c870a8bb0ed5bf38527727c2154b0cea5f3ddd0bc77a7"
+    },
+    {
+      "bytes": 5447,
+      "path": "tests/test_ui_v56.cjs",
+      "sha256": "781e18f3d9c21293eb231a674101f8c8903917f46221f313fe998b48a8e3d605"
+    },
+    {
+      "bytes": 10665,
+      "path": "tests/test_v56.py",
+      "sha256": "2264bdc639219fcf2265f1ff2e1c8c9e758b1dde623b8dbbf920116e9067d001"
+    },
+    {
+      "bytes": 8778,
+      "path": "tests/test_v57.py",
+      "sha256": "504c58e708366afb761ae9039dd9fd37c4d04fdc01587e2c57a92c5137684890"
+    },
+    {
+      "bytes": 17391,
+      "path": "tests/test_v58.py",
+      "sha256": "daf82c4fa20055cde914d2a1832e8c08804210494d29c8d297dfd044bc5796d5"
+    },
+    {
+      "bytes": 26655,
+      "path": "tests/test_v59.py",
+      "sha256": "269b1b1b4af9ffea381dbbea4f0ca0a4f3bb67ade08b86b456d39c75ea08cf72"
+    },
+    {
+      "bytes": 2722,
+      "path": "tests/test_web_startup_v61.py",
+      "sha256": "8ed21bbe369b26e65bfa8a2f1d6a110d828a678b3fe3fd603a791816e644da91"
+    },
+    {
+      "bytes": 8061,
+      "path": "tests/test_windows_dependency_map.py",
+      "sha256": "9c4115816b1c2275a6d9a08d4d9573416b4ac2e2c6a59f6129cf7ced913b2fb9"
+    },
+    {
+      "bytes": 5165,
+      "path": "tests/test_windows_enrollment_hf19.py",
+      "sha256": "d399ac8558066c4360b2851acea78f682f7c1f5e3c2d0c4f0f3c30f7a4088e01"
+    },
+    {
+      "bytes": 10479,
+      "path": "tests/test_worker_portal_hf19.py",
+      "sha256": "70d4c348487e847a3aab767a10049dcad79242dc294a56ef4029b1f6d7152b08"
+    },
+    {
+      "bytes": 11279,
+      "path": "tests/test_worker_portal_ui_hf19.py",
+      "sha256": "eec34c51af38099ab0e391f50588bdbc9962ddcfcd61e548efc527b50aa24be9"
+    },
+    {
+      "bytes": 1540,
+      "path": "tests/test_wsl_process.py",
+      "sha256": "2121b409df9098fb122db85a1f5199747edc4947c6ca0785818fbc1d6a30b9ae"
+    }
+  ],
+  "ha": {
+    "automatic_coordinator_election": true,
+    "fencing": true,
+    "leader_leases": true,
+    "only_when_safe_quorum": true,
+    "qualification": "Physical/runtime validation pending; see qualification/RC1.json",
+    "standby_snapshot_required_before_enable": true,
+    "state_replication": true,
+    "two_node_witness_required": true,
+    "witness_auth": "separate bearer token",
+    "witness_installer": "Install-Witness-Linux.sh",
+    "witness_transport": "HTTPS"
+  },
+  "hf11_headless_nvidia": {
+    "debian_driver": "nvidia-kernel-dkms or nvidia-open-kernel-dkms",
+    "debian_userspace": [
+      "libcuda1",
+      "nvidia-vulkan-icd",
+      "nvidia-smi"
+    ],
+    "no_desktop_metapackage_fallback": true,
+    "qualification": "228 Python regression cases passed before sealing; target GPU execution unverified",
+    "role_protocol_unchanged": 59
+  },
+  "hf12_web_install": {
+    "all_repair_seals_updated": true,
+    "application_tests": 231,
+    "credential_umask_scoped": true,
+    "malformed_installer_url_fixed": true,
+    "role_directory_mode": "0755",
+    "target_iso_boot": "NOT_EXECUTED"
+  },
+  "hf13_runtime_lifecycle": {
+    "automatic_runtime_install": false,
+    "default": "none",
+    "exclusive": [
+      "ollama",
+      "llama_cpp",
+      "docker"
+    ],
+    "orchestrator_local_inference": false,
+    "preserve_models_on_uninstall": true,
+    "target_iso_boot": "NOT_EXECUTED"
+  },
+  "hf14_control_apps": {
+    "librechat": "on-demand Docker Compose frontend and isolated MongoDB; broker model discovery; persistent credentials/volumes; no inference engine",
+    "live_iso_boot_and_docker_deployment": "NOT_EXECUTED",
+    "llama_publication": "preflight write access before compile; publish public code before exposing atomic links; conservative permission-safe inventory",
+    "settings": "persistent controls and drafts; coalesced background refresh",
+    "shared_core_members": 45,
+    "system_power": "authenticated explicit restart/shutdown; delayed root systemd timer; busy checks"
+  },
+  "hf15_audit": {
+    "production_ready": false,
+    "report": "docs/AUDIT-V64.md",
+    "seals": "source/Linux/Windows byte parity required"
+  },
+  "hf16_app_installation": {
+    "docker_container_rollback": true,
+    "live_deployment": "NOT_EXECUTED",
+    "managed_agent_cli_preflight": true,
+    "report": "docs/APP-INSTALLATION-SANITY-V65.md",
+    "staged_native_updates": true
+  },
+  "hf18_iso_app_sanity": {
+    "docker_container_rollback": true,
+    "live_deployment": "NOT_EXECUTED",
+    "managed_agent_cli_preflight": true,
+    "report": "docs/HF18-ISO-APP-PROGRESS-AUDIT.md",
+    "staged_native_updates": true
+  },
+  "hf19_enrollment_and_ui": {
+    "automatic_enrollment": "never-enrolled workers only",
+    "coordinator_https_port": 7845,
+    "discovery_udp_port": 7819,
+    "durable_enrollment_history": true,
+    "existing_identity_recovery": true,
+    "live_deployment": "NOT_EXECUTED",
+    "pairing_approval_required": true,
+    "report": "docs/HF19-ENROLLMENT-AND-UI-AUDIT.md",
+    "responsive_control_navigation": true,
+    "worker_portal_https_port": 7846
+  },
+  "hf20_admission": {
+    "admin_endpoint": "/aim/v06/cluster/admission",
+    "integrated": true,
+    "live_qualification": "PENDING",
+    "source": "hotfixes/HF20-Admission"
+  },
+  "hf21_audio_cpp": {
+    "gguf_architecture_guard": true,
+    "integrated": true,
+    "live_qualification": "PENDING",
+    "optional_worker_unit": true,
+    "runtime_binary_bundled": false,
+    "source": "hotfixes/HF21-AudioCpp",
+    "tts_asr_bridge": true
+  },
+  "hf22_gguf_metadata": {
+    "integrated": true,
+    "real_model_qualification": "PENDING",
+    "source": "hotfixes/HF22-GGUF-Metadata",
+    "streaming_bounded_parser": true,
+    "validated_v2_v3": true
+  },
+  "hf23_native_tools": {
+    "integrated": true,
+    "live_qualification": "PENDING",
+    "native_tool_validation": true,
+    "source": "hotfixes/HF23-Native-Tools",
+    "upstream_peg_parser_repaired": false,
+    "worker_sse_error_integrity": true
+  },
+  "hf24_audio_tool_routing": {
+    "bounded_scalar_array_skip": true,
+    "integrated": true,
+    "json_tool_echo_rejection": true,
+    "known_audio_repo_chat_guard": true,
+    "runtime_model_validation": "PENDING",
+    "source": "hotfixes/HF24-Audio-Tool-Routing"
+  },
+  "hf25_openwebui_reliability": {
+    "idempotent_native_docker_convergence": true,
+    "integrated": true,
+    "live_qualification": "PENDING",
+    "no_reconcile_restart": true,
+    "secret_safe_diagnostics": true,
+    "source": "hotfixes/HF25-OpenWebUI-Reliability"
+  },
+  "hf26_r2_upgrade": {
+    "accepted_coordinator_helper_baselines": [
+      "HF24",
+      "HF25",
+      "HF26"
+    ],
+    "integrated": true,
+    "known_streaming_baselines": [
+      "HF25",
+      "HF26"
+    ],
+    "live_qualification": "PENDING",
+    "runtime_payload_unchanged": true,
+    "source": "hotfixes/HF26-Surgical-Sanity",
+    "verified_hf24_to_hf25_transition": true
+  },
+  "hf26_surgical_sanity": {
+    "bounded_sse_indexes": true,
+    "docker_openwebui_secret_preserved": true,
+    "integrated": true,
+    "live_qualification": "PENDING",
+    "native_openwebui_version_reuse": true,
+    "source": "hotfixes/HF26-Surgical-Sanity",
+    "stream_terminal_validation": true
+  },
+  "hf27_web_capabilities": {
+    "integrated": true,
+    "live_qualification": "PENDING",
+    "playwright_chromium_download_required": true,
+    "privileged_mcp_port": 18090,
+    "web_only_mcp_port": 18091,
+    "web_tools_opt_in": true
+  },
+  "hf28_scoped_capabilities": {
+    "disabled_by_default": true,
+    "fts_documents": true,
+    "human_approval": true,
+    "image_forwarding": true,
+    "independent_identity_tokens": true,
+    "integrated": true,
+    "live_qualification": "PENDING",
+    "oauth_pkce_vault": true,
+    "read_only_sql": true,
+    "sandbox_optional_fail_closed": true,
+    "scoped_mcp_port": 18092,
+    "source": "hotfixes/HF28-Scoped-Capabilities"
+  },
+  "historical_qualification_hf13": {
+    "application_python_tests": 280,
+    "builder_selftest": "PASS",
+    "builder_suite_results": [
+      {
+        "file": "test-allocate-chroot-workdir.py",
+        "returncode": 0
+      },
+      {
+        "file": "test-build-runtime-bundle.py",
+        "returncode": 0
+      },
+      {
+        "file": "test-check-aim-installer-prereqs.py",
+        "returncode": 0
+      },
+      {
+        "file": "test-publish-iso.py",
+        "returncode": 0
+      },
+      {
+        "file": "test-target-chroot-preflight.py",
+        "returncode": 0
+      },
+      {
+        "file": "test-validate-aim-payload.py",
+        "returncode": 0
+      },
+      {
+        "file": "test-role-selection.py",
+        "returncode": 0
+      }
+    ],
+    "builder_suites_passed": 7,
+    "date": "2026-10-16",
+    "dom_checks": 26,
+    "hf14": "See builder qualification/HF14-* for fresh evidence and limitations",
+    "iso_blockers": [
+      "all chroot workspace candidates are nodev",
+      "effective Linux capabilities are zero",
+      "xorriso/mmdebstrap/debootstrap unavailable",
+      "no Debian source ISO attached"
+    ],
+    "iso_build": "NOT_EXECUTED",
+    "iso_environment": {
+      "cap_eff": "0000000000000000",
+      "source_iso": [],
+      "tools": {
+        "debootstrap": null,
+        "mmdebstrap": null,
+        "mount": "/usr/bin/mount",
+        "qemu-system-x86_64": null,
+        "xorriso": null
+      },
+      "uid": 0
+    },
+    "native_chat_compile_evidence": "HF5/HF6 pinned CPU build and chat smoke; source pin/build flags unchanged",
+    "native_embedding_smoke": {
+      "commit": "7e4c0a96880dae4fc4268ad441f8a6446bd5460a",
+      "dimensions": 288,
+      "http_embeddings": true,
+      "inputs": 2,
+      "scope": "Native Ubuntu CPU protocol smoke with a tiny test model; no semantic quality or multi-machine qualification"
+    },
+    "native_llama_commit": "7e4c0a96880dae4fc4268ad441f8a6446bd5460a",
+    "new_role_tests": 46,
+    "not_executed": [
+      "Debian ISO assembly",
+      "BIOS/UEFI and offline installation of both roles",
+      "installed-appliance systemd/cgroup limits and rollback/reboot",
+      "physical GPU qualification",
+      "multi-machine inference and fault tests",
+      "Windows/WSL wizard execution"
+    ],
+    "notes": [
+      "15 FastAPI on_event deprecation warnings",
+      "existing model download frameworks need network access or pre-staged artifacts",
+      "native tiny model embedding smoke does not qualify semantic quality",
+      "unrestricted root programs can override managed-service policy"
+    ],
+    "powershell_parse": "PASS",
+    "production_ready": false,
+    "real_pinned_https": "PASS",
+    "real_stdio_mcp": "PASS",
+    "release": "r49-RC1-HF7 / v59",
+    "signed_tools_tamper_and_replay": "PASS",
+    "source_syntax": {
+      "counts": {
+        "powershell": 9,
+        "python": 56,
+        "shell": 36
+      },
+      "errors": []
+    },
+    "status": "source-qualified-release-candidate",
+    "target_Debian_ABI": false
+  },
+  "historical_qualification_hf14": {
+    "application_python_tests": 280,
+    "application_tests": 280,
+    "builder_suites": 14,
+    "dom_suites": 4,
+    "fresh_powershell_runtime": "NOT_EXECUTED",
+    "full_iso_build": "NOT_EXECUTED",
+    "hf14": "See builder qualification/HF14-* for fresh evidence and limitations",
+    "hf14_new_cases": 15,
+    "live_librechat_deployment": "NOT_EXECUTED",
+    "local_coordinator_http": "PASS",
+    "native_llama_compile": "NOT_EXECUTED",
+    "physical_gpu": "NOT_EXECUTED",
+    "real_permission_reproduction": "PASS",
+    "release": "r49 RC1 HF14 / application v63",
+    "shared_core_members": 45,
+    "status": "source-qualified-release-candidate",
+    "target_systemd_boot": "NOT_EXECUTED"
+  },
+  "historical_qualification_hf15": {
+    "baseline": {
+      "failed": 19,
+      "new_failure_reproductions": 19,
+      "passed": 269,
+      "skipped": 1
+    },
+    "builder_selftest": "PASS",
+    "builder_suites": 14,
+    "canonical_coordinator_asgi_routes": "PASS; no background daemon lifecycle",
+    "date": "2026-11-12",
+    "dom_assertions": 68,
+    "dom_suites": 5,
+    "fresh_powershell_runtime": "NOT_EXECUTED",
+    "full_iso_build": "NOT_EXECUTED",
+    "live_librechat_deployment": "NOT_EXECUTED",
+    "native_llama_compile": "NOT_EXECUTED",
+    "notes": [
+      "Historical HF14 qualification is preserved separately",
+      "Existing framework deprecation warnings remain",
+      "Pyflakes reports unused imports/locals; no undefined-name findings",
+      "Checksum inventories are generated after evidence packaging"
+    ],
+    "physical_gpu": "NOT_EXECUTED",
+    "power_loss_testing": "NOT_EXECUTED",
+    "production_ready": false,
+    "python_tests": {
+      "additional_subtests_passed": 2,
+      "failed": 0,
+      "passed": 333,
+      "skip_reason": "PowerShell/WSL process emulation requires unavailable pwsh",
+      "skipped": 1,
+      "warnings": 27
+    },
+    "release": "r49 RC1 HF15 / application v64",
+    "root_fixtures": "Private ownership and root CLI/repair gates emulated; actual production UID checks remain intact",
+    "shared_core_members": 46,
+    "source_syntax": {
+      "counts": {
+        "javascript": 6,
+        "python": 80,
+        "shell": 35
+      },
+      "errors": [],
+      "powershell": "NOT_EXECUTED; portable wrapper tests run"
+    },
+    "status": "source-qualified-release-candidate",
+    "target_systemd_boot": "NOT_EXECUTED"
+  },
+  "historical_qualification_hf18": {
+    "app_installation_pre_fix_failures": 19,
+    "app_installation_tests": 44,
+    "baseline": {
+      "failed": 19,
+      "new_failure_reproductions": 19,
+      "passed": 269,
+      "skipped": 1
+    },
+    "builder_selftest": "PASS",
+    "builder_suites": 14,
+    "canonical_coordinator_asgi_routes": "PASS; no background daemon lifecycle",
+    "date": "2026-11-12",
+    "dom_assertions": 78,
+    "dom_suites": 6,
+    "fresh_powershell_runtime": "NOT_EXECUTED",
+    "full_iso_build": "NOT_EXECUTED",
+    "live_app_installations": "NOT_EXECUTED",
+    "live_librechat_deployment": "NOT_EXECUTED",
+    "native_llama_compile": "NOT_EXECUTED",
+    "notes": [
+      "Historical HF14 qualification is preserved separately",
+      "Existing framework deprecation warnings remain",
+      "Pyflakes reports unused imports/locals; no undefined-name findings",
+      "Checksum inventories are generated after evidence packaging"
+    ],
+    "physical_gpu": "NOT_EXECUTED",
+    "power_loss_testing": "NOT_EXECUTED",
+    "production_ready": false,
+    "python_tests": {
+      "additional_subtests_passed": 2,
+      "failed": 0,
+      "passed": 377,
+      "skip_reason": "pwsh unavailable for WSL process emulation",
+      "skipped": 1,
+      "warnings": 27
+    },
+    "release": "r49 RC1 HF16 / application v65",
+    "root_fixtures": "Private ownership and root CLI/repair gates emulated; actual production UID checks remain intact",
+    "shared_core_members": 46,
+    "source_report": "docs/APP-INSTALLATION-SANITY-V65.md",
+    "source_syntax": {
+      "counts": {
+        "javascript": 7,
+        "python": 81,
+        "shell": 35
+      },
+      "errors": [],
+      "powershell": "NOT_EXECUTED; portable wrapper contracts run"
+    },
+    "status": "source-qualified-release-candidate",
+    "target_systemd_boot": "NOT_EXECUTED"
+  },
+  "historical_qualification_v55": {
+    "agent_deleted_model_selection_scrub_regression": true,
+    "app_manifest_privileged_stdin_regression": true,
+    "autopilot_ollama_catalog_preservation_regression": true,
+    "broken_dpkg_nested_bootstrap_regression": true,
+    "caller_max_tokens_capacity_clamp_regression": true,
+    "cluster_capacity_excludes_coordinator_regression": true,
+    "cluster_early_failure_telemetry_regression": true,
+    "cluster_live_telemetry_regression": true,
+    "cluster_model_delete_no_local_router_regression": true,
+    "cluster_model_pull_no_local_router_regression": true,
+    "cluster_post_provision_reconcile_regression": true,
+    "control_center_embedded_javascript_syntax_regression": true,
+    "control_center_live_health_overrides_stale_native_heartbeat_regression": true,
+    "control_center_v32_surface_regression": true,
+    "control_center_v33_dual_model_catalog_regression": true,
+    "controlaim_canonical_redirect_regression": true,
+    "coordinator_https_compile_definition_regression": true,
+    "coordinator_management_tooling_contract_regression": true,
+    "coordinator_reuse_real_rpath_contract_regression": true,
+    "coordinator_reuse_runtime_layout_marker_regression": true,
+    "coordinator_runtime_status_managed_binary_provenance_regression": true,
+    "coordinator_storage_visibility_regression": true,
+    "deferred_pairing_helper_path_regression": true,
+    "diagnostics_fail_soft_regression": true,
+    "docker_environment_argv_redaction_regression": true,
+    "docker_private_env_file_regression": true,
+    "dual_management_runtime_validation_regression": true,
+    "dynamic_launcher_readiness_regression": true,
+    "enrollment_token_process_arg_regression": true,
+    "exact_worker_chat_token_count_admission_regression": true,
+    "extension_enrollment_patcher_atomic_regression": true,
+    "fresh_final_archive_requalification_regression": true,
+    "fresh_role_conversion_secret_generation_regression": true,
+    "gguf_only_toggle_query_regression": true,
+    "hardware_execution_required": true,
+    "hardware_plan": [
+      "stack_hotplug",
+      "power_loss",
+      "thermal_soak",
+      "accelerator_reset",
+      "coordinator_failover",
+      "ab_rollback",
+      "tpm_quote"
+    ],
+    "helper_apt_idempotency_broken_dpkg_regression": true,
+    "hf_compact_model_discovery_regression": true,
+    "hf_exact_repo_no_substitution_regression": true,
+    "hf_gguf_fit_filter_regression": true,
+    "hf_model_discovery_rejection_diagnostics_regression": true,
+    "ifupdown_exact_rollback_regression": true,
+    "ifupdown_existing_vlan_only_regression": true,
+    "ifupdown_transactional_write_regression": true,
+    "interface_api_key_absent_prior_rollback_regression": true,
+    "interface_api_key_live_authority_regression": true,
+    "interface_api_key_managed_consumer_transaction_regression": true,
+    "interface_api_key_rotation_persistence_regression": true,
+    "interface_api_key_systemexit_rollback_regression": true,
+    "launcher_lifecycle_suppression_regression": true,
+    "launcher_new_tab_private_ip_regression": true,
+    "legacy_internal_rpath_repair_scope_regression": true,
+    "legacy_systemd_unit_sandbox_reconciliation_regression": true,
+    "linux_firewall_opt_in_regression": true,
+    "linux_rollback_base_entrypoint_hash_regression": true,
+    "linux_sealed_core_integrity_regression": true,
+    "linux_secret_file_input_regression": true,
+    "linux_validator_private_header_regression": true,
+    "llama_cpp_low_memory_parallelism_regression": true,
+    "llama_cpp_origin_rpath_relocation_regression": true,
+    "llama_cpp_post_swap_loader_closure_regression": true,
+    "llama_cpp_release_pin_regression": true,
+    "llama_cpp_transactional_rebuild_regression": true,
+    "model_artifact_index_cleanup_regression": true,
+    "model_browser_compute_filter_regression": true,
+    "model_browser_gpu_presence_regression": true,
+    "model_browser_request_concurrency_regression": true,
+    "model_browser_same_key_inflight_dedup_regression": true,
+    "model_delete_reference_cleanup_regression": true,
+    "model_fit_single_worker_no_idle_peer_inflation_regression": true,
+    "model_fit_total_memory_fallback_regression": true,
+    "model_optimization_runtime_authoritative_context_regression": true,
+    "model_recommendation_coordinator_storage_fit_regression": true,
+    "model_reselection_interlock_persistence_regression": true,
+    "model_unrestricted_category_regression": true,
+    "mtls_discovery_https_regression": true,
+    "network_coordinator_self_url_rollback_regression": true,
+    "network_dhcp_advertise_reconvergence_regression": true,
+    "network_dhcp_dns_override_regression": true,
+    "network_dirty_form_refresh_preservation_regression": true,
+    "network_pending_transaction_reconnect_regression": true,
+    "network_protected_interface_validation_regression": true,
+    "network_role_service_enable_state_regression": true,
+    "network_rollback_armed_before_disruption_regression": true,
+    "network_rollback_fail_closed_regression": true,
+    "network_rollback_survives_reboot_regression": true,
+    "network_transaction_rollback_regression": true,
+    "network_worker_mtls_write_regression": true,
+    "network_worker_unit_advertise_rewrite_regression": true,
+    "no_new_privileges_broker_regression": true,
+    "no_synthetic_context_reservation_regression": true,
+    "node_helper_network_role_resolution_regression": true,
+    "node_helper_unresolved_global_symbol_regression": true,
+    "ollama_cluster_gguf_bridge_regression": true,
+    "ollama_content_addressed_blob_regression": true,
+    "ollama_exact_quant_selection_regression": true,
+    "ollama_library_fit_filter_regression": true,
+    "ollama_loopback_management_regression": true,
+    "ollama_model_store_umask_regression": true,
+    "ollama_runtime_independent_catalog_regression": true,
+    "ollama_selected_model_runtime_autoconverge_regression": true,
+    "open_webui_exec_ancestry_permission_regression": true,
+    "openai_dual_catalog_runtime_routing_regression": true,
+    "optional_interface_probe_isolation_regression": true,
+    "overview_background_sync_fail_soft_regression": true,
+    "packaging_revision_metadata_regression": true,
+    "pairing_commit_volatile_unique_schedule_failure_regression": true,
+    "prepare_lost_response_cleanup_regression": true,
+    "privileged_broker_peer_uid_regression": true,
+    "privileged_broker_stdin_deadlock_guard_regression": true,
+    "privileged_pairing_stdin_regression": true,
+    "raw_rpc_endpoint_suppression_regression": true,
+    "role_specific_llama_binary_provenance_regression": true,
+    "root_env_control_character_regression": true,
+    "root_helper_full_atomic_write_regression": true,
+    "root_only_login_banner_regression": true,
+    "safe_automated_harness": true,
+    "safe_retry_exact_failed_worker_regression": true,
+    "scheduler_live_inference_load_regression": true,
+    "secure_fabric_lease_fail_closed_regression": true,
+    "secure_sharding_fit_eligibility_regression": true,
+    "signed_artifact_stream_bound_regression": true,
+    "solo_optional_max_tokens_passthrough_regression": true,
+    "sudo_absolute_apt_bypass_regression": true,
+    "systemd_absent_unit_cleanup_noise_regression": true,
+    "systemd_namespace_path_preflight_regression": true,
+    "systemd_networkd_existing_vlan_only_regression": true,
+    "systemd_networkd_transactional_write_regression": true,
+    "unique_atomic_temp_concurrency_regression": true,
+    "unsafe_rpc_shared_build_preservation_regression": true,
+    "v40_worker_token_telemetry": "live prompt/output/total token accounting; final runtime-usage reconciliation; failure/cancel closure; shard-peer no-double-count; embedded JS parse; lightweight admin aggregation auth",
+    "v41_accelerator_scheduler_admission_regression": true,
+    "v41_background_nonblocking_network_regression": true,
+    "v41_control_center_hardware_surface_regression": true,
+    "v41_hardware_offline_inventory_regression": true,
+    "v41_hardware_pack_complete_manifest_coverage_regression": true,
+    "v41_hardware_pack_host_compatibility_regression": true,
+    "v41_hardware_pack_trust_before_extract_regression": true,
+    "v41_hardware_timer_hotplug_contract_regression": true,
+    "v41_mixed_pack_repository_resolution_regression": true,
+    "v41_network_transition_hardware_retry_regression": true,
+    "v41_package_manager_cache_only_planning_regression": true,
+    "v41_runtime_backend_reconciliation_regression": true,
+    "v41_sealed_core_byte_equivalence_regression": true,
+    "v42_hardware_device_card_fields_regression": true,
+    "v42_hardware_inventory_ui_overflow_regression": true,
+    "v43_cgroup_sigkill_fallback_regression": true,
+    "v43_coordinator_finally_release_regression": true,
+    "v43_no_execution_autorestart_regression": true,
+    "v43_no_global_drop_caches_regression": true,
+    "v43_resource_release_ui_regression": true,
+    "v43_secure_shard_peer_release_regression": true,
+    "v43_worker_failure_cancel_timeout_release_regression": true,
+    "v43_worker_success_release_regression": true,
+    "v44_hf_category_hint_discovery_regression": true,
+    "v44_model_category_auto_optimize_parity_regression": true,
+    "v44_model_category_hardware_fit_parity_regression": true,
+    "v44_model_category_multi_label_regression": true,
+    "v44_model_category_separator_normalization_regression": true,
+    "v44_ollama_category_hint_discovery_regression": true,
+    "v44_pentest_model_category_regression": true,
+    "v44_uncensored_model_category_regression": true,
+    "v46_full_topology_all_workers_regression": true,
+    "v46_full_topology_navigation_regression": true,
+    "v46_model_filter_selection_persistence_regression": true,
+    "v46_network_action_tags_regression": true,
+    "v46_network_unsaved_edit_guard_regression": true,
+    "v47_mesh_canonical_copy_identity_regression": true,
+    "v47_mesh_exact_version_gate_regression": true,
+    "v47_mesh_nested_checksum_regression": true,
+    "v47_mesh_python313_private_pki_regression": true,
+    "v47_mesh_release_manifest_contract_regression": true,
+    "v48_root_banner_full_control_url_regression": true,
+    "v48_ssh_control_center_mtls_management_regression": true,
+    "v48_ssh_explicit_override_repair_persistence_regression": true,
+    "v48_ssh_public_key_invariant_regression": true,
+    "v48_ssh_role_default_regression": true,
+    "v49_coordinator_deferred_role_ssh_reconvergence_regression": true,
+    "v49_role_transition_public_key_invariant_regression": true,
+    "v50_global_key_only_baseline_regression": true,
+    "v50_public_key_login_invariant_regression": true,
+    "v50_root_authenticationmethods_immediate_password_regression": true,
+    "v50_ssh_config_atomic_rollback_regression": true,
+    "v50_sshd_root_match_precedence_regression": true,
+    "v51_cluster_worker_only_runtime_ui_regression": true,
+    "v51_control_center_runtimes_navigation_regression": true,
+    "v51_llama_management_install_update_ui_regression": true,
+    "v51_models_runtime_recovery_link_regression": true,
+    "v52_coordinator_default_password_plus_key_regression": true,
+    "v52_pair_worker_ssh_reconvergence_regression": true,
+    "v52_public_key_invariant_regression": true,
+    "v52_solo_default_password_plus_key_regression": true,
+    "v52_universal_iso_no_build_time_role_regression": true,
+    "v52_web_ssh_disable_persistence_regression": true,
+    "v52_worker_default_key_only_regression": true,
+    "v54_actionable_runtime_job_diagnostics_regression": true,
+    "v54_llama_resource_aware_parallelism_regression": true,
+    "v54_llama_target_scoped_build_regression": true,
+    "v54_llama_transient_fetch_retry_regression": true,
+    "v54_privileged_helper_timeout_alignment_regression": true,
+    "v54_runtime_duplicate_job_exclusion_regression": true,
+    "v54_runtime_post_install_readiness_regression": true,
+    "v54_sealed_core_parity_regression": true,
+    "v55_automatic_update_check_read_only_regression": true,
+    "v55_configured_coordinator_conversion_block_regression": true,
+    "v55_system_update_job_singleflight_regression": true,
+    "v55_system_update_no_automatic_reboot_regression": true,
+    "v55_two_solo_pending_discovery_regression": true,
+    "v55_two_solo_single_sided_pairing_regression": true,
+    "windows_coordinator_setpriv_transition_regression": true,
+    "windows_custom_interface_key_repair_preservation_regression": true,
+    "windows_dynamic_worker_mtls_validation_regression": true,
+    "windows_enrollment_v8_to_v9_migration_regression": true,
+    "windows_readdressed_cluster_repair_regression": true,
+    "windows_repair_preflight_self_heal_regression": true,
+    "windows_revision_scoped_release_transport_regression": true,
+    "windows_rollback_coherent_timestamp_regression": true,
+    "windows_sealed_only_preextract_hash_regression": true,
+    "windows_ssh_banner_probe_regression": true,
+    "windows_ssh_readiness_gate_regression": true,
+    "windows_ssh_transport_retry_regression": true,
+    "windows_stale_transport_hash_fallback_regression": true,
+    "windows_vagrant_nested_mount_shadow_regression": true,
+    "windows_vagrant_prefixed_failure_summary_regression": true,
+    "windows_validation_failure_detail_regression": true,
+    "windows_validation_secret_argv_regression": true,
+    "worker_active_inference_visibility_regression": true,
+    "worker_cache_filesystem_disk_visibility_regression": true,
+    "worker_current_context_policy_fail_closed_regression": true,
+    "worker_disk_summary_regression": true,
+    "worker_execution_prepare_no_sudo_regression": true,
+    "worker_execution_profile_excludes_management_tools_regression": true,
+    "worker_execution_reservation_visibility_regression": true,
+    "worker_existing_build_link_recovery_regression": true,
+    "worker_registration_postcondition_regression": true,
+    "worker_restart_storm_limit_regression": true,
+    "worker_restore_probe_no_false_error_regression": true,
+    "worker_sanitize_preserves_managed_compute_backend_regression": true,
+    "worker_single_slot_full_context_regression": true,
+    "worker_singleton_execution_reservation_regression": true,
+    "worker_ssh_lifecycle_recovery_regression": true,
+    "worker_stale_execution_unit_cleanup_regression": true
+  },
+  "matched_release": true,
+  "membership": {
+    "administrator_selects_initial_coordinator": true,
+    "discovery_between_fresh_solo_units": "symmetric-pending-on-both-units",
+    "discovery_requires_approval": true,
+    "fresh_install_role": "solo",
+    "offline_excluded_immediately": true,
+    "pairing_result": "chosen-local-solo-becomes-coordinator; approved-remote-solo-becomes-worker",
+    "rediscovery_after_removal": "pending/reapproval-required",
+    "stale_seconds": 86400
+  },
+  "ota": {
+    "device_side_signing_default": false,
+    "external_release_public_key": "AIM_OTA_RELEASE_PUBLIC_KEY",
+    "generic_vm_claims_ab": false,
+    "rauc_integration": "used only when production A/B slots/bootloader are present",
+    "signed_manifest_verification": true
+  },
+  "packaging_revision": "v65",
+  "product": "AIM OS 0.8.1 v65 HF28 cumulative full source (HF19 through HF28)",
+  "qualification": {
+    "application": {
+      "failed": 0,
+      "junit": "audit/hf19/application-final.xml",
+      "log": "audit/hf19/application-final.log",
+      "passed": 526,
+      "seconds": 53.45,
+      "skip_reason": "PowerShell/wsl.exe child emulation requires an unavailable PowerShell runtime",
+      "skipped": 1,
+      "subtests_passed": 2,
+      "warnings": 30
+    },
+    "audit_date": "2026-11-25",
+    "baseline": {
+      "failed": 0,
+      "passed": 392,
+      "skipped": 1
+    },
+    "browser": {
+      "api_mode": "isolated mock responses",
+      "engine": "Chromium 158.0.8127.0",
+      "failed": 0,
+      "included_in_application_total": true,
+      "passed": 30,
+      "report": "audit/hf19/ui-validation-hf19.json"
+    },
+    "builder": {
+      "additional_script_suites_passed": 2,
+      "report": "audit/hf19/builders/results.json",
+      "selftest": "PASS",
+      "skip_reasons": [
+        "Three root-owned chroot-workdir cases require root",
+        "Four repository-publication cases require root and Debian package tools"
+      ],
+      "suites_failed": 0,
+      "suites_passed": 14,
+      "unittest_cases_executed": 63,
+      "unittest_cases_passed": 56,
+      "unittest_cases_skipped": 7
+    },
+    "canonical_mesh_archive_sha256": "f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a",
+    "dom": {
+      "checks_passed": 101,
+      "failed": 0,
+      "report": "audit/hf19/control-center-dom-hf19.json",
+      "suites_passed": 7
+    },
+    "packaging": {
+      "failed": 0,
+      "junit": "audit/hf19/packaging-gate.xml",
+      "log": "audit/hf19/packaging-gate.log",
+      "passed": 15,
+      "scope": "shared-core parity, installer seals, checksum inventory, Windows dependency mapping and web startup",
+      "subtests_passed": 2
+    },
+    "production_ready": false,
+    "release": "AIM OS 0.8.1 v65 HF19",
+    "source_sha256": {
+      "core/aim-os-v05/bin/aim-os-agent": "d7dc4bb83afb73dd6fe2ba24c8df4b88fe849e10609087fb923974ff4d4186bc",
+      "core/aim-os-v05/bin/aim-os-enroll": "ec9a17bac50d442ad9a5b321b538fcd502bb268dbf4e186d579980a4731b54ff",
+      "core/aim-os-v05/bin/aim-os-key": "e1feb1568045f8b1e871ff2774af8fb57f118adaa0bd46be4f307de3d0993603",
+      "core/aim-os-v05/bin/aim-os-node-helper-v05": "375d292045b1436b0260c9f9922c88e785e54eb8f06772e2e64e13b0465051f5",
+      "core/aim-os-v05/bin/aim-os-privileged-broker-v14": "b3280b1c5c0d8454bf2563df9aa78dca32de5b65152d46c9878e2a15c24ee438",
+      "core/aim-os-v05/bin/aim-os-role": "2b8b1fabf622888fb3d670f57bc0f2f86169c75226524b6806815f61fcbe4350",
+      "core/aim-os-v05/bin/aim-os-role-check": "05618f06378e18bee7f4bcce957afb2515e6cd1d78732fc65957b35fba50ec08",
+      "core/aim-os-v05/bin/aim-os-root-welcome": "1e50369d44855ab8c644922f9af8066c6788ce814eb69a18dc367d139f3da3c1",
+      "core/aim-os-v05/bin/aim-os-status": "0e9b1fc2727a44c219bf7e7bd67167bae91d85321ae256a9b09baca409ddc033",
+      "core/aim-os-v05/catalog/catalog.json": "72f600f05e5eac45d4ba2fcfeef052c1cff5cd855ab233a5040ca28fb4625350",
+      "core/aim-os-v05/catalog/hardware-enablement-catalog-v01.json": "2a9903c78e6cb3603fcd8faad963f9d86c594e9d2d17a0eeb77112a9c4ad5fed",
+      "core/aim-os-v05/extension-requirements.txt": "5353815c5bb56ada6a78bd218d3d022532bd18d084f91c89d7842498bf860bbd",
+      "core/aim-os-v05/patch-aim-mesh-v05.py": "8757232f96fcfebe69779a76f0befb3abe40eedc1d4cff5957ee36407d3f7ab5",
+      "core/aim-os-v05/py/access_policy_v57.py": "eb3f82ded0c6a1cf30b1287ddbf853d6e641fb0bbf8bfca9c9fcf8ee415ffdb0",
+      "core/aim-os-v05/py/adaptive_fabric_v56.py": "1401ee4f7cd1e5c963bc1f744147abaa804dbdb6e298b09ec300deb2771a5a7f",
+      "core/aim-os-v05/py/agent_backup_v58.py": "71e44204e42980ebd72377912226b0304c9b05e3339a75822a1d669494e3e223",
+      "core/aim-os-v05/py/agent_runner_v57.py": "26b23847711fad5b3109c59bf5dc433398f9307878f8b62811285229c55d4f04",
+      "core/aim-os-v05/py/agent_state_v58.py": "8254c31d23e505228cbdd66ffe7d69caf434d6865d48c8cdf6c5b1271a34fb83",
+      "core/aim-os-v05/py/bootstrap_guard_v64.py": "0644938cf13cb4adb068003f1f9f185845bfb3ec9e97b8b11a669bd51dc29486",
+      "core/aim-os-v05/py/cache_v56.py": "d0070293fb6cd603dd6294d243637703ea0389970464ccc4597be2293a9bc840",
+      "core/aim-os-v05/py/central_services_v05.py": "8c5f5cc84c743bb0204285356006c01af9142631d7fa15b29b12ea3a5926ec51",
+      "core/aim-os-v05/py/cluster_fabric_v06.py": "9acb8539010d32acd6051f5f86a1a3d8dd2bef8954e7ca605caa467702e4f689",
+      "core/aim-os-v05/py/commercial_fabric_v08.py": "338d47445dceaacc1c676d24e29c58430db85e6ad6fcc4618b0e97b937eaf615",
+      "core/aim-os-v05/py/control_plane_v05.py": "680df533512d462d9171d25cf3c6399c5750b82eaffe57afe49356e1e9ccec57",
+      "core/aim-os-v05/py/distributed_v56.py": "cd0c604ebc88ed13e1f35eaf50264fe506d9d351903899fa00c5b54e46b7fa63",
+      "core/aim-os-v05/py/enrollment_discovery_hf19.py": "750d2cb8b559d98508ce25db284472a59848492565ef97576f129167dca06978",
+      "core/aim-os-v05/py/enrollment_setup_hf19.py": "b794ca7d8d97ed1079e46ed1dda7bc2967c45758fceb21b9db14a52f90892e60",
+      "core/aim-os-v05/py/enrollment_v59.py": "2a5d7410f980ef22c5c299e0b27cb1b9210d36ac7f4f894b128129edb476145b",
+      "core/aim-os-v05/py/extensions_helper_v56.py": "6110e7655047d82ec272a3af158b14c366669315cc3278c0af81220a429c1702",
+      "core/aim-os-v05/py/extensions_v56.py": "ebe81a7c9f67880df67d7c82d0ce42e814d92dd01b564d868d41125e2fff0985",
+      "core/aim-os-v05/py/ha_supervisor_v08.py": "0852027a16208da2d53de41e8265d041b910449e8959df09a155bec24c31c626",
+      "core/aim-os-v05/py/hardware_converger_v41.py": "a41daf37c59ab72d4709e7a43ce4e0d393397d794475eb1b92c7f5d49ad62c8e",
+      "core/aim-os-v05/py/host_tools_v57.py": "09d6cdca1abc30dcbbdd6a483cc527e4bdec1ff3251ed71a1241a344c77e93b1",
+      "core/aim-os-v05/py/librechat_v63.py": "728ef381d2edc2065f5642ef9ff9aec9f90b210eff551f1e8773d6a5fdb7140c",
+      "core/aim-os-v05/py/mcp_gateway_v56.py": "9fbb052bd6de0f59544f68d3a16499251ea9fc23f8f931a88972a1e45bbf120e",
+      "core/aim-os-v05/py/model_store_v59.py": "30e34b78396e0f0c4b31471b14f871438d878333b16df0c7bbd93887827de49d",
+      "core/aim-os-v05/py/node_control_v05.py": "f01b8a798d2b6db32782640d0d3207c343bbaa1a0e1a91a6f3d96967124c6d54",
+      "core/aim-os-v05/py/privileged_client_v14.py": "8dda2556384f126efec0ba897887f6601ba2fb7c6b826346afb6a004cdb616d2",
+      "core/aim-os-v05/py/remote_tools_v59.py": "328c9516721f273ae1899ef0bb0aca58e9536189a0eea0b99cb3fc0e44376933",
+      "core/aim-os-v05/py/role_api_v59.py": "c923893438fdb4d54a74739b91aef3a54c38395596fe2e271a21ce715ed5a5f6",
+      "core/aim-os-v05/py/role_policy_v59.py": "7503e2a54e9d45cc8409e77e6567a4d2869dbc4c54221d952cb439e68a599286",
+      "core/aim-os-v05/py/runtime_policy_v62.py": "b7e42917e164c4721665e54a3f11a73e906cf718df16271f245ced2b9472088b",
+      "core/aim-os-v05/py/secure_tunnel_v56.py": "4b8fb4da211bc99faac2175a24ae06877f5aa027bdbf98eda8eb38671109d472",
+      "core/aim-os-v05/py/streaming_v56.py": "41a36141fcee78bcb0b54385acfa15c19c039b2e0e165776c314759a401f224d",
+      "core/aim-os-v05/py/system_power_v63.py": "eb29b932d4475c48371f28de889fb258337358403c8cfc1dfbfccf67e68230b9",
+      "core/aim-os-v05/py/worker_cache_v59.py": "fb6d5baf83dec6cb9a8abe9b71dc548b8835d802fc691e60648a6798471e7771",
+      "core/aim-os-v05/py/worker_portal_hf19.py": "309e3c9dc9ac18bf66189f69377b3baefe114f71df00c06b24339d56ad3d7e8a",
+      "core/aim-os-v05/py/worker_safety_v56.py": "7c2fa48b08b5d0762cfe23088163867602282e1c06e21ea3d2c81659e0c957b2",
+      "core/patches/patch-enrollment-http-v8.py": "948f506ddfb3aaf5882ef4a9329958d1e86d2e350923b057db5321a735d30e8f"
+    },
+    "static_analysis": {
+      "core_baseline_diagnostics": 12,
+      "core_current_diagnostics": 10,
+      "new_diagnostics": 0,
+      "remaining": "Pre-existing unused imports/variables and related redefinition warning",
+      "report": "audit/hf19/static-analysis.json",
+      "undefined_names": 0
+    },
+    "status": "SOURCE_AND_ISOLATED_VALIDATION_PASS",
+    "syntax": {
+      "failures": 0,
+      "python_sources": 94,
+      "report": "audit/hf19/syntax.json",
+      "shell_scripts": 40
+    },
+    "validation_limits": [
+      "No live target systemd deployment or VM access",
+      "No ISO build/boot or physical hardware/GPU/inference test",
+      "Windows fresh legacy VM bootstrap transport retained, not newly certified",
+      "Enrollment integration uses real cryptography and canonical handlers with network/service/account fixtures",
+      "Real local TCP/TLS exchanges independently exercised",
+      "Browser tests use mock APIs"
+    ]
+  },
+  "release_status": "release-candidate",
+  "role_profiles": {
+    "automatic_solo_bootstrap": false,
+    "automatic_worker_promotion": false,
+    "conversion": "journalled-recoverable-no-data-deletion",
+    "default_scheduling": "independent",
+    "enrollment": "single-use-token-pinned-HTTPS-then-approved-mTLS",
+    "explicit_selection": true,
+    "firstboot_cli_selection": true,
+    "initial_role": "unconfigured",
+    "installer_selection": true,
+    "no_local_inference_fallback": true,
+    "root_execution": "trusted-full-access-not-a-root-sandbox",
+    "schema": "aim.node.v59",
+    "single_iso": true
+  },
+  "roles": {
+    "collaborator": "Leased compute plus authenticated enrollment portal; existing identities never automatically replaced; disposable model cache",
+    "orchestrator": "authoritative control/storage/apps/agents; managed local inference prohibited"
+  },
+  "root_of_trust": {
+    "hardware_bound_device_private_key": "requires final AIM-Nano TPM/secure-element provisioning",
+    "ima_measurement": true,
+    "manufacturing_identity_policy": true,
+    "secure_boot_probe": true,
+    "tpm2_detection": true,
+    "tpm_quote_interface": true
+  },
+  "security": {
+    "admin_bootstrap_key_lifecycle": {
+      "browser_session": "bootstrap key is never persisted in sessionStorage; successful replacement clears auth state and requires explicit re-login",
+      "completion": "AIM_ADMIN_KEY + Mesh security hash committed atomically; temporary key and console issue removed before completion marker",
+      "display": "local getty issue + root welcome only while pending",
+      "forced_rotation": true,
+      "generation": "per-installation from kernel CSPRNG; never baked into ISO",
+      "minimum_new_admin_key_length": 16,
+      "post_completion_display": "no keys displayed by console/root welcome",
+      "repair_regeneration_guard": "completion marker prevents regeneration or redisplay",
+      "schema": "aim-os-admin-bootstrap-v53",
+      "scope": "universal ISO first-run local-console admission",
+      "web_usage": "bootstrap key authenticates only bootstrap verify/complete endpoints; never general administrator APIs"
+    },
+    "aimmesh_sudoers_entitlement": "removed",
+    "app_manifest_secret_transport": "bounded privileged-broker stdin; custom app manifest absent from root-helper argv/job log",
+    "atomic_state_temp_policy": "unique same-directory temporary file then atomic replace; fixed-temp collision avoided",
+    "authoritative_storage_visibility": "Coordinator reports filesystem total/used/free for /var/lib/aim-os; workers expose only minimal local disk telemetry.",
+    "certificate_key_identifiers": "RFC 5280 SKI/AKI on newly issued CA/worker/coordinator-client certificates",
+    "client_api_key_persistence": "AIM_INTERFACE_KEY is atomically persisted in /etc/aim-mesh/aim.env and is file-authoritative for client/broker authentication across reboot and repair.",
+    "client_api_key_rotation": "Administrator-only rotation of AIM_INTERFACE_KEY over bounded privileged-broker stdin; secret is never returned by status APIs; exact pre-rotation authority/consumer files are restored on any managed-consumer failure including helper SystemExit",
+    "client_api_key_scope": "Client-facing interface key only; AIM_ADMIN_KEY and AIM_CLUSTER_KEY remain independent trust credentials.",
+    "control_center_canonical_path": "/control; legacy/misleading /ControlAIM and /Control aliases HTTP 308 redirect",
+    "control_center_external_launcher_policy": "private-address launch URLs only; launcher shown only after installed/configured/running/readiness success and while no lifecycle operation is queued/running",
+    "control_center_worker_transport": "AIM Fabric coordinator mTLS client with private cluster CA; no verify bypass",
+    "device_identity": "Ed25519 software identity with TPM2/Secure Boot/IMA attestation interfaces",
+    "device_side_release_signing_default": false,
+    "docker_secret_process_arg_policy": "unique mode-0600 one-shot /run/aim-os Docker env file; values absent from docker argv/helper log; file removed after container creation",
+    "enrollment_token_process_arg_policy": "one-shot-private-file; enrollment token absent from helper/bootstrap child argv and helper logs",
+    "extension_patcher_atomicity": "unique same-directory atomic replacement; enrollment patcher rejects symlink target; target mode/ownership preserved where required",
+    "fabric_private_key_permissions": "0600 service-account-owned",
+    "hardware_driver_source_policy": "configured distro/operator-trusted repositories or verified offline pack only; no arbitrary script/binary download",
+    "hardware_pack_trust": "configured public-key verification before payload extraction; unsafe archive types/paths rejected; every payload file signed/hash-listed",
+    "hardware_secure_boot_policy": "detect/report; never disable Secure Boot automatically",
+    "hermes_dashboard_exposure": "LAN dashboard enabled only when a supported dashboard authentication provider is configured; otherwise launcher/unit suppressed",
+    "legacy_private_ca_compatibility": "strict-X509 extension compatibility only; signature, trust-anchor, validity and hostname verification remain enabled",
+    "linux_http_bearer_child_policy": "mode-0600 curl header files for install and validation",
+    "linux_secret_input_policy": "private regular non-symlink secret files preferred; no group/other permission bits; direct CLI values compatibility-only",
+    "managed_runtime_loader_repair": "patchelf limited to AIM-managed llama.cpp build/bin and only for unresolved internal libraries already present locally; external dependency failures remain fail-closed",
+    "management_bootstrap_transport": "HTTP bearer on trusted isolated management/bootstrap segment; protect TCP 7800 with TLS reverse proxy/VPN before shared or untrusted-network exposure",
+    "model_discovery_remote_source": "Hugging Face public metadata; strict GGUF-tag mode or broader repo scan with actual-GGUF artifact admission; optional HF token via environment",
+    "model_download_storage_admission": "remote Hugging Face GGUF and Ollama Library candidates require coordinator authoritative-storage download headroom in addition to compute fit; installed Ollama models remain visible",
+    "model_fit_security_boundary": "combined capacity is used only for workers eligible for AIM secure high-speed sharding; raw RPC network exposure remains disabled",
+    "model_staging": "content-addressed coordinator push over mTLS",
+    "mtls_validation": "service-account exact-path self-test; no private key exposed to Windows verifier",
+    "network_configuration_recovery": "two-phase apply/commit with persistent node-local 90-second systemd rollback armed before disruptive address change; rollback survives reboot and remains fail-closed until restoration succeeds",
+    "network_configuration_scope": "IPv4 DHCP/static/DNS/gateway/subnet/VLAN/hostname/advertise-host; protected virtual interfaces excluded from default selection",
+    "network_configuration_transport": "coordinator local privileged broker; approved workers over existing coordinator-to-worker mutual TLS fabric",
+    "network_coordinator_readdress_policy": "Two-phase local NIC mutation with rollback; stable coordinator DNS/service naming is recommended for clusters whose workers were enrolled against a literal coordinator IP.",
+    "ollama_cluster_management": "Coordinator-only loopback Ollama catalog/pull/store service when installed; Cluster execution stages validated GGUF blobs through the authenticated AIM secure worker fabric.",
+    "ollama_model_store_permissions": "Authoritative Ollama store is setgid aimmesh-readable; managed Ollama service uses UMask=0007 so future model blobs remain stageable without broad filesystem exposure.",
+    "ollama_native_multi_host_claim": false,
+    "openai_dual_catalog_routing": "OpenAI-compatible model IDs route to llama.cpp or Ollama-backed GGUF catalogs without silent cross-runtime substitution.",
+    "openclaw_launcher_exposure": "LAN gateway; upstream non-loopback authentication remains mandatory; AIM OS does not bypass application auth",
+    "pairing_commit_storage_policy": "unique mode-0600 volatile /run/aim-os commit; unique transient unit; schedule failure deletes commit and restores pairing-code usability",
+    "privileged_broker_framing": "CR/LF-free argv; UTF-8 bounded stdin; timeout active during concurrent stdin delivery/output drain",
+    "privileged_helper_socket": "/run/aim-os/privileged-helper.sock root:aimmesh 0660",
+    "privileged_helper_transport": "root-owned local AF_UNIX broker with SO_PEERCRED UID validation; fixed helper binary; no shell",
+    "privileged_pairing_secret_transport": "root:aimmesh-0660-AF_UNIX-request plus bounded helper stdin; cluster/enrollment secrets absent from root-helper argv",
+    "production_ota_release_trust": "external release public key required",
+    "raw_rpc_network_exposure": false,
+    "raw_rpc_status_endpoint_policy": "no-routable-endpoint-when-policy-disabled; secure-sharding-loopback-tunnel-only",
+    "role_hygiene_absent_unit_policy": "systemd LoadState=not-found skipped; real unit disable failures remain visible",
+    "root_env_write_validation": "key grammar plus max-length plus NUL/CR/LF rejection; root:aimmesh 0640 atomic replacement",
+    "root_helper_atomic_write_scope": "systemd/config/runtime/model-consumer/migration/app-manifest/interface-env files use unique same-directory temp plus atomic replace",
+    "root_login_secret_banner_policy": "interactive UID 0 only; temporary one-time administrator bootstrap key displayed only while first-run bootstrap is pending; persistent admin/cluster/interface keys never displayed",
+    "service_privilege_boundary": "Coordinator retains broker contract; managed execution units use explicit trusted-full-access root dropins",
+    "ssh_effective_validation": "sshd -T -C user=root,host=localhost,addr=127.0.0.1 verifies PermitRootLogin, PasswordAuthentication, PubkeyAuthentication and AuthenticationMethods for the current role/override; Solo/Coordinator role-default requires password+key, Worker role-default requires key-only",
+    "ssh_policy_file": "/etc/ssh/sshd_config.d/00-aim-os-root-access.conf (global key-only baseline) plus an AIM OS managed root Match block in /etc/ssh/sshd_config before the first existing Match; sshd -t and sshd -T -C root validation with rollback before reload",
+    "ssh_remote_management_transport": "administrator-authenticated coordinator API to approved worker over existing AIM Fabric mTLS; no new listener or password transport",
+    "ssh_root_access_policy": "solo and coordinator default to root password + public-key SSH; password is immediately offered via root AuthenticationMethods any; global/non-root baseline remains password-disabled after AIM convergence; worker defaults key-only; Control Center enable/disable is a persistent explicit override per approved host; public-key login is invariant",
+    "state_file_permissions": "sensitive AIM OS JSON/pairing state 0600 with same-directory atomic replacement",
+    "systemd_namespace_writable_path_policy": "required AIM state/cache roots materialized before hardened service activation; NoNewPrivileges retained",
+    "systemd_service_sandbox_reconciliation": "legacy-base-units-converge-via-service-dropin-and-canonical-unit-rewrite",
+    "universal_iso_role_policy": "one role-neutral ISO stages role=auto; fresh bootstrap resolves to Solo; approved worker admission makes the control node Coordinator; secure pairing makes the admitted node Worker; no unauthenticated LAN leader election",
+    "windows_validation_secret_transport": "administrator key read inside guest; private curl header file; not embedded in Vagrant validation command",
+    "worker_api_validation_credential": "AIM_CLUSTER_KEY read locally on coordinator",
+    "worker_discovery_transport": "HTTPS endpoint advertised after mTLS enrollment",
+    "worker_token_telemetry_transport": "worker ledger accessible only through cluster-authenticated AIM endpoint; llama.cpp metrics remain loopback-only",
+    "worker_transport": "mutual TLS",
+    "workload_authorization": "short-lived signed leases/execution manifests",
+    "workload_lease_failure_policy": "fail-closed-no-administrator-key-or-HMAC-downgrade"
+  },
+  "stack": {
+    "ip_capable_stack": "supported and preferred",
+    "non_ip_pcie_cxl_custom": "software contract implemented; final hardware driver/plugin required",
+    "plugin_contract": "aim.stack.transport.v1"
+  },
+  "system_updates": {
+    "automatic_check": "OnBootSec=5min; OnUnitInactiveSec=6h; RandomizedDelaySec=30min; persistent low-priority oneshot",
+    "automatic_install": false,
+    "automatic_reboot": false,
+    "cluster_visibility": "local Solo/Coordinator plus approved mTLS Workers",
+    "install_policy": "explicit administrator-confirmed per-node job; apt upgrade --with-new-pkgs or dnf upgrade --refresh; no package-removal override",
+    "package_managers": [
+      "apt",
+      "dnf"
+    ],
+    "schema": "aim-os-system-updates-v55",
+    "state_path": "/var/lib/aim-os/system-updates-v55.json"
+  },
+  "v48_ssh_access": "coordinator-default root/password SSH + key-preserving per-host Control Center troubleshooting toggle + full root banner URL",
+  "v49_ssh_access_fix": "role transitions now re-converge the role SSH policy; fixes Solo-first Coordinator bootstrap retaining key-only SSH; explicit Control Center overrides and public-key login remain preserved",
+  "v50_ssh_access_fix": "replaces drop-in-only SSH validation with deterministic global key-only baseline + first-safe main-config root Match; explicitly controls AuthenticationMethods so PuTTY receives password immediately while root key login remains enabled",
+  "v51_runtime_management_ui": "adds the missing Control Center Runtimes page and exposes the existing coordinator runtime management API, including llama.cpp Install / Update with management-tooling/HTTPS/loader diagnostics while Cluster inference remains worker-only",
+  "v52_universal_single_iso": "Historical v52 Solo auto-bootstrap policy superseded by v59 explicit role profiles.",
+  "v53_admin_bootstrap_key_lifecycle": "universal ISO shows a per-install one-time administrator bootstrap key only on the local console login screen; Control Center accepts it only for forced permanent admin-key replacement, atomically retires/removes every temporary-key artifact, clears the browser bootstrap session, and requires reauthentication with the new key; persistent admin/cluster/interface keys are never displayed by the root welcome banner",
+  "v54_runtime_install_recovery": "Actionable persistent runtime-job diagnostics; four-hour bounded helper execution; resource-aware target-scoped llama.cpp builds; transient Git retry; duplicate-job exclusion; post-install readiness gate.",
+  "v55_system_updates_cluster_onboarding": "Read-only six-hour package checks with explicit per-node install jobs and no automatic reboot; fresh units present as Solo and one-sided pairing explicitly selects Coordinator and Worker roles.",
+  "v56_features": {
+    "coordinator_kv_cache": "optional saved-slot snapshots; default disabled",
+    "legacy_rpc_mutations_disabled": true,
+    "live_cluster_streaming": true,
+    "production_ready": false,
+    "request_owned_reservations": true,
+    "shared_mcp_gateway": true,
+    "skill_registry": true,
+    "solo_streaming": "buffered"
+  },
+  "version": "0.8.1",
+  "windows_vm_provisioning": {
+    "advertise_host_readback": "single-key grep without nested sh -c/pipeline; parse keyed IPv4 from prefixed or raw Vagrant output; bounded retry; reject unsafe addresses; fail closed with concise diagnostic",
+    "bootstrap_enrollment_token_policy": "mode-0600 one-shot file; token not present in bootstrap child argv",
+    "coordinator_address_repair_continuity": "post-coordinator repair reads validated AIM_ADVERTISE_HOST with quote-safe single-key guest readback, bounded retries and host-side IPv4 parsing; stages it in the revision transport for worker convergence; never guesses an address; validates the worker mTLS endpoint at its current advertised IPv4 address",
+    "coordinator_broker_probe_privilege_transition": "validator-unprivileged; sudo-n-setpriv-only; immediate-drop-to-aimmesh-plus-no_new_privs; no-service-sudo-entitlement",
+    "coordinator_forced_power_cycle": "forbidden",
+    "coordinator_readiness": "tcp-plus-control-and-fabric-api-stable-probe",
+    "dpkg_state_policy": "audit-and-report-only-never-auto-configure-or-reconfigure-grub",
+    "guest_env_write_policy": "same-directory atomic root:aimmesh-0640 replacement with key/value validation",
+    "guest_failure_diagnostics": [
+      "exact-failing-command",
+      "systemd-status",
+      "recent-journal",
+      "disk-memory",
+      "network",
+      "aim-mesh-import-version"
+    ],
+    "host_failure_summary": "normalize Vagrant worker/coordinator prefixes and promote structured guest exit/role/line/command plus ERROR/CMake/compiler/OOM/disk signatures while retaining complete per-machine log",
+    "host_log_directory": ".aim-os-repair-logs",
+    "host_log_secret_policy": "configured-admin-key-redacted",
+    "host_release_package_preflight": "before target-project mutation, validate provisioner SHA-256 constants against packaged AIM Mesh archive, sealed shared-core archive, privileged helper, extension patcher, and enrollment patcher; repair re-validates staged transport before Vagrant starts",
+    "legacy_core_provisioner_key_transport": "Developer Preview compatibility retains core --key argument; intended only for the isolated lab credential contract",
+    "legacy_enrollment_patch_policy": "V9 private-header block; existing V8 injected block migrated idempotently",
+    "mesh_release": "0.15.2 exact canonical artifact",
+    "missing_dependency_policy": "real-package-manager-with-bounded-retries; host-dpkg-health-required",
+    "nested_package_guard": "call-site-rewrite-to-/usr/local/sbin/aim-os-apt-get-guard-v10-plus-path-defense; skip-only-known-installed-bootstrap; delegate-unknown-or-missing-to-real-apt",
+    "packaging_revision": "v63",
+    "payload_failure_policy": "fail-fast-before-APT-with-re-stage-instruction-and-mount/payload diagnostics",
+    "powershell_native_stderr_policy": "capture-native-stderr-with-temporary-continue-restore-strict-stop-use-real-exit-code",
+    "release_integrity_fix": "v38 aligned installer helper fingerprints; v40 retains fail-closed package integrity with a new revision-scoped Windows transport",
+    "release_transport": "project-root .aim-os-release/0.8.1/<revision>/payload mapped at /vagrant/.aim-os-release/0.8.1/<revision>/payload; each packaging revision is isolated from stale 0.8.1 staging",
+    "release_transport_integrity": "host and guest select one coherent AIM Mesh/shared-core pair only when both SHA-256 values match the staged provisioner; revision transport can self-heal atomically from an exact-hash compatibility pair",
+    "repeat_repair_dependency_policy": "skip-apt-at-outer-and-nested-bootstrap-when-prerequisites-present; harden-legacy-provisioner-apt-call-sites",
+    "rollback_runtime_policy": "restore one coherent prior staged extension/provisioner/AIM-Mesh-0.15.2/shared-core timestamp set; no automatic 0.13 downgrade",
+    "sandbox_failure_diagnostics": "systemctl-cat/show/status, FragmentPath, DropInPaths, MainPID, Result, ExecMainStatus, /proc MainPID NoNewPrivs, deployed/source helper fingerprints; 226/NAMESPACE called out explicitly",
+    "sealed_shared_core_integrity": "archive SHA-256 plus embedded helper/extension-patcher/enrollment-patcher fingerprints verified inside guest before privileged repair",
+    "sealed_shared_core_source": "project-root revision-scoped .aim-os-release/0.8.1/<revision>/payload/aim-os-shared-core-v08.zip staged by release installer; generic and nested transports are exact-hash compatibility sources only; loose /vagrant/aim-os-v05 is non-authoritative",
+    "shared_core_release_focus": "v53 adds one-time ISO administrator bootstrap admission/forced rotation and repairs sealed-core root layout; retains v52 universal role automation, v51 Runtimes UI, v50 OpenSSH method correctness, and AIM Mesh 0.15.2 synchronization",
+    "ssh_readiness_probe": "vagrant-ssh-config-endpoint-plus-raw-SSH-banner-plus-authenticated-roundtrip",
+    "system_apt_mutation": "none; /usr/bin/apt-get is never replaced, diverted, bind-mounted, or modified",
+    "systemd_sandbox_runtime_paths": "pre-create /var/lib/aim-mesh /var/lib/aim-os /var/cache/aim-os with aimmesh ownership before canonical service activation; helper self-heals on later role conversion",
+    "systemd_sandbox_upgrade_policy": "effective profile: Coordinator NNP=yes; worker root NNP=no with kernel NoNewPrivs=0",
+    "transport_recovery_vm_destroy": "forbidden",
+    "v39_hotfix": "CPU-friendly/GPU-accelerated are functional fit constraints with immediate browser repaint, and classic Debian ifupdown is a first-class transactional writable backend with persistent rollback",
+    "v40_feature": "worker-owned live/persistent token ledgers plus coordinator aggregation and one-second Cluster-page telemetry refresh",
+    "v41_hardware_enablement": "revision-scoped sealed core with background guest hardware converger; no VM recreation required for repair",
+    "v42_hardware_ui_refinement": "revision-scoped sealed core; structured device inventory and bounded maintenance status; no VM recreation required for repair",
+    "v43_resource_reclamation": "request-scoped llama.cpp execution; verified cgroup release before scheduler unlock; shard RPC teardown; no global drop_caches",
+    "v44_feature": "Pentest and Unrestricted model categories with existing fit-policy parity",
+    "v45_feature": "root-only login banner, model browser interaction fixes, hostname edit preservation, canonical /control redirects",
+    "v46_control_center_fix": "full topology navigation plus actionable network configuration tags with dirty-edit guard and session-persistent model filters",
+    "v46_feature": "full topology navigation, actionable network configuration tags, dirty-edit confirmations, session-persistent model filters",
+    "v47_mesh_sync": "exact canonical Mesh artifact + release-manifest capability gate + nested checksums",
+    "validation_secret_transport": "coordinator validator reads AIM_ADMIN_KEY inside guest and uses mode-0600 curl header; no admin key in Vagrant validation command",
+    "worker_registration_postcondition": "identity must appear in membership before approval and then converge to expected HTTPS fabric endpoint before success marker",
+    "worker_ssh_recovery": "bounded-reload-no-provision-then-one-worker-only-force-power-cycle-no-provision",
+    "worker_transient_execution_state_repair": "stop/disable and remove stale aim-os-execution-llama.service plus execution-v06.json before worker backend convergence; preserve model cache"
+  },
+  "workbench_lifecycle": {
+    "automatic_HA_replication": false,
+    "cancellation": true,
+    "consistent_backup": true,
+    "restart_recovery": "ownership-lease",
+    "reversible_restore": true,
+    "version": 58
+  }
+}

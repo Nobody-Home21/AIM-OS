@@ -1,0 +1,9 @@
+# Full Debian kernel/hardware inspection baseline. Firmware is managed by the
+# dedicated firmware manifests and installed independently.
+ethtool
+pciutils
+dmidecode
+linux-image-amd64
+usbutils
+open-vm-tools
+linux-headers-amd64

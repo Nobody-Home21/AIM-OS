@@ -1,0 +1,30 @@
+[Unit]
+Description=AIM OS optional audio.cpp inference backend (worker-local)
+After=network-online.target
+Wants=network-online.target
+ConditionFileIsExecutable=/usr/local/bin/audiocpp_server
+ConditionPathExists=/etc/aim-os/audio-cpp.json
+
+[Service]
+Type=simple
+User=aimmesh
+Group=aimmesh
+WorkingDirectory=/var/lib/aim-mesh
+ExecStart=/usr/local/bin/audiocpp_server --config /etc/aim-os/audio-cpp.json
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+UMask=0077
+ReadWritePaths=/var/cache/aim-os /var/lib/aim-mesh
+
+[Install]
+WantedBy=multi-user.target

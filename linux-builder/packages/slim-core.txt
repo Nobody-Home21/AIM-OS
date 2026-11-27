@@ -1,0 +1,26 @@
+# AIM OS control-plane critical runtime.
+# This tier must install successfully from the embedded repository before the
+# AIM release installer is invoked. Keep optional hardware/diagnostic packages
+# out of this transaction so one unrelated package cannot suppress the portal.
+bash
+coreutils
+findutils
+grep
+sed
+mawk
+passwd
+hostname
+tar
+python3
+python3-venv
+python3-pip
+curl
+ca-certificates
+unzip
+sudo
+iproute2
+openssl
+util-linux
+
+# Firstboot verifies role SSH policy before it commits portal readiness.
+openssh-server

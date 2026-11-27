@@ -1,0 +1,134 @@
+{
+  "release": "r49 RC1 HF11 / application v60",
+  "application_payload_changed": true,
+  "confirmed_failure": "GPU manifests requested nvidia-driver, resolving an Xorg server prohibited by final verification",
+  "remediation": "headless NVIDIA components plus pre-download/cache/final package policy; explicit-role verifier repair",
+  "policy_relaxed": false,
+  "package_resolver_revision": "r18-headless-nvidia-resolver",
+  "application_tests": 228,
+  "builder_suites": [
+    {
+      "file": "test-allocate-chroot-workdir.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-build-dependencies.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-build-runtime-bundle.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-build-storage.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-check-aim-installer-prereqs.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-headless-policy.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-publish-iso.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-role-selection.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-runtime-origin.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-slim-repo.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-target-chroot-preflight.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-validate-aim-payload.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-verifier-roles.py",
+      "returncode": 0
+    }
+  ],
+  "profile_resolution": {
+    "cpu": {
+      "requested_count": 95,
+      "archive_count": 332,
+      "compressed_bytes": 479525148,
+      "prohibited_packages": [],
+      "manifests": [
+        "slim-core.txt",
+        "slim-hardware.txt",
+        "slim-license-gated-firmware.txt",
+        "slim-management.txt",
+        "slim-microcode.txt",
+        "slim-network-drivers-optional.txt",
+        "slim-network-firmware-modern.txt",
+        "slim-network-firmware.txt",
+        "slim-network-tools.txt",
+        "slim-trust.txt",
+        "slim-wifi-firmware.txt",
+        "slim-wifi.txt",
+        "compute-cpu.txt"
+      ]
+    },
+    "vulkan": {
+      "requested_count": 104,
+      "archive_count": 394,
+      "compressed_bytes": 692669068,
+      "prohibited_packages": [],
+      "manifests": [
+        "slim-core.txt",
+        "slim-hardware.txt",
+        "slim-license-gated-firmware.txt",
+        "slim-management.txt",
+        "slim-microcode.txt",
+        "slim-network-drivers-optional.txt",
+        "slim-network-firmware-modern.txt",
+        "slim-network-firmware.txt",
+        "slim-network-tools.txt",
+        "slim-trust.txt",
+        "slim-wifi-firmware.txt",
+        "slim-wifi.txt",
+        "compute-cpu.txt",
+        "compute-vulkan.txt"
+      ]
+    },
+    "cuda": {
+      "requested_count": 106,
+      "archive_count": 451,
+      "compressed_bytes": 2569957052,
+      "prohibited_packages": [],
+      "manifests": [
+        "slim-core.txt",
+        "slim-hardware.txt",
+        "slim-license-gated-firmware.txt",
+        "slim-management.txt",
+        "slim-microcode.txt",
+        "slim-network-drivers-optional.txt",
+        "slim-network-firmware-modern.txt",
+        "slim-network-firmware.txt",
+        "slim-network-tools.txt",
+        "slim-trust.txt",
+        "slim-wifi-firmware.txt",
+        "slim-wifi.txt",
+        "compute-cpu.txt",
+        "compute-vulkan.txt",
+        "compute-cuda.txt"
+      ]
+    }
+  },
+  "iso_build": "NOT_EXECUTED",
+  "physical_gpu_qualification": "NOT_EXECUTED",
+  "status": "source-qualified release candidate"
+}

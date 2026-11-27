@@ -1,0 +1,9 @@
+{
+  "counts": {
+    "python": 80,
+    "shell": 35,
+    "javascript": 6
+  },
+  "errors": [],
+  "powershell": "NOT_EXECUTED; portable wrapper tests run"
+}

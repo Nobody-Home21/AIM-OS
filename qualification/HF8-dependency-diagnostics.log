@@ -1,0 +1,8 @@
+test_missing_utilities_fail_before_selftest_or_artifact_creation (__main__.BuildDependencies.test_missing_utilities_fail_before_selftest_or_artifact_creation) ... ok
+test_readable_sources_do_not_need_executable_zip_permissions (__main__.BuildDependencies.test_readable_sources_do_not_need_executable_zip_permissions) ... ok
+test_runtime_diagnostics_are_outside_disposable_publish_stage (__main__.BuildDependencies.test_runtime_diagnostics_are_outside_disposable_publish_stage) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.553s
+
+OK

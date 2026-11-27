@@ -1,0 +1,86 @@
+[
+  {
+    "suite": "test-allocate-chroot-workdir.py",
+    "exit_code": 0,
+    "seconds": 0.12,
+    "log": "test-allocate-chroot-workdir.log"
+  },
+  {
+    "suite": "test-build-dependencies.py",
+    "exit_code": 0,
+    "seconds": 2.45,
+    "log": "test-build-dependencies.log"
+  },
+  {
+    "suite": "test-build-runtime-bundle.py",
+    "exit_code": 0,
+    "seconds": 2.01,
+    "log": "test-build-runtime-bundle.log"
+  },
+  {
+    "suite": "test-build-storage.py",
+    "exit_code": 0,
+    "seconds": 0.12,
+    "log": "test-build-storage.log"
+  },
+  {
+    "suite": "test-check-aim-installer-prereqs.py",
+    "exit_code": 0,
+    "seconds": 0.18,
+    "log": "test-check-aim-installer-prereqs.log"
+  },
+  {
+    "suite": "test-headless-policy.py",
+    "exit_code": 0,
+    "seconds": 0.21,
+    "log": "test-headless-policy.log"
+  },
+  {
+    "suite": "test-installer-startup.py",
+    "exit_code": 0,
+    "seconds": 0.43,
+    "log": "test-installer-startup.log"
+  },
+  {
+    "suite": "test-publish-iso.py",
+    "exit_code": 0,
+    "seconds": 0.14,
+    "log": "test-publish-iso.log"
+  },
+  {
+    "suite": "test-role-selection.py",
+    "exit_code": 0,
+    "seconds": 0.09,
+    "log": "test-role-selection.log"
+  },
+  {
+    "suite": "test-runtime-origin.py",
+    "exit_code": 0,
+    "seconds": 0.22,
+    "log": "test-runtime-origin.log"
+  },
+  {
+    "suite": "test-slim-repo.py",
+    "exit_code": 0,
+    "seconds": 0.06,
+    "log": "test-slim-repo.log"
+  },
+  {
+    "suite": "test-target-chroot-preflight.py",
+    "exit_code": 0,
+    "seconds": 0.06,
+    "log": "test-target-chroot-preflight.log"
+  },
+  {
+    "suite": "test-validate-aim-payload.py",
+    "exit_code": 0,
+    "seconds": 0.33,
+    "log": "test-validate-aim-payload.log"
+  },
+  {
+    "suite": "test-verifier-roles.py",
+    "exit_code": 0,
+    "seconds": 0.19,
+    "log": "test-verifier-roles.log"
+  }
+]

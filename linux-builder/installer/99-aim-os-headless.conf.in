@@ -1,0 +1,8 @@
+# Universal role-neutral setup access. No application service starts before role selection.
+# Enrolled Collaborators converge to key-only SSH; explicit administrator overrides persist.
+PermitRootLogin yes
+PasswordAuthentication yes
+PubkeyAuthentication yes
+KbdInteractiveAuthentication no
+AuthenticationMethods any
+UsePAM yes

@@ -1,0 +1,36 @@
+[Unit]
+Description=AIM OS HF28 Scoped Capabilities MCP (No Host Administration)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aimcap
+Group=aimcap
+WorkingDirectory=/var/lib/aim-os/capabilities/state
+Environment=HOME=/var/lib/aim-os/capabilities
+Environment=AIM_CAP_CONFIG_DIR=/etc/aim-os/capabilities
+Environment=AIM_CAP_DATA_DIR=/var/lib/aim-os/capabilities
+EnvironmentFile=-/etc/aim-os/capabilities/oauth.env
+ExecStart=/opt/aim-os/extensions/cap-venv/bin/python -u /usr/local/lib/aim-os/capability_mcp_v28.py
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=
+LockPersonality=true
+MemoryMax=1024M
+TasksMax=100
+ReadWritePaths=/var/lib/aim-os/capabilities/state
+ReadOnlyPaths=/etc/aim-os/capabilities /var/lib/aim-os/capabilities/inbox
+
+[Install]
+WantedBy=multi-user.target

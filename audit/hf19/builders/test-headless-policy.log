@@ -1,0 +1,9 @@
+test_all_preexisting_prohibitions_remain_enforced (__main__.HeadlessPolicy.test_all_preexisting_prohibitions_remain_enforced) ... ok
+test_cli_checks_the_same_names_used_by_final_verification (__main__.HeadlessPolicy.test_cli_checks_the_same_names_used_by_final_verification) ... ok
+test_compute_libraries_are_allowed (__main__.HeadlessPolicy.test_compute_libraries_are_allowed) ... ok
+test_transitive_xorg_dependency_is_rejected_before_download (__main__.HeadlessPolicy.test_transitive_xorg_dependency_is_rejected_before_download) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.059s
+
+OK

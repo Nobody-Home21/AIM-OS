@@ -1,0 +1,9 @@
+test_current_explicit_role_template_passes_actual_media_checks (__main__.VerifierRoles.test_current_explicit_role_template_passes_actual_media_checks) ... ok
+test_implicit_solo_is_rejected (__main__.VerifierRoles.test_implicit_solo_is_rejected) ... ok
+test_missing_profile_validation_is_rejected (__main__.VerifierRoles.test_missing_profile_validation_is_rejected) ... ok
+test_unrendered_target_suite_is_rejected (__main__.VerifierRoles.test_unrendered_target_suite_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.113s
+
+OK

@@ -1,0 +1,17 @@
+{
+  "release": "r49 RC1 HF14 / application v63",
+  "application_tests": 280,
+  "hf14_new_cases": 15,
+  "builder_suites": 14,
+  "dom_suites": 4,
+  "local_coordinator_http": "PASS",
+  "real_permission_reproduction": "PASS",
+  "shared_core_members": 45,
+  "full_iso_build": "NOT_EXECUTED",
+  "target_systemd_boot": "NOT_EXECUTED",
+  "live_librechat_deployment": "NOT_EXECUTED",
+  "native_llama_compile": "NOT_EXECUTED",
+  "fresh_powershell_runtime": "NOT_EXECUTED",
+  "physical_gpu": "NOT_EXECUTED",
+  "status": "source-qualified-release-candidate"
+}

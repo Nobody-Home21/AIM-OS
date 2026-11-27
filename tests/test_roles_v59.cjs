@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),{JSDOM}=require('jsdom');
+const source=fs.readFileSync(process.argv[2],'utf8'),html=source.match(/CONTROL_HTML = r'''([\s\S]*?)'''/)[1];
+const dom=new JSDOM(html,{url:'http://localhost',runScripts:'outside-only'}),w=dom.window;
+w.setInterval=()=>0;w.setTimeout=()=>0;w.confirm=()=>true;
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/boot\(\);?\s*$/,'');w.eval(script+'\nwindow.configureRoleTest=(value)=>{snapshot=value;key="test-admin"}');
+const requests=[];w.eval('key="test-admin"; toast=function(){}; api=async function(path,options){return window.mockApi(path,options)}; snapshot={workers:[{node_id:"node-one",name:"<img src=x onerror=alert(1)>",state:"online",node_profile:{draining:false}}]}');
+w.configureRoleTest({workers:[{node_id:'node-one',name:'<img src=x onerror=alert(1)>',state:'online',node_profile:{draining:false}}]});
+w.mockApi=async(path,options)=>{requests.push({path,options});if(path==='/aim/v59/node/profile')return {role:'orchestrator',explicit:true,inference:false,scheduling:'independent'};return {}};
+let downloaded=false;w.URL.createObjectURL=()=> 'blob:test';w.URL.revokeObjectURL=()=>{};w.HTMLAnchorElement.prototype.click=function(){downloaded=this.download==='aim-enrollment.json'};
+w.fetch=async(path,options)=>{requests.push({path,options});return {ok:true,blob:async()=>({})}};
+(async()=>{
+ await w.renderRoleSettings();const root=w.document.getElementById('nodeRoleSettings');
+ assert(root.textContent.includes('Prohibited'));assert.equal(root.querySelector('img'),null);
+ const button=root.querySelector('button[data-node]');assert.equal(button.dataset.node,'node-one');assert.equal(button.getAttribute('onclick'),'maintainWorker(this.dataset.node,this.dataset.action)');
+ assert.equal(w.document.getElementById('nodeScheduling').value,'independent');
+ w.document.getElementById('nodeScheduling').value='distributed';await w.setNodeScheduling();assert.equal(JSON.parse(requests.at(-1).options.body).scheduling,'distributed');
+ await w.downloadEnrollment();assert(downloaded);assert.equal(requests.at(-1).options.headers.Authorization,'Bearer test-admin');
+ const pending=w.pendingUnitCard({node_id:'worker',fabric_endpoint:'https://worker:7811',name:'<script>bad</script>'});assert(pending.includes('Approve Collaborator'));assert(!pending.includes('pairing-code'));assert(!pending.includes('<script>'));
+ const actions=w.runtimeActions({id:'ollama',daemonless:true,installed:true,local_execution_allowed:false});assert(actions.includes("'uninstall'"));assert(!actions.includes("'start'"));assert(actions.includes('Management tools only')); 
+ console.log('9 role UI checks passed: role, local-inference policy, escaping, worker identity, independent default, scheduling save, authenticated enrollment download, enrolled approval, daemonless model controls');
+})().catch(e=>{console.error(e);process.exit(1)});

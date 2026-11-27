@@ -1,0 +1,50 @@
+[1/46] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o
+[2/46] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
+[3/46] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
+[4/46] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o
+[5/46] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o
+[6/46] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o
+[7/46] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o
+[8/46] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o
+[9/46] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o
+[10/46] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o
+[11/46] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o
+[12/46] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/quants.c.o
+[13/46] Provisioning UI assets
+CMake Warning at /workspace/scratch/9458051192d8/llama-source/scripts/ui-assets.cmake:359 (message):
+  UI: no assets available - building without an embedded UI.  In a
+  disconnected environment, download the pre-built UI from a llama.cpp
+  release at https://github.com/ggml-org/llama.cpp/releases and extract to
+  tools/ui/dist.
+
+
+[14/43] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/repack.cpp.o
+[15/43] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o
+[16/43] Building CXX object app/CMakeFiles/llama-app.dir/download.cpp.o
+[17/43] Building CXX object app/CMakeFiles/llama-app.dir/__/license.cpp.o
+[18/43] Building CXX object tools/rpc/CMakeFiles/ggml-rpc-server.dir/rpc-server.cpp.o
+[19/43] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o
+[20/43] Linking CXX shared library bin/libggml-cpu.so.0.20.0
+[21/43] Creating library symlink bin/libggml-cpu.so.0 bin/libggml-cpu.so
+[22/43] Linking CXX shared library bin/libggml.so.0.20.0
+[23/43] Creating library symlink bin/libggml.so.0 bin/libggml.so
+[24/43] Linking CXX executable bin/ggml-rpc-server
+[25/43] Linking CXX shared library bin/libllama.so.0.1.0
+[26/43] Creating library symlink bin/libllama.so.0 bin/libllama.so
+[27/43] Linking CXX shared library bin/libmtmd.so.0.1.0
+[28/43] Creating library symlink bin/libmtmd.so.0 bin/libmtmd.so
+[29/43] Linking CXX shared library bin/libllama-common.so.0.1.0
+[30/43] Creating library symlink bin/libllama-common.so.0 bin/libllama-common.so
+[31/43] Linking CXX shared library bin/libllama-bench-impl.so
+[32/43] Linking CXX shared library bin/libllama-batched-bench-impl.so
+[33/43] Linking CXX shared library bin/libllama-completion-impl.so
+[34/43] Linking CXX shared library bin/libllama-perplexity-impl.so
+[35/43] Linking CXX shared library bin/libllama-server-impl.so
+[36/43] Linking CXX shared library bin/libllama-quantize-impl.so
+[37/43] Linking CXX shared library bin/libllama-fit-params-impl.so
+[38/43] Linking CXX executable bin/llama-bench
+[39/43] Linking CXX executable bin/llama-server
+[40/43] Building CXX object tools/cli/CMakeFiles/llama-cli-impl.dir/cli-context.cpp.o
+[41/43] Linking CXX shared library bin/libllama-cli-impl.so
+[42/43] Linking CXX executable bin/llama
+[43/43] Linking CXX executable bin/llama-cli

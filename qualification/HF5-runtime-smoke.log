@@ -1,0 +1,24 @@
+0.00.002.352 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.002.545 W srv  llama_server: -----------------
+0.00.002.555 W srv  llama_server: CORS is set to allow all origins ('*') and no API key is set
+0.00.002.555 W srv  llama_server: this can be a security risk (cross-origin attacks)
+0.00.002.556 W srv  llama_server: more info: https://github.com/ggml-org/llama.cpp/pull/25655
+0.00.002.556 W srv  llama_server: -----------------
+0.00.003.801 I srv    load_model: loading model 'tiny-runtime-test.gguf'
+0.00.057.725 W load: empty token at index 30143
+0.00.057.901 W load: bad special token: 'tokenizer.ggml.seperator_token_id' = 4294967295, using default id -1
+0.00.057.910 W load: bad special token: 'tokenizer.ggml.padding_token_id' = 4294967295, using default id -1
+0.00.071.282 W llama_context: n_ctx_seq (1024) > n_ctx_train (128) -- possible training context overflow
+0.00.074.155 I cmn          init: llama threadpool init, n_threads = 2
+0.00.079.464 W srv    load_model: the slot context (1024) exceeds the training context of the model (128) - capping
+0.00.084.081 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 128, kv_unified = 'true'
+0.00.086.484 I srv  llama_server: model loaded
+0.00.086.503 I srv  llama_server: listening on http://127.0.0.1:18491
+0.00.123.053 I slot get_availabl: id  3 | task -1 | selected slot by LRU, t_last = -1
+0.00.123.154 I slot launch_slot_: id  3 | task 0 | processing task, is_child = 0
+0.00.235.115 I slot print_timing: id  3 | task 0 | prompt eval time =      55.68 ms /    32 tokens (    1.74 ms per token,   574.70 tokens per second)
+0.00.235.128 I slot print_timing: id  3 | task 0 |        eval time =      56.23 ms /    16 tokens (    3.75 ms per token,   266.74 tokens per second)
+0.00.235.129 I slot print_timing: id  3 | task 0 |       total time =     111.91 ms /    48 tokens
+0.00.235.138 I slot print_timing: id  3 | task 0 |    graphs reused =         15
+0.00.235.183 I slot      release: id  3 | task 0 | stop processing: n_tokens = 47, truncated = 0
+0.00.236.858 I srv    operator(): operator(): cleaning up before exit...

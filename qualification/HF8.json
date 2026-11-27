@@ -1,0 +1,46 @@
+{
+  "release": "r49 RC1 HF8 / application v59",
+  "application_payload_changed": false,
+  "specific_user_command_identified": false,
+  "reproduced_failure": "missing awk in startup self-test returns 127 before dependency checks",
+  "dependency_fault_cases": 7,
+  "new_dependency_diagnostic_tests": 3,
+  "native_wsl_logging": "PASS with PowerShell 7.4.6 and native emulator; not real WSL",
+  "builder_suites": [
+    {
+      "file": "test-allocate-chroot-workdir.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-build-dependencies.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-build-runtime-bundle.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-check-aim-installer-prereqs.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-publish-iso.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-role-selection.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-target-chroot-preflight.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-validate-aim-payload.py",
+      "returncode": 0
+    }
+  ],
+  "iso_build": "NOT_EXECUTED",
+  "windows_wsl_end_to_end": "NOT_EXECUTED",
+  "release_status": "source-qualified release candidate"
+}

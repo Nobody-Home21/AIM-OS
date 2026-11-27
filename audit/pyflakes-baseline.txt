@@ -1,0 +1,31 @@
+IAM-OS/core/aim-os-v05/py/librechat_v63.py:3:1: 'subprocess' imported but unused
+IAM-OS/core/aim-os-v05/py/enrollment_v59.py:3:1: 'secrets' imported but unused
+IAM-OS/core/aim-os-v05/py/remote_tools_v59.py:3:1: 'hashlib' imported but unused
+IAM-OS/core/aim-os-v05/py/remote_tools_v59.py:4:1: 'pathlib.Path' imported but unused
+IAM-OS/core/aim-os-v05/py/remote_tools_v59.py:96:5: redefinition of unused 'sys' from line 105
+IAM-OS/core/aim-os-v05/py/remote_tools_v59.py:105:5: 'sys' imported but unused
+IAM-OS/core/aim-os-v05/py/role_api_v59.py:7:1: 'fastapi.responses.FileResponse' imported but unused
+IAM-OS/core/aim-os-v05/py/role_api_v59.py:117:9: 'pathlib.Path' imported but unused
+IAM-OS/core/aim-os-v05/py/model_store_v59.py:3:1: 'tempfile' imported but unused
+IAM-OS/core/aim-os-v05/py/hardware_converger_v41.py:14:1: 'tarfile' imported but unused
+IAM-OS/core/aim-os-v05/py/hardware_converger_v41.py:1194:9: local variable 'low' is assigned to but never used
+IAM-OS/core/aim-os-v05/py/ha_supervisor_v08.py:3:1: 'os' imported but unused
+IAM-OS/core/aim-os-v05/py/role_policy_v59.py:8:1: 'hashlib' imported but unused
+IAM-OS/Tests/test_integration_v56.py:2:1: 'json' imported but unused
+IAM-OS/Tests/test_integration_v56.py:3:1: 'pathlib.Path' imported but unused
+IAM-OS/Tests/test_integration_v56.py:36:35: redefinition of unused 'json' from line 2
+IAM-OS/Tests/test_v59.py:1:1: 'contextlib' imported but unused
+IAM-OS/Tests/test_v59.py:1:1: 'os' imported but unused
+IAM-OS/Tests/test_v59.py:1:1: 'shutil' imported but unused
+IAM-OS/Tests/test_v59.py:1:1: 'stat' imported but unused
+IAM-OS/Tests/test_v59.py:1:1: 'uuid' imported but unused
+IAM-OS/Tests/test_v59.py:8:1: 'test_integration_v56.worker_api' imported but unused
+IAM-OS/Tests/test_v59.py:329:61: redefinition of unused 'worker_api' from line 8
+IAM-OS/Tests/test_hardware_headless_v60.py:3:1: 'pytest' imported but unused
+IAM-OS/Tests/test_control_apps_v63.py:2:1: 'os' imported but unused
+IAM-OS/Tests/test_gateway_v56.py:1:1: 'json' imported but unused
+IAM-OS/Tests/test_gateway_v56.py:18:36: local variable 'skill' is assigned to but never used
+IAM-OS/Tests/test_v56.py:1:1: 'sys' imported but unused
+IAM-OS/Tests/test_v58.py:1:1: 'signal' imported but unused
+IAM-OS/Tests/test_v58.py:91:5: local variable 'store' is assigned to but never used
+IAM-OS/linux-builder/tools/check-aim-installer-prereqs.py:12:1: 'sys' imported but unused

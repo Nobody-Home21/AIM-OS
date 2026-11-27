@@ -1,0 +1,4 @@
+nvidia-kernel-dkms
+libcuda1
+nvidia-smi
+nvidia-cuda-toolkit

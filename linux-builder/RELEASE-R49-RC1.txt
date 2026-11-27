@@ -1,0 +1,88 @@
+AIM OS v56 / Debian master builder r49 — release candidate 1
+2026-10-09
+
+This release implements source and packaging improvements against the supplied AIM OS v55 and ISO builder r48 packages. It is a release candidate, not a production certification. No Debian source ISO, GGUF model, physical cluster, or target GPUs were available here. Historical PASS entries in the original documents describe previous revisions; the qualification report in this package is authoritative for this revision.
+
+Implemented architecture
+------------------------
+In Cluster mode, the coordinator owns the model catalog, original model data, agents, admission policy and routing. A collaborator becomes the execution leader for each request and performs prompt evaluation and token generation. Additional collaborators expose CPU or accelerator memory through loopback ggml RPC inside mutually authenticated, signed, request-owned tunnels. Model material must reach execution devices: holding the authoritative model on the coordinator does not eliminate worker model/tensor copies. Solo mode runs management and inference on the same machine.
+
+The scheduler prefers a sufficient single collaborator at cold start. It selects a small sufficient group when a model needs more capacity. Repeated measurements use model, estimated workload-size bucket, runtime/build, leader and ordered peer topology to guide selection; unfamiliar topologies use capacity estimates. Idle weak nodes do not replace a busy worker capable of fitting the model. GPU inventory must pass backend discovery before its memory contributes to scheduling. Unified GPU memory is counted once. CPU RAM is not added to a GPU-only remote RPC aperture unless a verified RPC capacity report permits it. Capacity estimates retain operating-system/headroom reserves; actual backend allocation remains authoritative.
+
+Additional devices improve concurrency and may allow larger models, but they do not form one arbitrary shared-memory machine. PCIe, driver limits, model architecture, KV memory and network transfers constrain usable capacity and speed. The existing llama.cpp RPC approach is retained for heterogeneous capacity because it is already integrated and supports multiple backends. Tensor-parallel GPU collectives are not substituted across arbitrary CPU/GPU devices. For latency, use the strongest sufficient collaborator, quantization appropriate to the workload and fast wired links; for throughput, distribute separate requests across collaborators. Measure sharding against single-worker baselines before making it the default for a workload.
+
+Upgrade collaborators to v56 before the coordinator; incompatible older collaborator protocols are excluded from dispatch.
+
+Ownership and communication repairs
+-----------------------------------
+* Atomic coordinator reservations cover execution leaders and shards together.
+* Durable worker ownership survives coordinator disconnects and worker service restarts. Stale release/RPC requests cannot interrupt a different owner.
+* Signed leases bind operation, device, request, source and HA authority. Reservations renew during build, staging and inference. Lease loss interrupts dispatch and returns a controlled failure; worker expiry cleans up residual resources.
+* Tunnel admission verifies the TLS certificate identity against the signed source and current shard owner. Established connections close during cleanup; loopback RPC is never exposed as a raw network service by the new dispatcher.
+* Background helper mutations are serialized. Direct compute helper calls also use a host lock. Request-owned CMake compilation observes reservation expiry and cancels compiler children; package-manager transactions finish safely.
+* Backend discovery notices binaries installed after service startup. Failed subprocess launches stop and reap their children. Active inference ownership is not blindly expired by status polling.
+* Model staging uses private temporary files, SHA-256 verification and a stat-sensitive digest cache. Blocking helper/hash/status work is moved off the async request loop.
+* Cluster chat forwards tool calls, structured responses, generation settings and usage. Cluster SSE forwards worker chunks as generated and cancels the request when the client disconnects. Solo SSE currently emits a complete buffered response.
+* Prepare/chat status handling was corrected. Streaming checks that the service is running and bound to the reserved artifact. Queue expiry and lease failure produce controlled errors. Optional warm retention is limited to a successful single-worker execution and defaults to zero.
+
+Coordinator KV snapshot cache
+-----------------------------
+The web console has a Prompt Cache page with enable/disable, mounted-drive selection, custom directory, quota, retention, warm-worker timeout, usage counters and purge. The default is disabled, 8 GiB quota, 24-hour retention and zero warm retention.
+
+This stores llama.cpp saved-slot snapshots on coordinator disk; it does not run inference on the coordinator or turn disk into live attention memory. Active KV state remains on execution devices. Snapshots are scoped by client credential hash, full message prefixes, model digest, context, runtime/build fingerprint, ordered node/backend topology, tools and template options. This is credential-level isolation, not a separate end-user identity system for clients sharing one API credential.
+
+A dedicated directory is validated, snapshots are private, quota/TTL pruning bounds coordinator storage, and a recorded filesystem UUID prevents writing to a different filesystem when a configured drive disappears. Path changes leave old snapshots intact. A per-request worker transfer limit of 4 GiB, an 8 GiB worker staging budget and free-space guards keep the optional feature bounded. Unsupported, missing or incompatible snapshots fall back to normal prompt evaluation. Changing the runtime/backend topology invalidates reuse. A standby needs its own cache drive configured; coordinator cache data is not replicated.
+
+Saved-slot support was checked against upstream documentation, not proven with the release-pinned model runtime. No actual KV reuse benchmark was run. Enable only after measuring repeated-prefix prompt latency, restore success and disk/network cost with your model. Single-worker warm retention may be a cheaper alternative when reuse is frequent. Leave both disabled when privacy policy or idle resource sharing requires immediate unloading.
+
+Shared MCP and Skills
+---------------------
+The MCP & Skills page provides revision-guarded add/edit/remove, HTTP and stdio definitions, exact pip/npm version installs, starter Python server creation, probes, credential references, Skill text/ZIP uploads, immutable versions, exports and native configuration merge actions.
+
+An optional isolated MCP SDK gateway runs as aimagent at http://127.0.0.1:18090/mcp with its own bearer credential. It exposes namespaced upstream tools and shared Skill list/get tools over Streamable HTTP. Stdio children receive only a minimal environment and explicitly referenced credentials. Discovery is bounded, cached and timeout-limited. Skills remain text/resources that agents retrieve; uploading a Skill does not execute arbitrary scripts automatically. OAuth negotiation, upstream resources/prompts and protocol-specific extensions are not aggregated in this revision.
+
+Native OpenClaw and Hermes configuration is merged with backups while preserving unrelated settings. Open WebUI and LibreChat receive configuration exports for their own native settings. Containerized harnesses need a reachable, authenticated gateway endpoint supplied through their deployment/reverse proxy; a container's localhost is not the coordinator. Automatic native configuration is not promised for every container/app version.
+
+HA replication includes extension registry, bounded Skill content, gateway credentials and supported native agent configuration. It does not copy server virtual environments, arbitrary server data, containers, chat databases or every harness dependency. Pre-provision equivalent gateway/server dependencies on the standby and use application-specific backup/restore for their state before qualifying promotion. The coordinator's model store remains subject to the existing HA replication policy and must be tested with your deployment.
+
+Debian master build and automated installation
+---------------------------------------------
+On Windows, extract the master package and double-click Build-Image.cmd. Windows WSL2/virtualization and its initial reboot may need to be enabled first. The wizard gathers a Debian amd64 minimal/netinst ISO, output location, timezone, CPU/Vulkan/CUDA dependency profile, target disk policy and a unique password. On Linux, use sudo ./linux-builder/build-image.sh. Use Debian 12 or 13 amd64; this image builder does not produce ARM or macOS images.
+
+The build resolves Debian package closure for the selected compute profile, prepares a target-Debian Python wheelhouse including the optional MCP SDK, fetches the exact pinned llama.cpp source, and builds a portable CPU baseline with RPC and HTTPS support. Target-ABI executable and shared-library checks must pass before image publication. Driver/toolchain packages and source are staged so GPU-specific builds can run after hardware discovery. Vulkan supplies the general AMD/Intel path; the CUDA bundle adds NVIDIA tooling. HIP/SYCL are selected only where supported tools are available and verified. Every device and Secure Boot configuration still needs qualification; NPU scheduling is not certified.
+
+The build needs network access to trusted Debian/package/source registries and sufficient disk/RAM. The produced image contains the selected core dependency set; this source master archive is not itself an already-built ISO or a predownloaded universal driver cache. Optional Open WebUI/LibreChat/OpenClaw/Hermes application downloads and third-party MCP packages remain on-demand and can require internet access. A fully air-gapped site must supply and verify those extra application artifacts separately. An immutable mirror is needed for byte-repeatable dependency resolution; normal Debian mirrors can change between builds.
+
+The installer embeds the supplied release, preseed and staged dependencies, preserves source-media boot support and checks staged runtime hashes on first boot. auto-single only chooses an unambiguous eligible internal disk and excludes installation media. For multiple disks, specify /dev/disk/by-id/... during the build. Installation erases the selected disk, including existing AIM installations. The ISO contains a password hash and bootstrap material: distribute it as private installation media, and replace the temporary web administrator credential at first login.
+
+After installation, the machine starts as Solo. The local console displays its web-console address and temporary bootstrap credential. Replace that credential, then use guided pairing to make it a coordinator or collaborator. Approve discovered collaborators, inspect Hardware readiness, add a model, select Apps, and optionally install the shared gateway and enable cache settings. Build settings cover image/install policy; API credentials, model choices and device role are configured through the existing first-run/web workflow. This revision does not promise that all workload/account credentials are captured during compilation.
+
+Validation performed for RC1
+---------------------------
+* 122 Python tests: 60 canonical Mesh baseline tests and 62 AIM tests, including real bearer-authenticated MCP stdio/HTTP tools, real mTLS tunnel admission/shutdown, worker prepare/chat API simulation, ownership/expiry, queueing, tool propagation, cache isolation and streaming cancellation.
+* Seven DOM checks: injection escaping, unsaved draft/revision preservation, save, mounted-drive selection, cache settings, secret-field clearing and unique IDs.
+* Builder self-test, shell/Python syntax checks, selected-module static checks and Python dependency consistency.
+* Release preflight verifies original canonical Mesh identity, shared-core fingerprints, installer requirements and nested payload/checksum consistency. Windows embedded builder bytes are compared with the external builder archive.
+
+The API tests simulate llama.cpp; they do not demonstrate real model inference. DOM checks do not cover all browsers or visual/accessibility behavior. Windows PowerShell/WSL execution, actual target-Debian build, boot and driver installation were not run here. Existing FastAPI startup/shutdown deprecation warnings remain; migration to lifespan is maintenance work, not a completed compatibility certification.
+
+Production qualification plan
+-----------------------------
+1. Run the master build with your Debian minimal ISO on a capable Linux/WSL host. Archive the generated ISO hash, manifest, logs and package inventories. Reject a build if any dependency, runtime or payload gate fails.
+2. Boot disposable Debian 12/13 amd64 VMs in BIOS and UEFI; test single-disk install, explicit target selection, multi-disk refusal, offline first boot, interrupted bootstrap recovery, unique credentials and reinstall.
+3. Certify CPU-only, NVIDIA CUDA, AMD Vulkan and Intel Vulkan devices separately, including module loading, reboot/Secure Boot, device enumeration and an actual representative GGUF inference. Certify HIP/SYCL only on supported tested systems. Record driver, kernel, source, binary and device versions.
+4. Measure single-worker and two/three-worker runs with identical models, contexts and prompts. Record prefill/generation TPS, time to first token, tail latency, RAM/VRAM, network traffic and total concurrent throughput. Validate models larger than one worker's capacity and explicit allocation failures.
+5. Kill the coordinator, execution leader and a shard during build, staging, prefill and decode. Partition links and quorum, rotate membership, restart services, overlap stale cleanup with new requests and reconnect clients. Verify no double owner, unfenced inference, leaked processes/tunnels or unauthorized promotion. Define acceptable recovery times before marking this complete.
+6. Run full native harness tool loops, credential changes and standby promotion with pre-provisioned dependencies and application backup/restore. Test concurrent registry edits and job interruption.
+7. Benchmark cache off/on/warm for repeated conversations; test corrupted snapshots, changed binaries/topology, full/detached drives, quota/TTL and credential separation. Keep cache off unless net benefit is demonstrated.
+8. Run sustained concurrent requests and cancellation under constrained CPU/RAM/disk/network conditions. Record acceptance limits, support matrix, upgrade/rollback procedures and recovery evidence. Only then publish a production designation.
+
+Sources consulted
+-----------------
+llama.cpp RPC: https://github.com/ggml-org/llama.cpp/blob/master/tools/rpc/README.md
+llama.cpp slots/server: https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md
+Debian automated installation: https://www.debian.org/releases/trixie/amd64/apbs04.en.html
+Open WebUI MCP: https://docs.openwebui.com/features/extensibility/mcp/
+LibreChat MCP: https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/mcp_servers
+Hermes MCP: https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference
+These upstream descriptions guide the architecture. They do not certify the pinned release or this integration.

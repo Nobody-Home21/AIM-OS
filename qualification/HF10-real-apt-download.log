@@ -1,0 +1,28 @@
+Get:1 https://deb.debian.org/debian trixie InRelease [140 kB]
+Get:2 https://deb.debian.org/debian trixie/contrib amd64 Packages [53.9 kB]
+Get:3 https://deb.debian.org/debian trixie/non-free-firmware amd64 Packages [6884 B]
+Get:4 https://deb.debian.org/debian trixie/non-free amd64 Packages [100 kB]
+Get:5 https://deb.debian.org/debian trixie/main amd64 Packages [9678 kB]
+Fetched 9980 kB in 5s (1965 kB/s)
+Reading package lists...
+[AIM storage] /workspace/scratch/9458051192d8/apt-hf10-smoke/root with spaces: free=28.94 GiB, required=0.51 GiB, free-inodes=2084856, filesystem=overlay
+[AIM slim] Download only: 4 archives, 3022012 compressed bytes; no payload extraction.
+Reading package lists...
+Building dependency tree...
+The following additional packages will be installed:
+  gcc-14-base libc6 libgcc-s1
+Suggested packages:
+  glibc-doc debconf | debconf-2.0 libc-l10n locales libnss-nis libnss-nisplus
+Recommended packages:
+  libidn2-0
+The following NEW packages will be installed:
+  gcc-14-base hello libc6 libgcc-s1
+0 upgraded, 4 newly installed, 0 to remove and 0 not upgraded.
+Need to get 3022 kB of archives.
+After this operation, 14.1 MB of additional disk space will be used.
+Get:1 https://deb.debian.org/debian trixie/main amd64 gcc-14-base amd64 14.2.0-19 [49.4 kB]
+Get:2 https://deb.debian.org/debian trixie/main amd64 libgcc-s1 amd64 14.2.0-19 [72.8 kB]
+Get:3 https://deb.debian.org/debian trixie/main amd64 libc6 amd64 2.41-12+deb13u4 [2847 kB]
+Get:4 https://deb.debian.org/debian trixie/main amd64 hello amd64 2.10-5 [53.2 kB]
+Fetched 3022 kB in 3s (965 kB/s)
+Download complete and in download only mode

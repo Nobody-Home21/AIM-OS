@@ -1,0 +1,46 @@
+........................................................................ [ 32%]
+........................................................................ [ 64%]
+........................................................................ [ 96%]
+........                                                                 [100%]
+=============================== warnings summary ===============================
+test_integration_v56.py::test_worker_prepare_chat_preserves_agent_contract
+test_integration_v56.py::test_stream_rejects_wrong_bound_model_and_cleans_up
+test_leases_v56.py::test_tunnel_mutations_are_owned_and_legacy_routes_cannot_bypass
+test_v56.py::test_durable_worker_ownership_stale_release_and_warm
+test_v59.py::test_worker_embeddings_use_only_reserved_worker_backend
+  /tmp/aim-regressions-9yu_xptb/runtime/aim_mesh/worker_safety_v56.py:98: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('startup')
+
+test_integration_v56.py::test_worker_prepare_chat_preserves_agent_contract
+test_integration_v56.py::test_stream_rejects_wrong_bound_model_and_cleans_up
+test_leases_v56.py::test_tunnel_mutations_are_owned_and_legacy_routes_cannot_bypass
+test_v56.py::test_durable_worker_ownership_stale_release_and_warm
+test_v59.py::test_worker_embeddings_use_only_reserved_worker_backend
+  /root/.local/lib/python3.12/site-packages/fastapi/applications.py:4745: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+test_integration_v56.py::test_worker_prepare_chat_preserves_agent_contract
+test_integration_v56.py::test_stream_rejects_wrong_bound_model_and_cleans_up
+test_leases_v56.py::test_tunnel_mutations_are_owned_and_legacy_routes_cannot_bypass
+test_v56.py::test_durable_worker_ownership_stale_release_and_warm
+test_v59.py::test_worker_embeddings_use_only_reserved_worker_backend
+  /tmp/aim-regressions-9yu_xptb/runtime/aim_mesh/worker_safety_v56.py:122: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('shutdown')
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+224 passed, 15 warnings in 16.10s

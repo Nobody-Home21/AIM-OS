@@ -1,0 +1,13 @@
+test_defaults_prefer_native_linux_state_not_windows_or_tmp (__main__.ChrootWorkdirAllocationTests.test_defaults_prefer_native_linux_state_not_windows_or_tmp) ... ok
+test_failed_explicit_candidate_is_not_silently_replaced (__main__.ChrootWorkdirAllocationTests.test_failed_explicit_candidate_is_not_silently_replaced) ... skipped 'root-owned workdir contract'
+test_fake_regular_file_device_rejected (__main__.ChrootWorkdirAllocationTests.test_fake_regular_file_device_rejected) ... ok
+test_mknod_success_but_open_denied_is_not_treated_as_valid (__main__.ChrootWorkdirAllocationTests.test_mknod_success_but_open_denied_is_not_treated_as_valid) ... ok
+test_nodev_mount_flag_fails_before_mknod (__main__.ChrootWorkdirAllocationTests.test_nodev_mount_flag_fails_before_mknod) ... ok
+test_noexec_mount_flag_fails_before_mknod (__main__.ChrootWorkdirAllocationTests.test_noexec_mount_flag_fails_before_mknod) ... ok
+test_rejects_nodev_candidate_and_uses_verified_alternative (__main__.ChrootWorkdirAllocationTests.test_rejects_nodev_candidate_and_uses_verified_alternative) ... skipped 'root-owned workdir contract'
+test_symlink_candidate_rejected_and_never_modified (__main__.ChrootWorkdirAllocationTests.test_symlink_candidate_rejected_and_never_modified) ... skipped 'root-owned workdir contract'
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.002s
+
+OK (skipped=3)

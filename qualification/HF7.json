@@ -1,0 +1,96 @@
+{
+  "release": "r49-RC1-HF7 / v59",
+  "date": "2026-10-16",
+  "status": "source-qualified-release-candidate",
+  "production_ready": false,
+  "application_python_tests": 224,
+  "new_role_tests": 46,
+  "dom_checks": 26,
+  "source_syntax": {
+    "counts": {
+      "python": 56,
+      "shell": 36,
+      "powershell": 9
+    },
+    "errors": []
+  },
+  "powershell_parse": "PASS",
+  "builder_suites_passed": 7,
+  "builder_suite_results": [
+    {
+      "file": "test-allocate-chroot-workdir.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-build-runtime-bundle.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-check-aim-installer-prereqs.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-publish-iso.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-target-chroot-preflight.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-validate-aim-payload.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-role-selection.py",
+      "returncode": 0
+    }
+  ],
+  "builder_selftest": "PASS",
+  "real_stdio_mcp": "PASS",
+  "real_pinned_https": "PASS",
+  "signed_tools_tamper_and_replay": "PASS",
+  "native_embedding_smoke": {
+    "commit": "7e4c0a96880dae4fc4268ad441f8a6446bd5460a",
+    "http_embeddings": true,
+    "inputs": 2,
+    "dimensions": 288,
+    "scope": "Native Ubuntu CPU protocol smoke with a tiny test model; no semantic quality or multi-machine qualification"
+  },
+  "native_chat_compile_evidence": "HF5/HF6 pinned CPU build and chat smoke; source pin/build flags unchanged",
+  "native_llama_commit": "7e4c0a96880dae4fc4268ad441f8a6446bd5460a",
+  "target_Debian_ABI": false,
+  "iso_build": "NOT_EXECUTED",
+  "iso_environment": {
+    "uid": 0,
+    "cap_eff": "0000000000000000",
+    "tools": {
+      "xorriso": null,
+      "mmdebstrap": null,
+      "debootstrap": null,
+      "mount": "/usr/bin/mount",
+      "qemu-system-x86_64": null
+    },
+    "source_iso": []
+  },
+  "iso_blockers": [
+    "all chroot workspace candidates are nodev",
+    "effective Linux capabilities are zero",
+    "xorriso/mmdebstrap/debootstrap unavailable",
+    "no Debian source ISO attached"
+  ],
+  "not_executed": [
+    "Debian ISO assembly",
+    "BIOS/UEFI and offline installation of both roles",
+    "installed-appliance systemd/cgroup limits and rollback/reboot",
+    "physical GPU qualification",
+    "multi-machine inference and fault tests",
+    "Windows/WSL wizard execution"
+  ],
+  "notes": [
+    "15 FastAPI on_event deprecation warnings",
+    "existing model download frameworks need network access or pre-staged artifacts",
+    "native tiny model embedding smoke does not qualify semantic quality",
+    "unrestricted root programs can override managed-service policy"
+  ]
+}

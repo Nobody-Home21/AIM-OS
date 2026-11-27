@@ -1,0 +1,7 @@
+{
+  "baseline": "HF11 actual late.sh credential/banner staging executed in fixture",
+  "role_directory_mode": "0o700",
+  "role_metadata_mode": "0o600",
+  "banner_missing_slashes": true,
+  "service_condition": "aimmesh ExecCondition cannot traverse a root-owned 0700 public role directory"
+}

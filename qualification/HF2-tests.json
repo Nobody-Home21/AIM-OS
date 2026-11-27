@@ -1,0 +1,35 @@
+{
+  "release": "r49 RC1 HF2 - portable runtime CMake diagnostics",
+  "date": "2026-10-09",
+  "scope": "targeted runtime-bundle error preservation, embedded Windows/Linux packaging, unchanged v56 AIM runtime regressions",
+  "status": "source-builder diagnostic hotfix; end-to-end Windows/WSL image and hardware qualification outstanding",
+  "tests": {
+    "runtime_bundle_isolated_mocked_scenarios": {
+      "result": "PASS",
+      "tests": 4,
+      "scenarios": [
+        "configure error persists original CMake error and CMakeCache after temporary chroot deletion",
+        "compile failure retains exact stage, original return code and compiler error",
+        "bootstrap failure distinguished from CMake configuration failure",
+        "successful portable CPU staging retains pinned provenance and verifies SHA256SUMS"
+      ]
+    },
+    "windows_embedded_dependency_and_integrity_contracts": {"result": "PASS", "tests": 6},
+    "linux_builder_selftest": {"result": "PASS"},
+    "payload_validator_regressions": {"result": "PASS"},
+    "installer_prerequisite_regressions": {"result": "PASS"},
+    "payload_preflight_and_installer_prerequisites": {"result": "PASS"},
+    "unchanged_runtime_regression_without_optional_mcp_gateway": {"result": "PASS", "tests": 121, "existing_deprecation_warnings": 12},
+    "embedded_zip_integrity_sha256": {"result": "PASS"},
+    "full_manifest_sha256": {"result": "PASS"},
+    "windows_powershell_51_execution": {"result": "NOT_RUN", "reason": "Windows PowerShell/WSL unavailable in this container"},
+    "target_debian_real_cmake_build": {"result": "NOT_RUN", "reason": "mmdebstrap plus pinned GitHub source and Debian mirror require network access absent here"},
+    "iso_boot_and_gpu_inference": {"result": "NOT_RUN"},
+    "unknown_user_cmake_root_cause_resolved": {"result": "UNDETERMINED", "reason": "User provided only the final CMake failure summary, not first CMake Error lines"}
+  },
+  "unchanged": [
+    "AIM OS 0.8.1 v56 RC1 release ZIP SHA256 962420bb6584725111c2249c40457af4609245b93bed78cbc994f2076e5f8629",
+    "llama.cpp source b10434 / commit 7e4c0a96880dae4fc4268ad441f8a6446bd5460a",
+    "CMake features and targets, CPU baseline, RPC, HTTPS, Linux installer policy, cluster scheduler"
+  ]
+}

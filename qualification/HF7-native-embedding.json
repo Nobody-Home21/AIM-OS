@@ -1,0 +1,7 @@
+{
+  "commit": "7e4c0a96880dae4fc4268ad441f8a6446bd5460a",
+  "http_embeddings": true,
+  "inputs": 2,
+  "dimensions": 288,
+  "scope": "Native Ubuntu CPU protocol smoke with a tiny test model; no semantic quality or multi-machine qualification"
+}

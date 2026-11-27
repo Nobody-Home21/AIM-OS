@@ -1,0 +1,15 @@
+--- a/cluster_fabric_v06.py
++++ b/cluster_fabric_v06.py
+@@ -771,6 +771,12 @@
+ 
+ def _artifact_for_model(model: str, runtime: str = 'llama_cpp') -> dict[str, Any]:
+     runtime = str(runtime or 'llama_cpp').strip().lower()
++    from .audio_bridge_v21 import is_audio_repository_model
++    if is_audio_repository_model(model):
++        raise HTTPException(409,
++            'This audio.cpp model repository contains speech/audio workloads, not a text-chat model. '
++            'Choose a GGUF text LLM for chat, or register a specific supported audio.cpp '
++            'GGUF family with the worker audio service and use the dedicated audio endpoints.')
+     catalog = ollama_models_sync() if runtime == 'ollama' else llama_models()
+     item = next((x for x in catalog if str(x.get('name')) == model or str(x.get('inference_id')) == model or str(x.get('model')) == model), None)
+     if not item:

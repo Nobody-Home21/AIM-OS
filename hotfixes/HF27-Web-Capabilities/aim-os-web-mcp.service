@@ -1,0 +1,32 @@
+[Unit]
+Description=AIM OS Public Web-Only MCP Tools (No Host Administration)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aimweb
+Group=aimweb
+Environment=HOME=/var/lib/aim-os/web-tools
+Environment=PLAYWRIGHT_BROWSERS_PATH=/var/lib/aim-os/web-tools/.cache/ms-playwright
+EnvironmentFile=/etc/aim-os/web-mcp.env
+ExecStart=/opt/aim-os/extensions/web-venv/bin/python -u /usr/local/lib/aim-os/web_mcp_v27.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+TasksMax=160
+MemoryMax=1536M
+ReadWritePaths=/var/lib/aim-os/web-tools
+
+[Install]
+WantedBy=multi-user.target

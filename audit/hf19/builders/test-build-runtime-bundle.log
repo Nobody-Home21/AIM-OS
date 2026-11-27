@@ -1,0 +1,13 @@
+test_absolute_rpath_is_not_hidden_by_chroot_library_override (__main__.RuntimeBundleTest.test_absolute_rpath_is_not_hidden_by_chroot_library_override) ... ok
+test_bootstrap_error_not_reported_as_cmake (__main__.RuntimeBundleTest.test_bootstrap_error_not_reported_as_cmake) ... ok
+test_compile_error_survives_chroot_cleanup (__main__.RuntimeBundleTest.test_compile_error_survives_chroot_cleanup) ... ok
+test_configure_error_survives_chroot_cleanup (__main__.RuntimeBundleTest.test_configure_error_survives_chroot_cleanup) ... ok
+test_missing_library_is_detected_before_runtime_launch (__main__.RuntimeBundleTest.test_missing_library_is_detected_before_runtime_launch) ... ok
+test_missing_transitive_library_is_rejected_before_launch (__main__.RuntimeBundleTest.test_missing_transitive_library_is_rejected_before_launch) ... ok
+test_preflight_error_has_specific_stage_and_never_starts_cmake (__main__.RuntimeBundleTest.test_preflight_error_has_specific_stage_and_never_starts_cmake) ... ok
+test_success_preserves_pinned_cpu_contract_and_hashes (__main__.RuntimeBundleTest.test_success_preserves_pinned_cpu_contract_and_hashes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.922s
+
+OK

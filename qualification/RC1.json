@@ -1,0 +1,28 @@
+{
+  "release": "v56/r49 RC1",
+  "status": "release-candidate",
+  "production_ready": false,
+  "python_tests": {
+    "passed": 122,
+    "baseline_mesh": 60,
+    "aim_regressions": 62
+  },
+  "dom_checks": {
+    "passed": 7
+  },
+  "builder_selftest": "passed",
+  "dependency_check": "passed",
+  "not_executed": [
+    "actual Debian target build and ISO generation",
+    "Windows PowerShell/WSL wizard",
+    "BIOS/UEFI automated install and offline boot",
+    "real model inference and saved-slot reuse",
+    "physical CUDA/Vulkan/HIP/SYCL qualification",
+    "real multi-node performance and HA/fault injection",
+    "native harness deployment and full application backup/restore"
+  ],
+  "notes": [
+    "FastAPI on_event deprecation warnings remain",
+    "Existing historical validation records do not certify this revision"
+  ]
+}

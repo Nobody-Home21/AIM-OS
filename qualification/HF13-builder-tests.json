@@ -1,0 +1,72 @@
+[
+  {
+    "name": "test-allocate-chroot-workdir.py",
+    "returncode": 0,
+    "output": "test_defaults_prefer_native_linux_state_not_windows_or_tmp (__main__.ChrootWorkdirAllocationTests.test_defaults_prefer_native_linux_state_not_windows_or_tmp) ... ok\ntest_failed_explicit_candidate_is_not_silently_replaced (__main__.ChrootWorkdirAllocationTests.test_failed_explicit_candidate_is_not_silently_replaced) ... ok\ntest_fake_regular_file_device_rejected (__main__.ChrootWorkdirAllocationTests.test_fake_regular_file_device_rejected) ... ok\ntest_mknod_success_but_open_denied_is_not_treated_as_valid (__main__.ChrootWorkdirAllocationTests.test_mknod_success_but_open_denied_is_not_treated_as_valid) ... ok\ntest_nodev_mount_flag_fails_before_mknod (__main__.ChrootWorkdirAllocationTests.test_nodev_mount_flag_fails_before_mknod) ... ok\ntest_noexec_mount_flag_fails_before_mknod (__main__.ChrootWorkdirAllocationTests.test_noexec_mount_flag_fails_before_mknod) ... ok\ntest_rejects_nodev_candidate_and_uses_verified_alternative (__main__.ChrootWorkdirAllocationTests.test_rejects_nodev_candidate_and_uses_verified_alternative) ... ok\ntest_symlink_candidate_rejected_and_never_modified (__main__.ChrootWorkdirAllocationTests.test_symlink_candidate_rejected_and_never_modified) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.005s\n\nOK\n"
+  },
+  {
+    "name": "test-build-dependencies.py",
+    "returncode": 0,
+    "output": "test_empty_release_inventory_does_not_fire_error_trap (__main__.BuildDependencies.test_empty_release_inventory_does_not_fire_error_trap) ... ok\ntest_missing_utilities_fail_before_selftest_or_artifact_creation (__main__.BuildDependencies.test_missing_utilities_fail_before_selftest_or_artifact_creation) ... ok\ntest_readable_sources_do_not_need_executable_zip_permissions (__main__.BuildDependencies.test_readable_sources_do_not_need_executable_zip_permissions) ... ok\ntest_runtime_diagnostics_are_outside_disposable_publish_stage (__main__.BuildDependencies.test_runtime_diagnostics_are_outside_disposable_publish_stage) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 1.474s\n\nOK\n"
+  },
+  {
+    "name": "test-build-runtime-bundle.py",
+    "returncode": 0,
+    "output": "test_absolute_rpath_is_not_hidden_by_chroot_library_override (__main__.RuntimeBundleTest.test_absolute_rpath_is_not_hidden_by_chroot_library_override) ... ok\ntest_bootstrap_error_not_reported_as_cmake (__main__.RuntimeBundleTest.test_bootstrap_error_not_reported_as_cmake) ... ok\ntest_compile_error_survives_chroot_cleanup (__main__.RuntimeBundleTest.test_compile_error_survives_chroot_cleanup) ... ok\ntest_configure_error_survives_chroot_cleanup (__main__.RuntimeBundleTest.test_configure_error_survives_chroot_cleanup) ... ok\ntest_missing_library_is_detected_before_runtime_launch (__main__.RuntimeBundleTest.test_missing_library_is_detected_before_runtime_launch) ... ok\ntest_missing_transitive_library_is_rejected_before_launch (__main__.RuntimeBundleTest.test_missing_transitive_library_is_rejected_before_launch) ... ok\ntest_preflight_error_has_specific_stage_and_never_starts_cmake (__main__.RuntimeBundleTest.test_preflight_error_has_specific_stage_and_never_starts_cmake) ... ok\ntest_success_preserves_pinned_cpu_contract_and_hashes (__main__.RuntimeBundleTest.test_success_preserves_pinned_cpu_contract_and_hashes) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 1.371s\n\nOK\n"
+  },
+  {
+    "name": "test-build-storage.py",
+    "returncode": 0,
+    "output": "test_capacity_failure_prevents_package_download (__main__.AptTests.test_capacity_failure_prevents_package_download) ... ok\ntest_empty_and_unsafe_plans_fail_closed (__main__.AptTests.test_empty_and_unsafe_plans_fail_closed) ... ok\ntest_isolated_status_and_configuration (__main__.AptTests.test_isolated_status_and_configuration) ... ok\ntest_plan_preserves_all_dependency_archives (__main__.AptTests.test_plan_preserves_all_dependency_archives) ... ok\ntest_explicit_override_does_not_fall_back (__main__.StorageTests.test_explicit_override_does_not_fall_back) ... ok\ntest_fallback_skips_ram_filesystem_and_uses_private_disk_workdir (__main__.StorageTests.test_fallback_skips_ram_filesystem_and_uses_private_disk_workdir) ... [AIM storage] Disk-backed slim workspace: /tmp/tmpxz7dta6g/second/aim-slim.tck71m48\nok\ntest_inode_exhaustion_is_rejected (__main__.StorageTests.test_inode_exhaustion_is_rejected) ... [AIM storage] /tmp/tmpl6tlivw_: free=381.47 GiB, required=0.50 GiB, free-inodes=2, filesystem=overlay\nok\ntest_low_space_is_rejected_before_allocation (__main__.StorageTests.test_low_space_is_rejected_before_allocation) ... [AIM storage] /tmp/tmplfkl0l24: free=0.00 GiB, required=4.50 GiB, free-inodes=9000, filesystem=ext4\nok\ntest_same_filesystem_demands_are_added (__main__.StorageTests.test_same_filesystem_demands_are_added) ... [AIM storage] /tmp/tmp50ja45bf: free=0.00 GiB, required=0.00 GiB, free-inodes=9000, filesystem=overlay\nok\ntest_symlink_base_is_rejected (__main__.StorageTests.test_symlink_base_is_rejected) ... ok\ntest_tmpfs_rejected_even_with_sufficient_capacity (__main__.StorageTests.test_tmpfs_rejected_even_with_sufficient_capacity) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.010s\n\nOK\n"
+  },
+  {
+    "name": "test-check-aim-installer-prereqs.py",
+    "returncode": 0,
+    "output": "AIM installer prerequisite checker regression tests passed\n"
+  },
+  {
+    "name": "test-headless-policy.py",
+    "returncode": 0,
+    "output": "test_all_preexisting_prohibitions_remain_enforced (__main__.HeadlessPolicy.test_all_preexisting_prohibitions_remain_enforced) ... ok\ntest_cli_checks_the_same_names_used_by_final_verification (__main__.HeadlessPolicy.test_cli_checks_the_same_names_used_by_final_verification) ... ok\ntest_compute_libraries_are_allowed (__main__.HeadlessPolicy.test_compute_libraries_are_allowed) ... ok\ntest_transitive_xorg_dependency_is_rejected_before_download (__main__.HeadlessPolicy.test_transitive_xorg_dependency_is_rejected_before_download) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.031s\n\nOK\n"
+  },
+  {
+    "name": "test-installer-startup.py",
+    "returncode": 0,
+    "output": "test_collaborator (__main__.Startup.test_collaborator) ... ok\ntest_diagnostic_mode_does_not_change_permissions (__main__.Startup.test_diagnostic_mode_does_not_change_permissions) ... ok\ntest_existing_collaborator_stays_cli_only (__main__.Startup.test_existing_collaborator_stays_cli_only) ... ok\ntest_existing_key_orchestrator (__main__.Startup.test_existing_key_orchestrator) ... ok\ntest_existing_orchestrator_repair (__main__.Startup.test_existing_orchestrator_repair) ... ok\ntest_fresh_orchestrator (__main__.Startup.test_fresh_orchestrator) ... ok\ntest_optional_baseline_is_deferred_only_after_trust (__main__.Startup.test_optional_baseline_is_deferred_only_after_trust) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.227s\n\nOK\n"
+  },
+  {
+    "name": "test-publish-iso.py",
+    "returncode": 0,
+    "output": "test_incomplete_stage_keeps_old_iso (__main__.PublicationTest.test_incomplete_stage_keeps_old_iso) ... ok\ntest_rename_failure_restores_entire_previous_bundle (__main__.PublicationTest.test_rename_failure_restores_entire_previous_bundle) ... ok\ntest_success_commits_last_manifest_and_rewrites_path (__main__.PublicationTest.test_success_commits_last_manifest_and_rewrites_path) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.008s\n\nOK\n"
+  },
+  {
+    "name": "test-role-selection.py",
+    "returncode": 0,
+    "output": "test_collaborator_choice_is_cli_role (__main__.RoleSelection.test_collaborator_choice_is_cli_role) ... ok\ntest_deferred_choice_remains_unconfigured (__main__.RoleSelection.test_deferred_choice_remains_unconfigured) ... ok\ntest_kernel_seed_skips_interactive_frontend (__main__.RoleSelection.test_kernel_seed_skips_interactive_frontend) ... ok\ntest_orchestrator_choice_registers_template_and_persists_role (__main__.RoleSelection.test_orchestrator_choice_registers_template_and_persists_role) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.029s\n\nOK\n"
+  },
+  {
+    "name": "test-runtime-origin.py",
+    "returncode": 0,
+    "output": "test_proc_less_origin_failure_and_scoped_library_path (__main__.RuntimeOrigin.test_proc_less_origin_failure_and_scoped_library_path) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.164s\n\nOK\n"
+  },
+  {
+    "name": "test-slim-repo.py",
+    "returncode": 0,
+    "output": "test_corrupt_cached_payload_is_rebuilt (__main__.SlimRepository.test_corrupt_cached_payload_is_rebuilt) ... ok\ntest_prohibited_archive_blocks_repository_publication (__main__.SlimRepository.test_prohibited_archive_blocks_repository_publication) ... ok\ntest_repository_includes_dependency_metadata_checksums_and_cache (__main__.SlimRepository.test_repository_includes_dependency_metadata_checksums_and_cache) ... ok\ntest_resolution_failure_does_not_publish_cache_and_cleans_workspace (__main__.SlimRepository.test_resolution_failure_does_not_publish_cache_and_cleans_workspace) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 1.506s\n\nOK\n"
+  },
+  {
+    "name": "test-target-chroot-preflight.py",
+    "returncode": 0,
+    "output": "test_invalid_input_never_modifies_host_root (__main__.TargetChrootPreflightTest.test_invalid_input_never_modifies_host_root) ... ok\ntest_mknod_refusal_reports_correct_next_action (__main__.TargetChrootPreflightTest.test_mknod_refusal_reports_correct_next_action) ... ok\ntest_refuses_symlink_dev_directory (__main__.TargetChrootPreflightTest.test_refuses_symlink_dev_directory) ... ok\ntest_regular_file_null_rejected_without_overwrite (__main__.TargetChrootPreflightTest.test_regular_file_null_rejected_without_overwrite) ... ok\ntest_symlink_null_rejected_before_running_any_chroot_commands (__main__.TargetChrootPreflightTest.test_symlink_null_rejected_before_running_any_chroot_commands) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.013s\n\nOK\n"
+  },
+  {
+    "name": "test-validate-aim-payload.py",
+    "returncode": 0,
+    "output": "AIM payload validator regression tests passed\n"
+  },
+  {
+    "name": "test-verifier-roles.py",
+    "returncode": 0,
+    "output": "test_current_explicit_role_template_passes_actual_media_checks (__main__.VerifierRoles.test_current_explicit_role_template_passes_actual_media_checks) ... ok\ntest_implicit_solo_is_rejected (__main__.VerifierRoles.test_implicit_solo_is_rejected) ... ok\ntest_missing_profile_validation_is_rejected (__main__.VerifierRoles.test_missing_profile_validation_is_rejected) ... ok\ntest_unrendered_target_suite_is_rejected (__main__.VerifierRoles.test_unrendered_target_suite_is_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.079s\n\nOK\n"
+  }
+]

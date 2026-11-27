@@ -1,0 +1,111 @@
+{
+  "release": "r49-RC1-HF5 / v57",
+  "status": "source-qualified-release-candidate",
+  "production_ready": false,
+  "date": "2026-10-16",
+  "baseline_python_tests": 122,
+  "application_python_tests": 150,
+  "dom_checks": 11,
+  "source_syntax": {
+    "python_files": 42,
+    "shell_files": 31,
+    "powershell": "PowerShell parse: 9 files, 0 failures"
+  },
+  "builder_suites_passed": 7,
+  "builder_unittest_cases": 28,
+  "additional_builder_regression_scripts": 2,
+  "builder_suite_results": [
+    {
+      "file": "test-allocate-chroot-workdir.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-build-runtime-bundle.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-check-aim-installer-prereqs.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-publish-iso.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-target-chroot-preflight.py",
+      "returncode": 0
+    },
+    {
+      "file": "test-validate-aim-payload.py",
+      "returncode": 0
+    },
+    {
+      "file": "test_windows_dependency_map.py",
+      "returncode": 0
+    }
+  ],
+  "native_llama_commit": "7e4c0a96880dae4fc4268ad441f8a6446bd5460a",
+  "native_build": {
+    "host": "Ubuntu 24.04 x86_64 / GNU 13.3.0",
+    "normal_flags": "PASS",
+    "baseline_x86_64_sse2_flags": "PASS",
+    "targets": [
+      "llama-app",
+      "llama-cli",
+      "llama-server",
+      "llama-bench",
+      "ggml-rpc-server"
+    ],
+    "target_Debian_ABI": false
+  },
+  "native_runtime_smoke": {
+    "commit": "7e4c0a96880dae4fc4268ad441f8a6446bd5460a",
+    "health": true,
+    "openai_chat_with_tool_schema": true,
+    "usage": {
+      "completion_tokens": 16,
+      "prompt_tokens": 32,
+      "total_tokens": 48,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "response": {
+      "finish_reason": "length",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Aweak in the air. Aweak of ice cream is a"
+      }
+    },
+    "scope": "CPU inference smoke only; tiny test model does not qualify autonomous tool selection"
+  },
+  "iso_build": "NOT_EXECUTED",
+  "iso_blockers": [
+    "all chroot workspace mounts are nodev",
+    "effective Linux capabilities are zero",
+    "xorriso and mmdebstrap unavailable",
+    "no Debian source ISO attached"
+  ],
+  "not_executed": [
+    "Debian ISO assembly",
+    "BIOS/UEFI install and offline boot",
+    "Windows/WSL wizard execution",
+    "physical GPU qualification",
+    "native third-party harness deployment",
+    "production model autonomous tool quality",
+    "multi-node HA fault injection and new-state backup/restore"
+  ],
+  "mcp_sdk": "1.26.0",
+  "negotiated_mcp_versions": [
+    "2024-11-05",
+    "2025-03-26",
+    "2025-06-18",
+    "2025-11-25"
+  ],
+  "notes": [
+    "12 pre-existing FastAPI on_event deprecation warnings",
+    "historical qualification files do not certify HF5",
+    "tiny GGUF smoke is CPU integration evidence, not model-quality qualification"
+  ]
+}

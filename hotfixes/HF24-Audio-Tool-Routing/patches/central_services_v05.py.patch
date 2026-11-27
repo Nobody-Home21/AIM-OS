@@ -1,0 +1,17 @@
+--- a/central_services_v05.py
++++ b/central_services_v05.py
+@@ -846,9 +846,14 @@
+     live_by_id = {str(x.get('id')): x for x in live_items if x.get('id')}
+     result = []
+     registry_dirty = False
++    from .audio_bridge_v21 import is_audio_repository_model
+     for source, entry in sorted(registry.items()):
+         if not isinstance(entry, dict):
+             continue
++        # Audio.cpp's multi-model repository has no valid chat inference ID.
++        # Hide it even when a legacy metadata reader cannot inspect its GGUF.
++        if is_audio_repository_model(source):
++            continue
+         original_files = [str(x) for x in entry.get('files') or []]
+         repaired_files = _repair_llama_registry_files(source, entry)
+         files = repaired_files or original_files

@@ -1,0 +1,32 @@
+[
+  {
+    "suite": "test_ui_v56.cjs",
+    "returncode": 0,
+    "output": "17 UI checks passed: escaped backup/restore receipts, cancellation, backup, verification, restore, archive draft preservation, agent output escaping, task draft preservation, task submission, capability display, escaping, draft/revision, save, drive selection, cache settings, secret clearing, unique IDs\n"
+  },
+  {
+    "suite": "test_roles_v59.cjs",
+    "returncode": 0,
+    "output": "9 role UI checks passed: role, local-inference policy, escaping, worker identity, independent default, scheduling save, authenticated enrollment download, enrolled approval, daemonless model controls\n"
+  },
+  {
+    "suite": "test_runtime_ui_v62.cjs",
+    "returncode": 0,
+    "output": "9 runtime UI checks passed: optional defaults, Ollama/llama uninstall controls, conflicts, cleanup access, escaping, global busy state, fresh-node view, management health\n"
+  },
+  {
+    "suite": "test_settings_apps_v63.cjs",
+    "returncode": 0,
+    "output": "22 Settings/app UI checks passed: persistent inputs/focus/selection, scheduling draft, coalesced refresh, live metadata, memory-only secrets, timer, power confirmation/dispatch/pending state, LibreChat listing and Docker action\n"
+  },
+  {
+    "suite": "test_audit_ui_v64.cjs",
+    "returncode": 0,
+    "output": "11 telemetry honesty UI checks passed\n"
+  },
+  {
+    "suite": "test_app_installs_v65.cjs",
+    "returncode": 0,
+    "output": "10 app installation UI checks passed: installed method, restart, Stop, Remove, LibreChat Docker install\n"
+  }
+]

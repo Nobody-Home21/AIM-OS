@@ -1,0 +1,8 @@
+test_incomplete_stage_keeps_old_iso (__main__.PublicationTest.test_incomplete_stage_keeps_old_iso) ... ok
+test_rename_failure_restores_entire_previous_bundle (__main__.PublicationTest.test_rename_failure_restores_entire_previous_bundle) ... ok
+test_success_commits_last_manifest_and_rewrites_path (__main__.PublicationTest.test_success_commits_last_manifest_and_rewrites_path) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK

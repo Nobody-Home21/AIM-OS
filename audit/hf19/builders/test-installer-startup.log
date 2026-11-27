@@ -1,0 +1,12 @@
+test_collaborator (__main__.Startup.test_collaborator) ... ok
+test_diagnostic_mode_does_not_change_permissions (__main__.Startup.test_diagnostic_mode_does_not_change_permissions) ... ok
+test_existing_collaborator_stays_cli_only (__main__.Startup.test_existing_collaborator_stays_cli_only) ... ok
+test_existing_key_orchestrator (__main__.Startup.test_existing_key_orchestrator) ... ok
+test_existing_orchestrator_repair (__main__.Startup.test_existing_orchestrator_repair) ... ok
+test_fresh_orchestrator (__main__.Startup.test_fresh_orchestrator) ... ok
+test_optional_baseline_is_deferred_only_after_trust (__main__.Startup.test_optional_baseline_is_deferred_only_after_trust) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.328s
+
+OK

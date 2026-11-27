@@ -1,0 +1,7 @@
+ERROR: No verified device-capable Linux workspace available:
+  /var/lib/aim-os-iso-builder/chroot-work: filesystem is mounted nodev (device nodes cannot be opened)
+  /var/cache/aim-os-iso-builder/chroot-work: filesystem is mounted nodev (device nodes cannot be opened)
+  /var/tmp: filesystem is mounted nodev (device nodes cannot be opened)
+  /tmp: filesystem is mounted nodev (device nodes cannot be opened)
+Use WSL2 with an ext4 Linux-native filesystem (normally /var/lib); do not place a target chroot under /mnt/c or a nodev /tmp, and do not change filesystem mount protections.
+Optional: set AIM_CHROOT_WORK_BASE to a Linux-native device-capable directory and rerun.

@@ -1,0 +1,12 @@
+[Unit]
+Description=AIM OS background baseline convergence and package update check
+After=network-online.target aim-os-network-repair.service aim-os-firstboot.service
+Wants=aim-os-network-repair.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/aim-os-update
+Nice=15
+IOSchedulingClass=idle
+CPUWeight=20
+IOWeight=20

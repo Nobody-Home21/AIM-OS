@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""Operator CLI for the integrated AIM local agent workbench."""
+import argparse,json,os,subprocess,sys
+p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='action',required=True)
+r=sub.add_parser('run');r.add_argument('--model',required=True);r.add_argument('--prompt',required=True);r.add_argument('--max-steps',type=int,default=24);r.add_argument('--context-tokens',type=int,default=32768);r.add_argument('--timeout-seconds',type=int,default=600)
+sub.add_parser('list');sub.add_parser('capabilities')
+e=sub.add_parser('export-training');e.add_argument('--run',action='append',dest='ids',required=True);e.add_argument('--output',dest='destination',required=True)
+c=sub.add_parser('cancel');c.add_argument('id')
+b=sub.add_parser('backup');b.add_argument('--output',dest='destination',required=True)
+v=sub.add_parser('verify-backup');v.add_argument('--source',required=True)
+t=sub.add_parser('restore');t.add_argument('--source',required=True)
+a=vars(p.parse_args());action=a.pop('action')
+if os.geteuid()!=0:p.error('Run with sudo/root')
+command={'run':'agent-run','list':'agent-runs','capabilities':'capability-check','export-training':'agent-export-training','cancel':'agent-cancel','backup':'agent-backup','verify-backup':'agent-verify-backup','restore':'agent-restore'}[action]
+result=subprocess.run(['/usr/local/sbin/aim-os-node-helper-v05','extensions',command],input=json.dumps(a),text=True)
+sys.exit(result.returncode)

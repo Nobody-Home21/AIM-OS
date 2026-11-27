@@ -1,0 +1,8 @@
+{
+  "production_patcher_used": true,
+  "actual_coordinator_process": true,
+  "http_control": 200,
+  "health": true,
+  "javascript_syntax": "PASS",
+  "scope": "local Linux process; not systemd, target VM, or LAN verification"
+}

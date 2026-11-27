@@ -1,0 +1,8 @@
+# Offline fallback driver sources carried in the Slim repository but NOT installed
+# automatically. These can conflict with in-kernel drivers, so Hardware Enablement
+# should install them only after PCI/modalias detection proves they are required.
+dkms
+wireless-tools
+r8125-dkms
+r8168-dkms
+broadcom-sta-dkms

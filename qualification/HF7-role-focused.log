@@ -1,0 +1,31 @@
+.............................................                            [100%]
+=============================== warnings summary ===============================
+test_v59.py::test_worker_embeddings_use_only_reserved_worker_backend
+  /tmp/aim-regressions-31aydpgx/runtime/aim_mesh/worker_safety_v56.py:98: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('startup')
+
+test_v59.py::test_worker_embeddings_use_only_reserved_worker_backend
+  /root/.local/lib/python3.12/site-packages/fastapi/applications.py:4745: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+test_v59.py::test_worker_embeddings_use_only_reserved_worker_backend
+  /tmp/aim-regressions-31aydpgx/runtime/aim_mesh/worker_safety_v56.py:122: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event('shutdown')
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+45 passed, 178 deselected, 3 warnings in 2.91s

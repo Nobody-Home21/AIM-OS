@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Optional isolated UI-test dependencies only; no production browser dependency",
+  "dependencies": {
+    "jsdom": "31.0.1",
+    "@sparticuz/chromium": "158.0.0"
+  }
+}

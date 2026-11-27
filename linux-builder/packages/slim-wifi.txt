@@ -1,0 +1,5 @@
+# Wi-Fi userspace retained on every slim AIM OS node.
+wpasupplicant
+iw
+rfkill
+wireless-regdb

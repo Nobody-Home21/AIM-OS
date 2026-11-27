@@ -1,0 +1,7 @@
+PASS check no mutation
+PASS apply exact source+doctor
+PASS recheck idempotent
+PASS repeat apply no-op
+PASS rollback exact
+PASS conflicting local code refused
+INSTALLER VALIDATION COMPLETE

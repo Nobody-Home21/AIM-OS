@@ -1,0 +1,283 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIM OS HF19 — Enrollment and UI Audit</title><style>html{scroll-behavior:smooth}body{background:#eef2f6;color:#1c2b3b;font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif;margin:0}header{background:#11283d;color:#fff;padding:44px max(24px,calc((100vw - 1080px)/2))}header p{color:#a7d9d3;margin:4px 0;font-weight:600;letter-spacing:.1em;font-size:13px}header h1{font-size:36px;line-height:1.2;letter-spacing:-.6px;margin:10px 0}header .sub{font-size:17px;color:#dbe7ee;letter-spacing:0;font-weight:400}main{max-width:1080px;margin:30px auto;padding:40px 44px;background:#fff;border:1px solid #d6e1e9;border-radius:14px;box-shadow:0 8px 28px #21374a0a}h1{font-size:31px;line-height:1.3}h2{font-size:24px;line-height:1.35;padding-top:22px;margin-top:28px;border-top:2px solid #d9e9e7;color:#123f4d}h3{color:#123f4d}p{margin:14px 0}a{color:#13588b;text-decoration-thickness:1px;text-underline-offset:3px}table{border-collapse:collapse;width:100%;font-size:14px;margin:20px 0}th,td{text-align:left;vertical-align:top;padding:11px 13px;border:1px solid #d9e3eb}th{background:#e9f3f1;color:#123f4d}tr:nth-child(even) td{background:#f7f9fb}code{font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf2f6;color:#173c55;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}pre{padding:17px 19px;background:#10283b;color:#e7f3f7;border-radius:9px;overflow:auto}pre code{background:transparent;color:inherit;padding:0}li{margin:8px 0}strong{font-weight:700}footer{max-width:1080px;margin:20px auto 40px;color:#526b7d;font-size:13px;padding:0 20px}@media(max-width:700px){header{padding:30px 20px}header h1{font-size:29px}main{padding:22px 18px;margin:16px 10px}h2{font-size:22px}table{display:block;overflow-x:auto}}@media print{body{background:white;font-size:11px}header{padding:16px 0;background:white;color:#123f4d}header p,header .sub{color:#365369}header h1{font-size:26px}main{margin:0;padding:0;border:0;box-shadow:none}h2{font-size:18px;break-after:avoid}pre{white-space:pre-wrap}pre,table{font-size:10px}tr{break-inside:avoid}footer{margin:12px 0}}</style></head><body><header><p>AIM OS · RELEASE ENGINEERING</p><h1>HF19 enrollment &amp; interface audit</h1><p class="sub">Recovery, protected worker onboarding, and responsive administration</p></header><main><h1>AIM OS 0.8.1 v65 HF19 — Enrollment, worker portal, and Control Center audit</h1>
+<p><strong>Release:</strong> AIM OS 0.8.1 v65 HF19, using the supplied AIM Mesh 0.15.2 base<br />
+<strong>Audit date:</strong> November 25, 2026<br />
+<strong>Baseline:</strong> <code>AIM-OS-0.8.1-v65-HF18-ISO-App-Sanity-Fixed.zip</code><br />
+<strong>Qualification:</strong> Source, isolated integration, browser, and builder validation; live appliance deployment was not executed.</p>
+<h2>1. Outcome and scope</h2>
+<p>HF19 repairs the reported enrollment failure, adds a dedicated worker enrollment portal, implements discovery followed by administrator-approved automatic first enrollment, and corrects Control Center navigation clipping. It also closes related failures found while tracing installation, identity recovery, approval transport, service activation, concurrent requests, and release packaging.</p>
+<p>The central operational rule is persistent: <strong>an existing, partial, or historical enrollment prevents automatic adoption by another coordinator.</strong> Loss of contact with the old coordinator does not erase that rule. Recovery and deliberate replacement remain available through the worker portal and root administration commands.</p>
+<p>AIM terminology matters here. An <strong>Orchestrator</strong> is the coordinator that owns control, storage, applications, and membership administration. A <strong>Collaborator</strong> is a worker. Discovery finds an Orchestrator; it does not promote a worker or make one worker the authority for another.</p>
+<p>The changes retain the HF18 application and builder baseline. They do not introduce a new inference engine, replace the supplied AIM Mesh version, or claim additional hardware qualification. The implementation and regression evidence are available in the <a href="../core/aim-os-v05/py/enrollment_v59.py">enrollment engine</a>, <a href="../core/aim-os-v05/py/enrollment_discovery_hf19.py">discovery implementation</a>, <a href="../core/aim-os-v05/py/worker_portal_hf19.py">worker portal</a>, and <a href="../audit/hf19/qualification.json">release qualification record</a>.</p>
+<h2>2. Exact cause of the reported failure</h2>
+<p>The original command returned <code>"enrolled": true</code> and then failed while applying the Collaborator role with “Collaborator awaits enrollment.” These messages came from two parts of the installation using different identity locations.</p>
+<p>AIM Mesh's <code>default_state_dir()</code> uses <code>AIM_MESH_STATE_DIR</code> when that variable is present. Otherwise it uses the calling user's home directory plus <code>.aim-mesh</code>. The installed service environment selected <code>/var/lib/aim-mesh</code>, while an interactive root invocation of the HF18 helper did not inherit systemd's environment file. Its enrollment subprocess could therefore create the node identity, device key, certificates, and credentials under <code>/root/.aim-mesh</code>.</p>
+<p>HF18's role gate inspected <code>/var/lib/aim-mesh/fabric</code>. Consequently, remote enrollment could succeed, the CLI could print success, and the subsequent role activation could still report that no enrollment existed. Retrying with the same package was particularly problematic because the remote single-use token might already have been consumed.</p>
+<p>A second issue concerned service ownership. Credentials written by an interactive root operation must also be readable by the installed worker service account. Correct placement alone is insufficient if private files remain inaccessible to <code>aimmesh</code>.</p>
+<p>HF19 addresses both defects. The installed environment determines the canonical state directory; the validated <code>AIM_MESH_STATE_DIR</code> is passed explicitly through helper execution. The enrollment engine, role checks, worker unit paths, recovery, and credential store use that same location. Private key and credential permissions are normalized for the service account without making them publicly readable. Success now distinguishes saved credentials from completed activation, and activation failures retain a recoverable identity. See the <a href="../core/aim-os-v05/py/role_policy_v59.py">role policy</a>, <a href="../core/aim-os-v05/bin/aim-os-node-helper-v05">helper dispatch</a>, and <a href="../tests/test_enrollment_hf19.py">enrollment regression tests</a>.</p>
+<h2>3. Delivered capabilities</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>HF19 behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI enrollment</td>
+<td>Uses the installed identity location, validates the response, and reports activation separately from credential commitment.</td>
+</tr>
+<tr>
+<td>Original HF18 recovery</td>
+<td>Detects the root-home identity mismatch and can recover the original enrollment instead of requesting another identity.</td>
+</tr>
+<tr>
+<td>Worker web administration</td>
+<td>Dedicated authenticated HTTPS portal on TCP 7846, with JSON upload, status, recovery, and explicit replacement.</td>
+</tr>
+<tr>
+<td>Automatic first enrollment</td>
+<td>Fresh workers discover compatible coordinators, request approval, receive an authenticated encrypted package, and enroll automatically after approval.</td>
+</tr>
+<tr>
+<td>Existing membership</td>
+<td>Current credentials, partial artifacts, retained trust, historical membership, and legacy evidence block automatic replacement.</td>
+</tr>
+<tr>
+<td>Coordinator approval</td>
+<td>Control Center displays enrollment requests and validates the worker pairing code over HTTPS or a loopback tunnel.</td>
+</tr>
+<tr>
+<td>Compute admission</td>
+<td>Existing approval of the enrolled Collaborator remains a separate authorization step.</td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td>All 14 Control Center navigation entries remain reachable at short desktop heights and narrow viewports.</td>
+</tr>
+<tr>
+<td>Installation and repair</td>
+<td>New services are role-gated; the supplied repair preserves membership and backs up affected installed files.</td>
+</tr>
+<tr>
+<td>Legacy Windows VM path</td>
+<td>A preflight blocks automatic enrollment over existing or historical identity; fresh legacy provisioning is not newly certified as an end-to-end Windows deployment.</td>
+</tr>
+</tbody>
+</table>
+<p>The worker portal is an enrollment administration surface. It does not provide a general command shell, arbitrary filesystem operations, application installation, or a worker-hosted copy of the coordinator's full Control Center. Service setup is defined in <a href="../core/aim-os-v05/py/enrollment_setup_hf19.py">enrollment setup</a>.</p>
+<h2>4. Upgrade and recover the reported appliance</h2>
+<p>Apply HF19 to the coordinator first, then the workers. This makes the request APIs, secure Control Center, and compatible discovery advertisement available before fresh workers start seeking approval. Schedule the repair when workloads have drained; the repair checks for active workload or agent ownership before modifying installed files.</p>
+<p>From the extracted HF19 package, run as root:</p>
+<pre><code class="language-bash">bash Repair-HF19-Enrollment.sh
+</code></pre>
+<p>The <a href="../Repair-HF19-Enrollment.sh">repair script</a> verifies the sealed core and component hashes before installation, checks the required AIM Mesh version and explicit role, and creates a private backup under <code>/var/lib/aim-os/hf19-repair-*</code>. Its backup includes affected installed code, configuration, identity material, service definitions, and relevant role guard files. The backup contains sensitive credentials and is protected by root-only filesystem access; it is not described as an encrypted archive.</p>
+<p>For a worker affected by the original traceback, inspect and recover with:</p>
+<pre><code class="language-bash">aim-os-enroll status
+aim-os-enroll resume
+aim-os-enroll status
+</code></pre>
+<p>The repair already attempts recovery for a complete existing or recoverable legacy identity. Running <code>resume</code> explicitly is useful if activation still needs attention afterward. The recovery path checks the saved identity rather than silently generating a replacement key. When recovering <code>/root/.aim-mesh</code>, it retains a restricted recovery copy and validates the saved certificate and coordinator binding before committing the canonical files.</p>
+<p>Do not treat the earlier <code>enrolled: true</code> response as proof that the original token remains usable. If a reply was lost after token consumption, or only an incomplete identity remains, use the portal's recovery/replacement workflow. Repeatedly issuing the old join command cannot reconstruct an unavailable remote response.</p>
+<p>The repair does not automatically restore its entire backup if a later validation step fails. It reports the backup location and leaves recovery available. Restoring selected code or identity files is an administrator-directed operation; restoring obsolete membership over newer valid state would itself risk inconsistency.</p>
+<h2>5. Open and verify the worker portal</h2>
+<p>Open:</p>
+<pre><code class="language-text">https://WORKER-IP:7846/
+</code></pre>
+<p>Obtain the per-node access key and certificate fingerprint from that worker's trusted root console or an already trusted administrative session:</p>
+<pre><code class="language-bash">aim-os-enroll portal-key
+aim-os-enroll portal-fingerprint
+</code></pre>
+<p>The portal creates a local TLS certificate when none exists. For initial access, compare the browser's SHA-256 certificate fingerprint with the value obtained through that independent trusted session. A browser certificate warning alone does not authenticate an appliance. After matching the intended certificate, enter the portal key in the portal's password field.</p>
+<p>The portal key is distinct from the coordinator administrator key and from the temporary worker pairing code. The UI keeps the entered key in tab memory; it does not put it in URLs, cookies, local storage, or session storage. Locking the portal clears its in-memory access state. Authenticated requests are restricted to the same origin, and responses are marked noncacheable.</p>
+<p>The status view shows the node identity, coordinator binding, worker service state, automatic-enrollment eligibility, recovery requirements, and discovery status. A failed or unavailable service-status query is reported as unavailable rather than allowing that query to hold the portal indefinitely. Discovery errors do not disable manual upload and recovery. See the <a href="../tests/test_worker_portal_hf19.py">portal server tests</a> and <a href="../tests/test_worker_portal_ui_hf19.py">portal browser tests</a>.</p>
+<h2>6. Preferred workflow: discover, approve, and enroll</h2>
+<p>A newly installed Collaborator starts its enrollment portal and discovery service. The worker listens to the existing AIM OS IPv4 discovery broadcasts on <strong>UDP 7819</strong>, normally within the same broadcast domain. It creates a durable enrollment request and a locally generated 26-character base32 pairing code containing 128 bits of randomness.</p>
+<p>If exactly one compatible coordinator is discovered, the worker submits the request and waits. If multiple coordinators are present, the portal requires an explicit selection. Initial discovery collects for at least 12 seconds because coordinator announcements normally repeat every 10 seconds. A short scan must not automatically select whichever announcement happens to arrive first.</p>
+<p>On the intended coordinator, open:</p>
+<pre><code class="language-text">https://COORDINATOR-IP:7845/control
+</code></pre>
+<p>For its first self-signed certificate, obtain the coordinator fingerprint independently:</p>
+<pre><code class="language-bash">openssl x509 -in /etc/aim-os/tls/server.crt -noout -fingerprint -sha256
+</code></pre>
+<p>Sign in to the secure Control Center and open <strong>Cluster</strong>. In <strong>Worker enrollment requests</strong>, compare the node name, source address, enrollment request node ID, and request fingerprint with the intended worker. Enter the pairing code shown in that worker's authenticated portal, then choose <strong>Approve enrollment</strong>.</p>
+<p>The coordinator checks the code before generating a package. It encrypts the expiring package for that request. The worker retrieves it, authenticates and decrypts it, validates the package's pinned HTTPS endpoint, obtains its fabric credentials, and starts the worker service. The bootstrap request identity comes from the role manifest; the native Mesh node ID created or retained during enrollment is separately reported. They need not have identical formatting.</p>
+<p><strong>Two approvals are intentional.</strong> Enrollment approval authorizes delivery of credentials to the intended fresh worker. The existing <strong>Enrolled workers awaiting compute approval</strong> action authorizes that enrolled Collaborator to execute workloads. The first approval does not silently bypass the second. A worker with valid credentials and a running agent can therefore still be awaiting compute admission.</p>
+<p>Rejecting a request prevents that request from enrolling. Creating another request is a deliberate worker-portal action. Ordinary pending polling is bounded; communication errors delay retries. The implementation does not automatically switch a pending request to a different coordinator.</p>
+<h2>7. Manual enrollment and state handling</h2>
+<p>Manual upload remains available when broadcast discovery is blocked, the nodes are on different subnets, the old coordinator is unavailable, or the administrator prefers a direct package transfer. In the intended coordinator's Control Center, select <strong>Download Enrollment Package</strong>. The default exported package expires after 15 minutes and uses a single-use token.</p>
+<p>Upload that JSON file through the authenticated worker portal. HF19 validates the package before changing membership: size, schema, expiry, HTTPS URL, trust checksum, certificate parsing, and credential shape. Uploaded bytes are placed in a private temporary file and removed afterward. The equivalent fresh-worker CLI operation remains:</p>
+<pre><code class="language-bash">chmod 600 /root/aim-enrollment.json
+aim-os-enroll join /root/aim-enrollment.json
+</code></pre>
+<p>A file supplied to the root CLI must be a root-owned regular file with mode 0600. Manual enrollment still requires the existing compute approval afterward.</p>
+<table>
+<thead>
+<tr>
+<th>Observed worker state</th>
+<th>Automatic enrollment</th>
+<th>Intended next action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new</code>, with no membership evidence</td>
+<td>Permitted</td>
+<td>Discovery/approval or manual package upload.</td>
+</tr>
+<tr>
+<td><code>legacy_recovery_required</code></td>
+<td>Blocked</td>
+<td>Resume the original HF18 root-home identity after applying HF19.</td>
+</tr>
+<tr>
+<td><code>enrollment_incomplete</code></td>
+<td>Blocked</td>
+<td>Resume a saved valid response if available; otherwise explicitly replace through the portal.</td>
+</tr>
+<tr>
+<td><code>enrolled</code>, activation incomplete</td>
+<td>Blocked</td>
+<td>Recover/start existing enrollment; retain the saved credentials.</td>
+</tr>
+<tr>
+<td><code>enrolled</code>, coordinator offline</td>
+<td>Blocked</td>
+<td>Keep current membership; investigate connectivity or deliberately replace it.</td>
+</tr>
+<tr>
+<td><code>detached</code>, with historical membership</td>
+<td>Blocked</td>
+<td>Use deliberate manual enrollment/replacement; discovery cannot adopt it.</td>
+</tr>
+<tr>
+<td>Ambiguous/corrupt historical state</td>
+<td>Blocked</td>
+<td>Inspect local diagnostics and use explicit recovery; do not assume it is a fresh worker.</td>
+</tr>
+</tbody>
+</table>
+<p>Discovery additionally displays request states such as discovering, selection required, pending, approved, rejected, expired, completed, or blocked. These describe the enrollment request, not current workload eligibility. The <a href="../tests/test_discovery_enrollment_hf19.py">discovery tests</a> exercise history protection and concurrent manual/automatic attempts.</p>
+<h2>8. Deliberate replacement when the old coordinator is unavailable</h2>
+<p>The portal exposes replacement controls whenever automatic enrollment is blocked, including partial or historical states. Supply a fresh package from the intended new coordinator, choose whether the previous membership has been revoked or its coordinator is unreachable, and type the displayed <code>REPLACE &lt;node-id&gt;</code> confirmation.</p>
+<p>Before moving old credentials, the shared engine validates the incoming package and local prerequisites, refuses active owned work, stops the worker services, and writes persistent historical evidence. The old identity and configuration are retained in a root-only recovery directory. This order prevents a power interruption halfway through replacement from making the worker appear eligible for automatic adoption.</p>
+<p>Acknowledging an unreachable coordinator does not revoke anything on that unavailable system. Its old membership remains an administrative follow-up: revoke or remove it when that coordinator becomes reachable again. A backup also preserves the old private identity, so it must stay private and must not be copied to another active node.</p>
+<p>Replacement can still fail after the old identity has been backed up—for example, if the new coordinator consumes a token and the response is interrupted. HF19 retains partial state and requires recovery instead of cycling through identities automatically. An explicit replacement is not an assurance of uninterrupted execution, and it is not an automatic cluster failover mechanism.</p>
+<h2>9. Security boundaries and resource limits</h2>
+<p>Discovery packets are untrusted hints. They supply no accepted trust anchor. Bootstrap HTTP carries request metadata and encrypted approval material; it does not carry the plaintext pairing code, administrator key, or plaintext enrollment bundle. The client connects only to the observed datagram peer, discards advertised DNS names, rejects conflicting literal addresses, and does not follow redirects or use environment-configured HTTP proxies.</p>
+<p>Approval uses AES-256-GCM with a fresh 96-bit nonce and binds the ciphertext to the request ID, request node ID, and request fingerprint. The local 128-bit pairing code authenticates the approved handoff. The AES key is 256 bits; the code contributes 128 bits of random secret material. A spoofed discovery beacon cannot create a valid approval without that code. An attacker on the discovery network can still interfere with availability; this mechanism does not make broadcast transport reliable against deliberate disruption.</p>
+<p>The coordinator approval API requires administrator authorization and a loopback backend peer supplied by the HTTPS proxy or local tunnel. The proxy strips client forwarding headers before contacting the backend. The UI also refuses pairing-code entry over remote cleartext HTTP. Initial certificate verification remains necessary to establish that the browser is connected to the intended coordinator.</p>
+<table>
+<thead>
+<tr>
+<th>Boundary</th>
+<th>Implemented limit or behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enrollment JSON</td>
+<td>Maximum 64 KiB; expiry and pinned HTTPS trust checked.</td>
+</tr>
+<tr>
+<td>Portal request body</td>
+<td>Maximum 80 KiB; one Content-Length; transfer encoding rejected.</td>
+</tr>
+<tr>
+<td>Discovery request body</td>
+<td>Maximum 8 KiB, including a bounded streaming read.</td>
+</tr>
+<tr>
+<td>Discovery response</td>
+<td>Maximum 96 KiB; redirects rejected.</td>
+</tr>
+<tr>
+<td>Coordinator request store</td>
+<td>Maximum 256 requests, eight per source address, and 8 MiB aggregate serialized state.</td>
+</tr>
+<tr>
+<td>Request lifetime</td>
+<td>24 hours; approved packages retain their shorter token lifetime.</td>
+</tr>
+<tr>
+<td>Portal concurrency</td>
+<td>Sixteen connection slots and one mutating portal action at a time.</td>
+</tr>
+<tr>
+<td>Enrollment mutation</td>
+<td>Shared process lock; historical state rechecked inside the join operation.</td>
+</tr>
+<tr>
+<td>Private state</td>
+<td>Restricted directories, private files, atomic writes, and symlink/file-type checks at relevant entry points.</td>
+</tr>
+<tr>
+<td>Activation failure</td>
+<td>Credentials retained; Resume required; no automatic second join.</td>
+</tr>
+</tbody>
+</table>
+<p>Large-store regression tests cover many encrypted packages exceeding the former 1 MiB read threshold. Capacity checks occur before replacement of the durable store, and routine polls do not rewrite the entire store. Enrollment response validation checks the issued device key, certificate chain, validity interval, node identity, and required mutual-TLS usages before commitment.</p>
+<h2>10. Control Center navigation and usability repairs</h2>
+<p>The clipping defect was addressed in the navigation container and responsive layout. Desktop navigation now owns its vertical scrolling, so lower entries remain reachable when the viewport is short or browser zoom reduces available space. Selecting an offscreen item brings it into the visible navigation area. Content scrolling does not displace the desktop sidebar.</p>
+<p>At compact widths the menu has an explicit toggle and a bounded vertical list. Selecting a page closes the menu; Escape returns focus to the toggle. Active entries expose <code>aria-current</code>, keyboard focus is visible, and long labels and fingerprints wrap rather than extending beyond the screen.</p>
+<p>Enrollment request cards refresh without discarding an operator's pairing-code draft when the request has not changed state. Successful actions clear the code. The worker portal similarly preserves correction inputs after failed uploads and refreshes status after operations that may have saved credentials but failed activation.</p>
+<p>The <a href="../tests/test_ui_layout_hf19.py">Control Center browser tests</a> visit all 14 navigation entries across desktop, short-height, and mobile-sized viewports. The <a href="../tests/test_enrollment_ui_hf19.cjs">enrollment DOM tests</a> exercise approval actions, transport restrictions, rendering, and draft preservation. These tests use isolated responses and test credentials, not production connections.</p>
+<h2>11. Extended validation results and evidence</h2>
+<table>
+<thead>
+<tr>
+<th>Validation area</th>
+<th>Result and interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HF18 application baseline</td>
+<td>392 passed, one skipped; see <a href="../audit/hf19/baseline.log">baseline log</a> and <a href="../audit/hf19/baseline.xml">baseline XML</a>.</td>
+</tr>
+<tr>
+<td>Final application suite</td>
+<td>526 passed, one PowerShell-dependent case skipped, zero failed; two additional subtests passed. Thirty dependency/lifecycle deprecation warnings. Real-browser cases are included in this total.</td>
+</tr>
+<tr>
+<td>Browser checks</td>
+<td>30 tests passed across Control Center and worker portal behavior/layout.</td>
+</tr>
+<tr>
+<td>JavaScript DOM checks</td>
+<td>101 checks passed across the applicable suites.</td>
+</tr>
+<tr>
+<td>Builder validation</td>
+<td>14 suites completed successfully; 56 unittest cases passed and seven root/host-dependent cases skipped, plus two script-style suites passed. Builder self-test passed. No bootable ISO was built here.</td>
+</tr>
+<tr>
+<td>Source syntax</td>
+<td>94 Python sources and 40 shell scripts passed syntax checks.</td>
+</tr>
+<tr>
+<td>Core static analysis</td>
+<td>No new pyflakes diagnostics and no undefined names. Ten pre-existing unused-import/variable/redefinition warnings remain, down from twelve in the baseline.</td>
+</tr>
+<tr>
+<td>Release packaging gate</td>
+<td>15 tests and two subtests passed after rebuilding; covers shared-core parity, installer seals, checksum inventory, Windows dependency mapping, and web startup.</td>
+</tr>
+<tr>
+<td>Live appliance qualification</td>
+<td>Not executed in this workspace.</td>
+</tr>
+</tbody>
+</table>
+<p>Tests cover the original identity-location defect, service-account access, preserved recovery identity, invalid and expired bundles, response validation, approval authentication, old-coordinator protection, portal authorization, malformed uploads, concurrent actions, activation failure, large request stores, navigation reachability, and Windows guest enrollment preflight behavior. The <a href="../tests/test_windows_enrollment_hf19.py">Windows preflight tests</a> execute the extracted shell guard against private fixtures, including partial identities, custom state locations, broken symlinks, historical backups, and hostile environment text treated as data.</p>
+<p>The <a href="../tests/test_hf19_enrollment_integration.py">complete enrollment integration test</a> connects the real canonical coordinator token/enroll handlers, discovery request store, administrator approval, real encrypted handoff, shared join/activation logic, and native credential readers. It verifies the issued node key, a signed workload lease, single-use token rejection on replay, and the final prohibition on another automatic enrollment. Network routing and operating-system operations use fixtures in that test; the separate local HTTPS tests exercise real TCP/TLS and invalid-CA rejection.</p>
+<p>The final <a href="../audit/hf19/qualification.json">qualification record</a> is the release-level evidence index. Historical audit directories remain historical evidence; their earlier counts are not substituted for the HF19 results. Source and test links in this report refer to the files delivered in this release.</p>
+<h2>12. Practical qualification boundaries</h2>
+<p>The workspace tests did not boot a rebuilt ISO, install a live Windows VM, run the complete appliance services under the target systemd installation, qualify GPU drivers, or measure real inference throughput. Browser tests establish rendering and UI behavior against controlled APIs; they do not establish availability of a particular site's network path.</p>
+<p>Automatic discovery uses the existing IPv4 broadcast channel. Routers, VLAN boundaries, SD-WAN links, and host firewalls can prevent those announcements from reaching a worker. The HTTPS upload workflow remains the supported fallback across those boundaries. Existing firewall policy is retained unless firewall configuration is explicitly requested by the installer.</p>
+<p>A complete or conflicting identity cannot always be repaired without local judgment. When the saved evidence is insufficient or inconsistent, HF19 blocks automatic replacement and makes the portal available. Fresh legacy Windows VM provisioning retains its established transport workflow and was not newly certified end to end; its preflight now prevents automatic replacement of existing worker enrollment.</p>
+<p>After applying the release to the actual environment, verify the secure coordinator page, worker portal, recovered node identity, worker service, enrollment request approval, and separate compute approval on a representative worker before expanding deployment. Those observations complete the appliance-specific validation that source, isolated network tests, and browser tests cannot provide.</p>
+<h2>13. Reproduce the validation</h2>
+<p>Use a disposable development environment, not the appliance service environment. Install <code>tests/requirements-hf19.txt</code>, then run <code>python tests/run-regressions.py</code>. Set <code>AIM_TEST_BROWSER</code> to an installed Chromium executable to include the real-browser suites; otherwise those tests explicitly skip. The optional UI test dependency pins are in <code>tests/requirements-ui-hf19.json</code>. Set <code>NODE_PATH</code> to that isolated dependency directory before running the seven <code>.cjs</code> suites. Run <code>bash linux-builder/selftest-builder.sh</code> for the builder gate.</p>
+<p>The release rebuild command is <code>python tools/rebuild-release.py</code>. It regenerates the Linux and Windows shared cores, application payload, embedded builder, manifests and checksums from the supplied source. Run packaging validation after rebuilding. The final delivery contains the same original AIM Mesh archive in all three original locations; <code>audit/hf19/canonical-mesh-preserved.json</code> records their hashes.</p></main><footer>AIM OS 0.8.1 v65 HF19 · Audit date November 25, 2026 · Source and isolated validation; target deployment remains to be verified.</footer></body></html>

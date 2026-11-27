@@ -1,0 +1,9 @@
+# Headless management and resolver baseline. Installed independently from the
+# AIM-critical runtime so recovery can continue even if one service package has
+# a maintainer-script issue.
+kmod
+openssh-server
+systemd-resolved
+git
+nano
+ssh

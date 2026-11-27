@@ -1,0 +1,51 @@
+#!/bin/sh
+# AIM OS root-only login banner. Never emit AIM credentials for non-root users.
+[ "$(id -u 2>/dev/null || printf 1)" = "0" ] || exit 0
+current_ip=""
+if command -v ip >/dev/null 2>&1; then
+    current_ip="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src"){print $(i+1); exit}}')"
+    if [ -z "$current_ip" ]; then
+        current_ip="$(ip -6 route get 2606:4700:4700::1111 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src"){print $(i+1); exit}}')"
+    fi
+fi
+if [ -z "$current_ip" ] && command -v hostname >/dev/null 2>&1; then
+    current_ip="$(hostname -I 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i !~ /^(127\.|::1$)/){print $i; exit}}')"
+fi
+[ -n "$current_ip" ] || current_ip='unavailable'
+control_host="$current_ip"
+case "$control_host" in *:*) control_host="[$control_host]" ;; esac
+control_url="http://${control_host}:7800/control"
+current_host="$(hostname 2>/dev/null || true)"
+[ -n "$current_host" ] || current_host='unavailable'
+bootstrap_key=''
+bootstrap_complete=/var/lib/aim-os/bootstrap-admin.complete
+bootstrap_key_file=/var/lib/aim-os/bootstrap-admin.key
+if [ ! -f "$bootstrap_complete" ] && [ -r "$bootstrap_key_file" ]; then
+    bootstrap_key="$(head -n 1 "$bootstrap_key_file" 2>/dev/null || true)"
+fi
+
+printf '%s\n' '=================================================================='
+printf '%s\n' ' AIM OS ROOT SESSION'
+printf '%-20s %s\n' ' Current IP:' "$current_ip"
+printf '%-20s %s\n' ' Hostname:' "$current_host"
+if [ -n "$bootstrap_key" ]; then
+    printf '%-20s %s\n' ' Temporary Admin Key:' "$bootstrap_key"
+    printf '%s\n' ' First-run setup: use this key in Control Center and replace it when prompted.'
+fi
+role="$(python3 -c 'import json;print(json.load(open("/etc/aim-os/node.json"))["role"])' 2>/dev/null || true)"
+if [ "$role" = collaborator ]; then
+    printf '%-20s %s\n' ' Enrollment portal:' "https://${control_host}:7846/"
+    printf '%s\n' ' Portal access key: aim-os-enroll portal-key'
+    printf '%s\n' ' TLS fingerprint: aim-os-enroll portal-fingerprint'
+    printf '%s\n' ' Existing membership stays protected if the coordinator is offline.'
+else
+    printf '%-20s %s\n' ' Control Center:' "$control_url"
+    printf '%-20s %s\n' ' Secure enrollment:' "https://${control_host}:7845/control"
+    if curl --noproxy '*' -fsS --connect-timeout 1 --max-time 2 http://127.0.0.1:7800/control >/dev/null 2>&1; then
+        printf '%s\n' ' Web service: responding locally.'
+    else
+        printf '%s\n' ' Web service: not ready. Run aim-os-bootstrap-status for installation progress.'
+    fi
+fi
+printf '%s\n' '=================================================================='
+printf '\n'

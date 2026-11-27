@@ -1,0 +1,132 @@
+{
+  "release": "AIM OS 0.8.1 v65 HF19",
+  "audit_date": "2026-11-25",
+  "status": "SOURCE_AND_ISOLATED_VALIDATION_PASS",
+  "production_ready": false,
+  "baseline": {
+    "passed": 392,
+    "skipped": 1,
+    "failed": 0
+  },
+  "application": {
+    "passed": 526,
+    "failed": 0,
+    "skipped": 1,
+    "subtests_passed": 2,
+    "seconds": 53.45,
+    "warnings": 30,
+    "log": "audit/hf19/application-final.log",
+    "junit": "audit/hf19/application-final.xml",
+    "skip_reason": "PowerShell/wsl.exe child emulation requires an unavailable PowerShell runtime"
+  },
+  "browser": {
+    "passed": 30,
+    "failed": 0,
+    "engine": "Chromium 158.0.8127.0",
+    "included_in_application_total": true,
+    "report": "audit/hf19/ui-validation-hf19.json",
+    "api_mode": "isolated mock responses"
+  },
+  "dom": {
+    "suites_passed": 7,
+    "checks_passed": 101,
+    "failed": 0,
+    "report": "audit/hf19/control-center-dom-hf19.json"
+  },
+  "builder": {
+    "suites_passed": 14,
+    "suites_failed": 0,
+    "unittest_cases_executed": 63,
+    "unittest_cases_passed": 56,
+    "unittest_cases_skipped": 7,
+    "additional_script_suites_passed": 2,
+    "selftest": "PASS",
+    "skip_reasons": [
+      "Three root-owned chroot-workdir cases require root",
+      "Four repository-publication cases require root and Debian package tools"
+    ],
+    "report": "audit/hf19/builders/results.json"
+  },
+  "syntax": {
+    "python_sources": 94,
+    "shell_scripts": 40,
+    "failures": 0,
+    "report": "audit/hf19/syntax.json"
+  },
+  "static_analysis": {
+    "core_baseline_diagnostics": 12,
+    "core_current_diagnostics": 10,
+    "new_diagnostics": 0,
+    "undefined_names": 0,
+    "remaining": "Pre-existing unused imports/variables and related redefinition warning",
+    "report": "audit/hf19/static-analysis.json"
+  },
+  "canonical_mesh_archive_sha256": "f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a",
+  "source_sha256": {
+    "core/aim-os-v05/bin/aim-os-agent": "d7dc4bb83afb73dd6fe2ba24c8df4b88fe849e10609087fb923974ff4d4186bc",
+    "core/aim-os-v05/bin/aim-os-enroll": "ec9a17bac50d442ad9a5b321b538fcd502bb268dbf4e186d579980a4731b54ff",
+    "core/aim-os-v05/bin/aim-os-key": "e1feb1568045f8b1e871ff2774af8fb57f118adaa0bd46be4f307de3d0993603",
+    "core/aim-os-v05/bin/aim-os-node-helper-v05": "375d292045b1436b0260c9f9922c88e785e54eb8f06772e2e64e13b0465051f5",
+    "core/aim-os-v05/bin/aim-os-privileged-broker-v14": "b3280b1c5c0d8454bf2563df9aa78dca32de5b65152d46c9878e2a15c24ee438",
+    "core/aim-os-v05/bin/aim-os-role": "2b8b1fabf622888fb3d670f57bc0f2f86169c75226524b6806815f61fcbe4350",
+    "core/aim-os-v05/bin/aim-os-role-check": "05618f06378e18bee7f4bcce957afb2515e6cd1d78732fc65957b35fba50ec08",
+    "core/aim-os-v05/bin/aim-os-root-welcome": "1e50369d44855ab8c644922f9af8066c6788ce814eb69a18dc367d139f3da3c1",
+    "core/aim-os-v05/bin/aim-os-status": "0e9b1fc2727a44c219bf7e7bd67167bae91d85321ae256a9b09baca409ddc033",
+    "core/aim-os-v05/catalog/catalog.json": "72f600f05e5eac45d4ba2fcfeef052c1cff5cd855ab233a5040ca28fb4625350",
+    "core/aim-os-v05/catalog/hardware-enablement-catalog-v01.json": "2a9903c78e6cb3603fcd8faad963f9d86c594e9d2d17a0eeb77112a9c4ad5fed",
+    "core/aim-os-v05/extension-requirements.txt": "5353815c5bb56ada6a78bd218d3d022532bd18d084f91c89d7842498bf860bbd",
+    "core/aim-os-v05/patch-aim-mesh-v05.py": "8757232f96fcfebe69779a76f0befb3abe40eedc1d4cff5957ee36407d3f7ab5",
+    "core/aim-os-v05/py/access_policy_v57.py": "eb3f82ded0c6a1cf30b1287ddbf853d6e641fb0bbf8bfca9c9fcf8ee415ffdb0",
+    "core/aim-os-v05/py/adaptive_fabric_v56.py": "1401ee4f7cd1e5c963bc1f744147abaa804dbdb6e298b09ec300deb2771a5a7f",
+    "core/aim-os-v05/py/agent_backup_v58.py": "71e44204e42980ebd72377912226b0304c9b05e3339a75822a1d669494e3e223",
+    "core/aim-os-v05/py/agent_runner_v57.py": "26b23847711fad5b3109c59bf5dc433398f9307878f8b62811285229c55d4f04",
+    "core/aim-os-v05/py/agent_state_v58.py": "8254c31d23e505228cbdd66ffe7d69caf434d6865d48c8cdf6c5b1271a34fb83",
+    "core/aim-os-v05/py/bootstrap_guard_v64.py": "0644938cf13cb4adb068003f1f9f185845bfb3ec9e97b8b11a669bd51dc29486",
+    "core/aim-os-v05/py/cache_v56.py": "d0070293fb6cd603dd6294d243637703ea0389970464ccc4597be2293a9bc840",
+    "core/aim-os-v05/py/central_services_v05.py": "8c5f5cc84c743bb0204285356006c01af9142631d7fa15b29b12ea3a5926ec51",
+    "core/aim-os-v05/py/cluster_fabric_v06.py": "9acb8539010d32acd6051f5f86a1a3d8dd2bef8954e7ca605caa467702e4f689",
+    "core/aim-os-v05/py/commercial_fabric_v08.py": "338d47445dceaacc1c676d24e29c58430db85e6ad6fcc4618b0e97b937eaf615",
+    "core/aim-os-v05/py/control_plane_v05.py": "680df533512d462d9171d25cf3c6399c5750b82eaffe57afe49356e1e9ccec57",
+    "core/aim-os-v05/py/distributed_v56.py": "cd0c604ebc88ed13e1f35eaf50264fe506d9d351903899fa00c5b54e46b7fa63",
+    "core/aim-os-v05/py/enrollment_discovery_hf19.py": "750d2cb8b559d98508ce25db284472a59848492565ef97576f129167dca06978",
+    "core/aim-os-v05/py/enrollment_setup_hf19.py": "b794ca7d8d97ed1079e46ed1dda7bc2967c45758fceb21b9db14a52f90892e60",
+    "core/aim-os-v05/py/enrollment_v59.py": "2a5d7410f980ef22c5c299e0b27cb1b9210d36ac7f4f894b128129edb476145b",
+    "core/aim-os-v05/py/extensions_helper_v56.py": "6110e7655047d82ec272a3af158b14c366669315cc3278c0af81220a429c1702",
+    "core/aim-os-v05/py/extensions_v56.py": "ebe81a7c9f67880df67d7c82d0ce42e814d92dd01b564d868d41125e2fff0985",
+    "core/aim-os-v05/py/ha_supervisor_v08.py": "0852027a16208da2d53de41e8265d041b910449e8959df09a155bec24c31c626",
+    "core/aim-os-v05/py/hardware_converger_v41.py": "a41daf37c59ab72d4709e7a43ce4e0d393397d794475eb1b92c7f5d49ad62c8e",
+    "core/aim-os-v05/py/host_tools_v57.py": "09d6cdca1abc30dcbbdd6a483cc527e4bdec1ff3251ed71a1241a344c77e93b1",
+    "core/aim-os-v05/py/librechat_v63.py": "728ef381d2edc2065f5642ef9ff9aec9f90b210eff551f1e8773d6a5fdb7140c",
+    "core/aim-os-v05/py/mcp_gateway_v56.py": "9fbb052bd6de0f59544f68d3a16499251ea9fc23f8f931a88972a1e45bbf120e",
+    "core/aim-os-v05/py/model_store_v59.py": "30e34b78396e0f0c4b31471b14f871438d878333b16df0c7bbd93887827de49d",
+    "core/aim-os-v05/py/node_control_v05.py": "f01b8a798d2b6db32782640d0d3207c343bbaa1a0e1a91a6f3d96967124c6d54",
+    "core/aim-os-v05/py/privileged_client_v14.py": "8dda2556384f126efec0ba897887f6601ba2fb7c6b826346afb6a004cdb616d2",
+    "core/aim-os-v05/py/remote_tools_v59.py": "328c9516721f273ae1899ef0bb0aca58e9536189a0eea0b99cb3fc0e44376933",
+    "core/aim-os-v05/py/role_api_v59.py": "c923893438fdb4d54a74739b91aef3a54c38395596fe2e271a21ce715ed5a5f6",
+    "core/aim-os-v05/py/role_policy_v59.py": "7503e2a54e9d45cc8409e77e6567a4d2869dbc4c54221d952cb439e68a599286",
+    "core/aim-os-v05/py/runtime_policy_v62.py": "b7e42917e164c4721665e54a3f11a73e906cf718df16271f245ced2b9472088b",
+    "core/aim-os-v05/py/secure_tunnel_v56.py": "4b8fb4da211bc99faac2175a24ae06877f5aa027bdbf98eda8eb38671109d472",
+    "core/aim-os-v05/py/streaming_v56.py": "41a36141fcee78bcb0b54385acfa15c19c039b2e0e165776c314759a401f224d",
+    "core/aim-os-v05/py/system_power_v63.py": "eb29b932d4475c48371f28de889fb258337358403c8cfc1dfbfccf67e68230b9",
+    "core/aim-os-v05/py/worker_cache_v59.py": "fb6d5baf83dec6cb9a8abe9b71dc548b8835d802fc691e60648a6798471e7771",
+    "core/aim-os-v05/py/worker_portal_hf19.py": "309e3c9dc9ac18bf66189f69377b3baefe114f71df00c06b24339d56ad3d7e8a",
+    "core/aim-os-v05/py/worker_safety_v56.py": "7c2fa48b08b5d0762cfe23088163867602282e1c06e21ea3d2c81659e0c957b2",
+    "core/patches/patch-enrollment-http-v8.py": "948f506ddfb3aaf5882ef4a9329958d1e86d2e350923b057db5321a735d30e8f"
+  },
+  "validation_limits": [
+    "No live target systemd deployment or VM access",
+    "No ISO build/boot or physical hardware/GPU/inference test",
+    "Windows fresh legacy VM bootstrap transport retained, not newly certified",
+    "Enrollment integration uses real cryptography and canonical handlers with network/service/account fixtures",
+    "Real local TCP/TLS exchanges independently exercised",
+    "Browser tests use mock APIs"
+  ],
+  "packaging": {
+    "passed": 15,
+    "subtests_passed": 2,
+    "failed": 0,
+    "log": "audit/hf19/packaging-gate.log",
+    "junit": "audit/hf19/packaging-gate.xml",
+    "scope": "shared-core parity, installer seals, checksum inventory, Windows dependency mapping and web startup"
+  }
+}

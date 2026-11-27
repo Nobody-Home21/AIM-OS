@@ -1,0 +1,15 @@
+# Isolated source-validation dependencies; no production dependency change.
+pytest==9.2.0
+fastapi==0.141.1
+starlette==1.6.0
+httpx==0.28.1
+pydantic==2.13.4
+cryptography==50.0.2
+mcp==1.29.0
+PyJWT==2.15.1
+PyYAML==6.0.4
+psutil==7.2.2
+zeroconf==0.154.0
+huggingface_hub==2.4.0
+pyflakes==4.1.0
+playwright==1.62.0

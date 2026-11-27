@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+import sys
+sys.path.insert(0,'/usr/local/lib/aim-os')
+from role_policy_v59 import main
+try:main()
+except (ValueError,OSError) as exc:
+    print('Role operation failed: '+str(exc),file=sys.stderr);raise SystemExit(2)

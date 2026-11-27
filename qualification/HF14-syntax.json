@@ -1,0 +1,9 @@
+{
+  "counts": {
+    "python": 73,
+    "shell": 34,
+    "javascript": 1
+  },
+  "errors": [],
+  "powershell_runtime": "NOT_EXECUTED; portable wrapper contract checked separately"
+}

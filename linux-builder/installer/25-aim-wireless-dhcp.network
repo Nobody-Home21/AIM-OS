@@ -1,0 +1,16 @@
+[Match]
+Type=wlan
+
+[Network]
+DHCP=yes
+IPv6AcceptRA=yes
+DNSDefaultRoute=yes
+
+[DHCPv4]
+RouteMetric=300
+UseDNS=yes
+UseNTP=yes
+
+[DHCPv6]
+UseDNS=yes
+UseNTP=yes

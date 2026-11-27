@@ -1,0 +1,16 @@
+{
+  "application": {
+    "zip_crc": "PASS",
+    "verified_files": 179
+  },
+  "sealed_shared_core": {
+    "members": 45,
+    "linux_windows_loose_source_identity": "PASS",
+    "installer_seals": "PASS"
+  },
+  "embedded_builder": {
+    "all_files_identical": 95,
+    "base64_parity": "PASS"
+  },
+  "application_sha256": "9c2fda8275254aa19fac4006ad1a417793f79171c3ee5ca3fbb63ac2c1463216"
+}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Retry AIM OS unattended first-boot convergence
+
+[Timer]
+OnBootSec=20s
+OnUnitInactiveSec=3min
+RandomizedDelaySec=30s
+AccuracySec=10s
+Persistent=true
+Unit=aim-os-firstboot.service
+
+[Install]
+WantedBy=timers.target

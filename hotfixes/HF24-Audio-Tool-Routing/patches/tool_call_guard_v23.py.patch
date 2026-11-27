@@ -1,0 +1,49 @@
+--- a/tool_call_guard_v23.py
++++ b/tool_call_guard_v23.py
+@@ -63,6 +63,32 @@
+ 
+ _APPARENT_FUNCTION = re.compile(r'^\s*([a-zA-Z_][a-zA-Z0-9_.-]{0,127})\s*\(\s*(?:properties|arguments|parameters|params)\s*=',re.I)
+ 
++def _json_tool_prose(content, allowed):
++    """Recognize JSON objects echoing an advertised function instead of tool_calls.
++
++    Do not synthesize a tool-call ID or execute the text.  Reject only when a
++    well-formed top-level JSON object advertises a known function by name and
++    carries its supposed arguments/schema as ordinary assistant content.
++    """
++    if not isinstance(content, str) or len(content) > 65536:
++        return False
++    stripped = content.strip()
++    if not (stripped.startswith('{') and stripped.endswith('}')):
++        return False
++    try:
++        item = json.loads(stripped)
++    except (ValueError, TypeError):
++        return False
++    if not isinstance(item, dict):
++        return False
++    name = item.get('name')
++    if not isinstance(name, str) or name not in allowed:
++        fn = item.get('function')
++        name = fn.get('name') if isinstance(fn, dict) else None
++        if not isinstance(name, str) or name not in allowed:
++            return False
++        return 'arguments' in fn
++    return 'arguments' in item or 'parameters' in item or 'properties' in item
+ 
+ def validate_completion(response, tools=None, tool_choice=None):
+     """Fail closed on malformed tool output. Never guess missing function args.
+@@ -107,8 +133,9 @@
+         content=message.get('content')
+         if allowed and isinstance(content,str) and not calls:
+             m=_APPARENT_FUNCTION.match(content)
+-            if m and m.group(1) in allowed:
+-                raise ToolResponseError('AIM_TOOL_FORMAT_INVALID: model generated a tool invocation as plain text '
+-                                        'rather than an OpenAI tool_calls object. Choose a tool-capable model; '
+-                                        'the text was not executed.')
++            if (m and m.group(1) in allowed) or _json_tool_prose(content, allowed):
++                raise ToolResponseError('AIM_TOOL_FORMAT_INVALID: model generated a tool invocation/schema echo '
++                                        'as assistant text instead of an OpenAI tool_calls object. '
++                                        'Choose a verified tool-capable model or disable tools; '
++                                        'AIM OS did not execute this text.')
+     return response

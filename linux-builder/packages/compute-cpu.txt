@@ -1,0 +1,7 @@
+git
+cmake
+ninja-build
+build-essential
+pkg-config
+libssl-dev
+patchelf

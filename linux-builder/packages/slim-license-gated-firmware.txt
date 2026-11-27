@@ -1,0 +1,3 @@
+# Firmware carried offline but never installed or exposed to Debian Installer
+# automatically because the package requires explicit license acceptance.
+firmware-ipw2x00

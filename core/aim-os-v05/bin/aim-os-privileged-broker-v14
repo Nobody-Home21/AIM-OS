@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import json
+import os
+import pwd
+import signal
+import socket
+import struct
+import subprocess
+import threading
+import time
+from pathlib import Path
+
+SOCKET_PATH = Path('/run/aim-os/privileged-helper.sock')
+RUN_DIR = SOCKET_PATH.parent
+HELPER = '/usr/local/sbin/aim-os-node-helper-v05'
+ALLOWED_FAMILIES = {'runtime', 'model', 'interface', 'agent', 'consumer', 'app', 'compute', 'unit', 'worker', 'network', 'security', 'hardware', 'system','extensions','cache','role','enrollment','worker-tools'}
+MAX_REQUEST = 1024 * 1024
+MAX_STDIN_BYTES = 384 * 1024
+MAX_HELPER_TIMEOUT = 4 * 60 * 60
+CLIENT_IO_TIMEOUT = 15
+MAX_CLIENTS = 32
+import contextlib
+RESOURCE_LOCKS={k:threading.Lock() for k in ('compute','packages','configuration','network','security')}
+@contextlib.contextmanager
+def execution_locks(argv, timeout=MAX_HELPER_TIMEOUT):
+    family=argv[0];action=argv[1] if len(argv)>1 else ''
+    keys=set()
+    if 'status' not in action and action not in {'drives','probe','agent-run','agent-runs','capability-check','agent-export-training','agent-cancel','agent-verify-backup'}:
+        keys.add('compute' if family in {'compute','worker','unit','hardware'} else ('network' if family=='network' else 'security' if family=='security' else 'configuration'))
+        if action in {'install','install-server','install-gateway','uninstall','updates-install','updates-check'} or family=='hardware':keys.add('packages')
+    if family=='security' and action=='rotate-interface-key':keys.add('configuration')
+    deadline=time.monotonic()+timeout
+    with contextlib.ExitStack() as stack:
+        if family=='system' and action in {'power-restart','power-shutdown'}:
+            for key in sorted(RESOURCE_LOCKS):
+                lock=RESOURCE_LOCKS[key]
+                if not lock.acquire(blocking=False):raise RuntimeError('Wait for active maintenance or configuration jobs before power control')
+                stack.callback(lock.release)
+        else:
+            for key in sorted(keys):
+                lock=RESOURCE_LOCKS[key]
+                if not lock.acquire(timeout=max(0,deadline-time.monotonic())):
+                    raise RuntimeError('Timed out waiting for privileged helper maintenance lock')
+                stack.callback(lock.release)
+        yield
+
+
+def _send(conn: socket.socket, payload: dict) -> None:
+    conn.sendall(json.dumps(payload, separators=(',', ':'), ensure_ascii=False).encode('utf-8') + b'\n')
+
+
+def _peer_uid(conn: socket.socket) -> int:
+    raw = conn.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize('3i'))
+    _pid, uid, _gid = struct.unpack('3i', raw)
+    return uid
+
+
+def _validate_stdin(value) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError('invalid privileged helper stdin payload')
+    if len(value.encode('utf-8')) > MAX_STDIN_BYTES:
+        raise ValueError('privileged helper stdin payload is too large')
+    return value
+
+
+def _validate_argv(value) -> list[str]:
+    if not isinstance(value, list) or not (2 <= len(value) <= 16):
+        raise ValueError('invalid privileged helper argument vector')
+    argv: list[str] = []
+    total = 0
+    for item in value:
+        if not isinstance(item, str) or any(ch in item for ch in ('\x00', '\r', '\n')):
+            raise ValueError('invalid privileged helper argument')
+        total += len(item.encode('utf-8'))
+        if total > 192 * 1024:
+            raise ValueError('privileged helper arguments are too large')
+        argv.append(item)
+    if argv[0] not in ALLOWED_FAMILIES:
+        raise ValueError('unsupported privileged helper command family')
+    return argv
+
+
+def _kill_group(proc: subprocess.Popen, sig: int) -> None:
+    try:
+        # The session leader may have exited while a child still owns stdout.
+        # The group remains ours until its output is drained and reaped.
+        os.killpg(proc.pid, sig)
+    except ProcessLookupError:
+        pass
+    except Exception:
+        try: proc.kill()
+        except Exception: pass
+
+
+def _handle(conn: socket.socket, aimmesh_uid: int) -> None:
+    proc: subprocess.Popen | None = None
+    timer: threading.Timer | None = None
+    hard_timer: threading.Timer | None = None
+    timed_out = False
+    try:
+        conn.settimeout(CLIENT_IO_TIMEOUT)
+        uid = _peer_uid(conn)
+        if uid not in {0, aimmesh_uid}:
+            _send(conn, {'type': 'error', 'detail': 'privileged helper broker rejected caller UID'})
+            return
+        buf = bytearray()
+        while b'\n' not in buf:
+            chunk = conn.recv(65536)
+            if not chunk:
+                break
+            buf.extend(chunk)
+            if len(buf) > MAX_REQUEST:
+                raise ValueError('privileged helper request is too large')
+        if not buf:
+            raise ValueError('empty privileged helper request')
+        req = json.loads(bytes(buf).split(b'\n', 1)[0].decode('utf-8'))
+        if not isinstance(req, dict):
+            raise ValueError('privileged helper request must be a JSON object')
+        argv = _validate_argv(req.get('argv'))
+        stdin_text = _validate_stdin(req.get('stdin'))
+        timeout = max(5, min(int(req.get('timeout') or 1800), MAX_HELPER_TIMEOUT))
+        env = {
+            'PATH': '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
+            'HOME': '/var/lib/aim-os',
+            'XDG_CACHE_HOME': '/var/cache/aim-os/privileged-broker',
+            'LANG': os.environ.get('LANG', 'C.UTF-8'),
+            'LC_ALL': os.environ.get('LC_ALL', ''),
+        }
+        env = {k: v for k, v in env.items() if v}
+        started=time.monotonic()
+        with execution_locks(argv, timeout=timeout):
+            remaining=timeout-(time.monotonic()-started)
+            if remaining<=0:raise RuntimeError('Privileged helper deadline expired while waiting for maintenance')
+            proc = subprocess.Popen(
+                [HELPER, *argv], stdin=subprocess.PIPE if stdin_text is not None else subprocess.DEVNULL,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                text=True, bufsize=1, env=env, start_new_session=True,
+            )
+            def timeout_process() -> None:
+                nonlocal hard_timer, timed_out
+                timed_out = True
+                _kill_group(proc, signal.SIGTERM)
+                hard_timer = threading.Timer(5, lambda: _kill_group(proc, signal.SIGKILL))
+                hard_timer.daemon = True
+                hard_timer.start()
+            timer = threading.Timer(remaining, timeout_process)
+            timer.daemon = True
+            timer.start()
+            if stdin_text is not None and proc.stdin is not None:
+                stdin_pipe = proc.stdin
+                def feed_stdin() -> None:
+                    try:
+                        stdin_pipe.write(stdin_text)
+                        stdin_pipe.close()
+                    except (BrokenPipeError, OSError, ValueError):
+                        try: stdin_pipe.close()
+                        except Exception: pass
+                writer = threading.Thread(target=feed_stdin, name='aim-helper-stdin', daemon=True)
+                writer.start()
+            connected = True
+            try:
+                if proc.stdout:
+                    for line in iter(lambda: proc.stdout.readline(8192), ''):
+                        if connected:
+                            try:
+                                for offset in range(0,len(line),8192):
+                                    _send(conn, {'type': 'output', 'line': line[offset:offset+8192]})
+                            except (BrokenPipeError, ConnectionError, TimeoutError):
+                                # A role-conversion helper may intentionally stop the
+                                # calling AIM Mesh service. Once accepted, let the
+                                # root-side transaction finish independently.
+                                connected = False
+                rc = proc.wait()
+            finally:
+                timer.cancel()
+                if hard_timer is not None:
+                    hard_timer.cancel()
+            if connected:
+                if timed_out:
+                    _send(conn, {'type': 'output', 'line': f'ERROR: privileged helper exceeded the {timeout}-second timeout\n'})
+                _send(conn, {'type': 'exit', 'returncode': 124 if timed_out else rc})
+    except BrokenPipeError:
+        return
+    except Exception as exc:
+        try:
+            _send(conn, {'type': 'error', 'detail': str(exc)[:1600]})
+        except Exception:
+            pass
+    finally:
+        if timer is not None:
+            timer.cancel()
+        if hard_timer is not None:
+            hard_timer.cancel()
+        if proc is not None and proc.poll() is None:
+            _kill_group(proc, signal.SIGKILL)
+            try: proc.wait(timeout=5)
+            except Exception: pass
+        if proc is not None:
+            for stream in (proc.stdin,proc.stdout):
+                if stream is not None:
+                    try:stream.close()
+                    except OSError:pass
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+
+def main() -> None:
+    if os.geteuid() != 0:
+        raise SystemExit('AIM OS privileged broker must run as root')
+    if not Path(HELPER).is_file():
+        raise SystemExit(f'missing helper: {HELPER}')
+    aimmesh = pwd.getpwnam('aimmesh')
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    os.chown(RUN_DIR, 0, aimmesh.pw_gid)
+    os.chmod(RUN_DIR, 0o750)
+    try:
+        SOCKET_PATH.unlink()
+    except FileNotFoundError:
+        pass
+    server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    server.bind(str(SOCKET_PATH))
+    os.chown(SOCKET_PATH, 0, aimmesh.pw_gid)
+    os.chmod(SOCKET_PATH, 0o660)
+    server.listen(16)
+    clients = threading.BoundedSemaphore(MAX_CLIENTS)
+    def serve(conn):
+        try: _handle(conn, aimmesh.pw_uid)
+        finally: clients.release()
+    try:
+        while True:
+            conn, _ = server.accept()
+            if not clients.acquire(blocking=False):
+                conn.close()
+                continue
+            try:
+                thread = threading.Thread(target=serve, args=(conn,), daemon=True)
+                thread.start()
+            except BaseException:
+                conn.close(); clients.release()
+                raise
+    finally:
+        server.close()
+        try:
+            SOCKET_PATH.unlink()
+        except FileNotFoundError:
+            pass
+
+
+if __name__ == '__main__':
+    main()
