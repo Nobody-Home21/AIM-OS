@@ -1,6 +1,17 @@
+<<<<<<< Updated upstream
 9d1fd3d3fcdb38e80d438fb243ba421b3593b1ee01b576ad82f9ff0a5889ec13  Build-AIMOS-ISO-Windows-r49.ps1
 9d1fd3d3fcdb38e80d438fb243ba421b3593b1ee01b576ad82f9ff0a5889ec13  Build-AIMOS-ISO-Windows.ps1
 b9841d70692b6ee77cd32c846509550334e04a0a21a7c244b0db19527cdc0b8a  Build-Image-Wizard.ps1
+=======
+a3d153f67099dd5a04005455ba0a26ac124ad4314cdc98ff1fdbfc3ff6911376  .freebuff/.gitignore
+354e8f5c785b5c79902eab967ebdc24854d33182626cc26ca2097279d2156f73  .freebuff/project-id
+705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da  .gitattributes
+06ccfb8cfac092efb182a96f150e2a71054d7a4be54f88088ec33804f5784236  .github/workflows/hf28-installer-linux.yml
+d82436e64c0c953b28e14ae7cf87888ce8af05e3c9e050533e0f561807f92084  .github/workflows/librechat-docker-release.yml
+70dffd5a74d9106a350623833cc82a3518e984338586171165cb9d321661c221  Build-AIMOS-ISO-Windows-r49.ps1
+70dffd5a74d9106a350623833cc82a3518e984338586171165cb9d321661c221  Build-AIMOS-ISO-Windows.ps1
+b0e15ca5d53aa9f95fb119c73e7e565809622a1ab88b54d830b9862eb9b4e294  Build-Image-Wizard.ps1
+>>>>>>> Stashed changes
 c5117be57e22ffbbb91f48cd6fb781e5591e0d87db9c60de56a8f5f3b64f935f  Build-Image.cmd
 7119fe2ab579a83c2d769bc42f42f5a918fd58b2e874d92d406bb9b0911f7215  FULL-SOURCE-HF21.md
 51bd9eba6fd953d31ad55ff8f73b524c2fbfb03a16fe300a6e39763f79062c48  FULL-SOURCE-HF22.md
@@ -18,7 +29,11 @@ b0cad46ddc98a362954c57bf69139b1ddb46c0a1d3d3c90ed057dee00da33b85  FULL-SOURCE-HF
 1c52ec67ccdecc170e4428e362e389eae18e2a6f120e31be36b451cf119c09de  README-BOOTSTRAP-GUARD-FIX.md
 1b4060427e37471249d19774a287776c8898257a881f66a5f68908d17c484405  README.md
 5879c0143985077f65cedadacd10e4f2d8aa93af126b7fd2061b5e2239912ea4  Repair-HF12-Web.sh
+<<<<<<< Updated upstream
 419809d5dfa59efe91c03428b333c7eb99e7aeb9c9e2bd308d5267f85d999898  Repair-HF19-Enrollment.sh
+=======
+fb8fe4fe89b872de3ab25ac5f8e194a56fc9a7a64a381b18709778d7fa70e1a9  Repair-HF19-Enrollment.sh
+>>>>>>> Stashed changes
 ba1a52094d898073678aa4c2ed7d7cdd292775c21a475805247e729b8ee3a7cd  audit/application-tests.log
 617f999f76d6cdd67724291c78dbb662d435b06d610023aa95fb61b0da7adaf0  audit/application-tests.xml
 0ebd92b5750bd9080bc0c91875d16f31d4689b8c2c16a0b909ebe7712dc8ce29  audit/apps-v65/app-defects-baseline.log
@@ -88,11 +103,19 @@ d2c823055a1d2d0fe024537c3d4e80561f3c8faa8e45bdf774214c2ffc3a227b  audit/pyflakes
 51f5550d86043279227c92b72199d4ee1f66d30623405f70c98442058ffe76c7  audit/runner-baseline.log
 aeddb6f0d62957e46aa6a6944cff8aab61eaeb95db8c090338e9515be03ff832  audit/source-changes.diff
 3b7ae4c1fd56d366f07dd0e7cc8d04df51c2a56c1aa1d97081c93af3a6b46eea  audit/syntax.json
+<<<<<<< Updated upstream
 93feedbcc214bb5ffed424f49105ac123e54e7fb4f11eb479906688202e757d7  builder-manifest.json
 d7dc4bb83afb73dd6fe2ba24c8df4b88fe849e10609087fb923974ff4d4186bc  core/aim-os-v05/bin/aim-os-agent
 ec9a17bac50d442ad9a5b321b538fcd502bb268dbf4e186d579980a4731b54ff  core/aim-os-v05/bin/aim-os-enroll
 e1feb1568045f8b1e871ff2774af8fb57f118adaa0bd46be4f307de3d0993603  core/aim-os-v05/bin/aim-os-key
 e502b09a32bdfa4ec732f277b234a5d32c3ec5095094a6148a43999e8cb3c5a6  core/aim-os-v05/bin/aim-os-node-helper-v05
+=======
+90216c6e33ac2263ddac9991623b7279d1533c62736b0ed88a4886ae0e1f9a54  builder-manifest.json
+d7dc4bb83afb73dd6fe2ba24c8df4b88fe849e10609087fb923974ff4d4186bc  core/aim-os-v05/bin/aim-os-agent
+ec9a17bac50d442ad9a5b321b538fcd502bb268dbf4e186d579980a4731b54ff  core/aim-os-v05/bin/aim-os-enroll
+e1feb1568045f8b1e871ff2774af8fb57f118adaa0bd46be4f307de3d0993603  core/aim-os-v05/bin/aim-os-key
+6e290349f5ba7e1de050ff5731c0fd70b7ada8da1e14acc67069f3fc23bd4f22  core/aim-os-v05/bin/aim-os-node-helper-v05
+>>>>>>> Stashed changes
 0ea8c1cd169aae36198501981e27f025aab0e61bf61470f0ebbfd13cd6e26ade  core/aim-os-v05/bin/aim-os-openwebui-diagnose
 b3280b1c5c0d8454bf2563df9aa78dca32de5b65152d46c9878e2a15c24ee438  core/aim-os-v05/bin/aim-os-privileged-broker-v14
 2b8b1fabf622888fb3d670f57bc0f2f86169c75226524b6806815f61fcbe4350  core/aim-os-v05/bin/aim-os-role
@@ -111,6 +134,7 @@ fd980da2d090f395a9a0928144b72c9f1647cecc0f123ed44b62892c900cd819  core/aim-os-v0
 3f1975c1467b2f9c93113934fae05e5c0b31f56ea20fd119d37629793c37a608  core/aim-os-v05/py/audio_bridge_v21.py
 0644938cf13cb4adb068003f1f9f185845bfb3ec9e97b8b11a669bd51dc29486  core/aim-os-v05/py/bootstrap_guard_v64.py
 d0070293fb6cd603dd6294d243637703ea0389970464ccc4597be2293a9bc840  core/aim-os-v05/py/cache_v56.py
+<<<<<<< Updated upstream
 505c6f76caca8cd90ae32b08d1122fd4feb5e6ab581c4853643fefe039aeffb0  core/aim-os-v05/py/capability_admin_v28.py
 5c185dfa1f68b82cceb262005577d207682de00e93b9d6b328f56216152d69ea  core/aim-os-v05/py/capability_core_v28.py
 3ad76abc323329ef6ebff1d7443bae3c9d8445f5aba093b110bff82a609c3142  core/aim-os-v05/py/capability_mcp_v28.py
@@ -118,6 +142,15 @@ d0070293fb6cd603dd6294d243637703ea0389970464ccc4597be2293a9bc840  core/aim-os-v0
 82bc4dbc9584f2cd4d2981aa78ca51aa5ce7ab0097daad16451c6d26073987a0  core/aim-os-v05/py/cluster_fabric_v06.py
 338d47445dceaacc1c676d24e29c58430db85e6ad6fcc4618b0e97b937eaf615  core/aim-os-v05/py/commercial_fabric_v08.py
 680df533512d462d9171d25cf3c6399c5750b82eaffe57afe49356e1e9ccec57  core/aim-os-v05/py/control_plane_v05.py
+=======
+76edfe6b7a5cae9f6c5f2848dda6bb59290e52fdd74db29b7770ec62b9c7cdb2  core/aim-os-v05/py/capability_admin_v28.py
+a061b4e61118d5602a94c8967aed2c708e474fba9893dea1a9383e269d5058d5  core/aim-os-v05/py/capability_core_v28.py
+d784ecd7fda97f1b292af3ad00341a1d08e01e05e30bad8f7b10d535ac9baf87  core/aim-os-v05/py/capability_mcp_v28.py
+542de04ff08ca02ce93e27086ba2a87d69476d2a0cb1af59902f4acff554cf2c  core/aim-os-v05/py/central_services_v05.py
+82bc4dbc9584f2cd4d2981aa78ca51aa5ce7ab0097daad16451c6d26073987a0  core/aim-os-v05/py/cluster_fabric_v06.py
+338d47445dceaacc1c676d24e29c58430db85e6ad6fcc4618b0e97b937eaf615  core/aim-os-v05/py/commercial_fabric_v08.py
+872e68496cd5c99befb6670df79f1832b27280937d5552cfebb41e5bd619054c  core/aim-os-v05/py/control_plane_v05.py
+>>>>>>> Stashed changes
 cd0c604ebc88ed13e1f35eaf50264fe506d9d351903899fa00c5b54e46b7fa63  core/aim-os-v05/py/distributed_v56.py
 750d2cb8b559d98508ce25db284472a59848492565ef97576f129167dca06978  core/aim-os-v05/py/enrollment_discovery_hf19.py
 b794ca7d8d97ed1079e46ed1dda7bc2967c45758fceb21b9db14a52f90892e60  core/aim-os-v05/py/enrollment_setup_hf19.py
@@ -127,7 +160,11 @@ ebe81a7c9f67880df67d7c82d0ce42e814d92dd01b564d868d41125e2fff0985  core/aim-os-v0
 0852027a16208da2d53de41e8265d041b910449e8959df09a155bec24c31c626  core/aim-os-v05/py/ha_supervisor_v08.py
 a41daf37c59ab72d4709e7a43ce4e0d393397d794475eb1b92c7f5d49ad62c8e  core/aim-os-v05/py/hardware_converger_v41.py
 09d6cdca1abc30dcbbdd6a483cc527e4bdec1ff3251ed71a1241a344c77e93b1  core/aim-os-v05/py/host_tools_v57.py
+<<<<<<< Updated upstream
 728ef381d2edc2065f5642ef9ff9aec9f90b210eff551f1e8773d6a5fdb7140c  core/aim-os-v05/py/librechat_v63.py
+=======
+043ab9d1b8e4c93d1c0eb5671ae86f016aee5f4a53c4dcb31b1ae3cfaecd22cc  core/aim-os-v05/py/librechat_v63.py
+>>>>>>> Stashed changes
 4ba5807097ac5b65dbb1ab0959793a0adc65814dbce20e608ee44cf3ce002927  core/aim-os-v05/py/mcp_gateway_v56.py
 30e34b78396e0f0c4b31471b14f871438d878333b16df0c7bbd93887827de49d  core/aim-os-v05/py/model_store_v59.py
 f7eb92725562ae94f4b5102c44ebb2c926c0f21fecf6ba9e7d753637fb78fea8  core/aim-os-v05/py/node_control_v05.py
@@ -135,7 +172,11 @@ f7eb92725562ae94f4b5102c44ebb2c926c0f21fecf6ba9e7d753637fb78fea8  core/aim-os-v0
 328c9516721f273ae1899ef0bb0aca58e9536189a0eea0b99cb3fc0e44376933  core/aim-os-v05/py/remote_tools_v59.py
 c923893438fdb4d54a74739b91aef3a54c38395596fe2e271a21ce715ed5a5f6  core/aim-os-v05/py/role_api_v59.py
 7503e2a54e9d45cc8409e77e6567a4d2869dbc4c54221d952cb439e68a599286  core/aim-os-v05/py/role_policy_v59.py
+<<<<<<< Updated upstream
 b7e42917e164c4721665e54a3f11a73e906cf718df16271f245ced2b9472088b  core/aim-os-v05/py/runtime_policy_v62.py
+=======
+e3107361376aabe85f4c7e1af47953e8282a1ff6cf00e8900e79d7191649f415  core/aim-os-v05/py/runtime_policy_v62.py
+>>>>>>> Stashed changes
 4b8fb4da211bc99faac2175a24ae06877f5aa027bdbf98eda8eb38671109d472  core/aim-os-v05/py/secure_tunnel_v56.py
 5fe9174f0f4b8f9da6dc01bfe2063aff19559448770abfa285eec52a14859760  core/aim-os-v05/py/streaming_v56.py
 eb29b932d4475c48371f28de889fb258337358403c8cfc1dfbfccf67e68230b9  core/aim-os-v05/py/system_power_v63.py
@@ -184,8 +225,18 @@ d84e67b1767e78db07b958bf4a29cd09afc61df711d115b8d88c056a71684dd8  docs/HF23-NATI
 f2145b6d9bca341bb3d0ce341eb96c818fe9a8f9de5f8f8b55a9a5d16f42014d  docs/HF26-SURGICAL-AUDIT.md
 cfe867bd2eaf60975cc02a4d80f765a7420e8d6705e13eabe64b17d9d1e45c15  docs/HF27-VALIDATION.md
 4b64ae25a5a837a2ce2f8c8a1cb82f44ff132e91fcf509ec4b2b688f5557d27d  docs/HF27-WEB-RESEARCH.md
+<<<<<<< Updated upstream
 9e157ec4a47670b5d8393980f7bc1baa6397e0dad523348e6a6e6ed883525cd7  docs/HF28-SCOPED-CAPABILITIES.md
 17b008fa94e11746f515d113f81d390ef3ca911d452cc9c0bb77c879568a44cd  docs/HF28-VALIDATION.md
+=======
+ef8ab27c21e35fe671f0242b4b3ca994e6426fae5d58dc9609fea6ddae316631  docs/HF28-SCOPED-CAPABILITIES.md
+81c23b6eda677fb4b493b12b65523438f88157b4bb033a78ee0628b80a0a91c2  docs/HF28-VALIDATION.md
+27c89b30e2d2344830d1c8904a916ce14c1ce119b03e3a5116d407383196021a  docs/HF29-ANCHOR-SYNC.md
+ecdf533f908670bd7c8bd4ee5442bc1d697aaeeb719276f50fa244bfc17b91bc  docs/HF29-LIBRECHAT-NATIVE-VALIDATION.md
+4f6d8e323139c8df06a3130aa66a072e401cc4cf0b16cc469cd015973bad6138  docs/HF29-MAINTENANCE-NATIVE-CHECKLIST.md
+e031bb1428d9ee44778e4c7d408ba81ed442a8265248204f6338099aeed2a6d2  docs/HF29-PRODUCTION-ACCEPTANCE-RUNBOOK.md
+3254ec34f7d64ab5308fa720d002d049012164ee99e3c2978d012a3a334ae0c8  docs/HF29-VALIDATION.md
+>>>>>>> Stashed changes
 458c1ded2a1b432fdfddf577734a8ea50a694b298016a65c0c9063c2a0bf477c  docs/HF5-AUDIT-AND-REMEDIATION.md
 ed8ee8ec21167f9ce3e07fe1eb82b9faa162cb188ae026a9e4993d3b480b2b27  docs/HF6-AUDIT-AND-REMEDIATION.md
 8e57db2e2945e8c4ca693db4e75017c6f50268d9da92e48bd545406523fcaa20  docs/HF7-AUDIT-AND-REMEDIATION.md
@@ -283,6 +334,7 @@ fd980da2d090f395a9a0928144b72c9f1647cecc0f123ed44b62892c900cd819  hotfixes/HF27-
 4ba5807097ac5b65dbb1ab0959793a0adc65814dbce20e608ee44cf3ce002927  hotfixes/HF27-Web-Capabilities/files/mcp_gateway_v56.py
 5934c40882d527fb5f4c7dd48b24675e118484a71645e90f1dd04857345d643b  hotfixes/HF27-Web-Capabilities/files/web_mcp_v27.py
 60274b92c1a7a2470164b5f246c85b6129051c805a2d309f3eaebb4c59700278  hotfixes/HF27-Web-Capabilities/files/web_tools_v27.py
+<<<<<<< Updated upstream
 25bc5ac3a3877b0f0b1a168af4f3369ffcfa7e100ad1ce7abd7ef4ee348ac1dc  hotfixes/HF28-Scoped-Capabilities/Apply-HF28-Capabilities.sh
 46f9598a24ebf654abbd28da6c48523460d57176068b68b5e2a7db8e664705d1  hotfixes/HF28-Scoped-Capabilities/MANIFEST.sha256
 de94d248baa8aadf6039dc768199a6b989e0a4eee8f88a03989c0df45a9a9e9a  hotfixes/HF28-Scoped-Capabilities/README.md
@@ -296,13 +348,34 @@ de94d248baa8aadf6039dc768199a6b989e0a4eee8f88a03989c0df45a9a9e9a  hotfixes/HF28-
 33c0c5ee0f8ef5a46aef1a7e34d9a74db5072a27d91020ed96b108608cb16c34  installers/linux/Test-AIMOS-0.8-Linux.sh
 f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a  installers/linux/payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip
 3d8984c851c33ab73255083a3c6d6ce266bdc1c29a950fa7c4dc9c7780b849e4  installers/linux/payload/aim-os-shared-core-v08.tar.gz
+=======
+a4b16a0302fa5c69af4f168c2104268b0e058c2ead83e8e7d28399ebb7bece8c  hotfixes/HF28-Scoped-Capabilities/Apply-HF28-Capabilities.sh
+238fb10ee37f2bd75b80c17b38d582f6128c135234bdcb13747d83345586a024  hotfixes/HF28-Scoped-Capabilities/MANIFEST.sha256
+d57a025d6a5dca1c98dc26022a11662842bc6eb31754cdbdac247b644d250911  hotfixes/HF28-Scoped-Capabilities/README.md
+f3eedaa1f5a7db4f8f74719334101a2080e85aef4ab88f6f5fd15c3a9a2a8a54  hotfixes/HF28-Scoped-Capabilities/aim-os-capabilities-mcp.service
+76edfe6b7a5cae9f6c5f2848dda6bb59290e52fdd74db29b7770ec62b9c7cdb2  hotfixes/HF28-Scoped-Capabilities/files/capability_admin_v28.py
+a061b4e61118d5602a94c8967aed2c708e474fba9893dea1a9383e269d5058d5  hotfixes/HF28-Scoped-Capabilities/files/capability_core_v28.py
+d784ecd7fda97f1b292af3ad00341a1d08e01e05e30bad8f7b10d535ac9baf87  hotfixes/HF28-Scoped-Capabilities/files/capability_mcp_v28.py
+05d1066b01cc1983a9ebf5dc50827bccda3ea974dbdb769e60f84bbe996d72d9  hotfixes/HF28-Scoped-Capabilities/requirements-hf28.txt
+b34cebb42e9a762786211123df3355d62011a3c976124e0c8b188cc9b6a8dbe6  installers/linux/Install-AIMOS-0.8-Linux.sh
+3202c8aa5f663cc379d7124169893bce1c72a140e9bf853fac3fe66f6354a538  installers/linux/Repair-AIMOS-0.8-Linux.sh
+9bc1a692c2022e4031b9d46aa8bd669a17be95f1479779ffade43b10f2d4b884  installers/linux/Rollback-AIMOS-0.8-Linux.sh
+33c0c5ee0f8ef5a46aef1a7e34d9a74db5072a27d91020ed96b108608cb16c34  installers/linux/Test-AIMOS-0.8-Linux.sh
+f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a  installers/linux/payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip
+2d38e15909e973b61a50f816a5285464af32f5738a535cebc998b7fd7b1611ae  installers/linux/payload/aim-os-shared-core-v08.tar.gz
+>>>>>>> Stashed changes
 4e3f2b442661a0aba2bbe6571a56c152a12e3d07722e93d9bcb45ef703b63074  installers/windows-vm/Install-AIMOS-0.8-WindowsVM.ps1
 43894d17d2773b7c86b6d8161da998f0b6fb1394f70d0389ae7c913c7b354885  installers/windows-vm/Repair-AIMOS-0.8-WindowsLab.ps1
 fc650e6edfde618328b371a5131cdea3d7095a4cd85efcb6c93d716d01cd2d89  installers/windows-vm/Rollback-AIMOS-0.8-WindowsLab.ps1
 ce5116fa0bc5cb041beb82a4f17f42bb69f07e447726a0fdd60c10f8d6889b44  installers/windows-vm/Test-AIMOS-0.8-WindowsLab.ps1
 f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a  installers/windows-vm/payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip
+<<<<<<< Updated upstream
 68160eb6bbf4f6c985ce98043bceca43a84365a171f6689b44d1365aae309247  installers/windows-vm/payload/aim-os-shared-core-v08.zip
 380270af8dd0da830767cb41db7e969cd6114c2fb5a89afd3dc30cade6212fae  installers/windows-vm/provision-windows-vm.sh
+=======
+9971a581980084e6c49142607532a0df9937ed846de6c91c7d3d5dec8e861ca7  installers/windows-vm/payload/aim-os-shared-core-v08.zip
+e34e2e7aa222a5dae0b4b869672b561f12f1abd56970829ebc8abb8fc763fbb8  installers/windows-vm/provision-windows-vm.sh
+>>>>>>> Stashed changes
 1659e7ace2c61836af26c2fade2d18e3f454cbf23d725c8ab64f9e64f8a23a8f  installers/windows-vm/selftest-security-v8.sh
 09f4cd84dfe67732755a58cfd0a3e392524a3bacda5e3ad84b88897dc1da931b  installers/windows-vm/verify-aim-os-v08.sh
 49356830385c9c0eb07514172051bf4ab156aa842e61c3e06a2a01ce677913e4  installers/windows-vm/verify-worker-v08.sh
@@ -400,11 +473,19 @@ a7f577976b6e73205f71efb0673afc1b9ddb0b398010c1bdff9f2722689b23cb  linux-builder/
 890cd9ffe76c21004178a242cc00616b696069cc400b283ac2a519994243c404  linux-builder/tools/validate-aim-payload.py
 66c453ca025d80d8b7ace25a47b0775239dbc7ededb55c1a816ec1b45d95b4c0  linux-builder/tools/verify-runtime-loader.py
 6ac34939fa48e27f88b3d1ade4b03d24bcfc9c7767d56c42f7fb18c68bad786f  linux-builder/tools/verify-target-chroot.sh
+<<<<<<< Updated upstream
 fedd5aaab669a6aaf3eb10bcbb3db12df4c86476a4694dc035d61adcb7401215  linux-builder/verify-iso.sh
 386adb8d500eea36148e594787e274c9068a093f1631432f43bdbda89dfdc2f9  manifest.json
 f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a  payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip
 901673497f93ce6ff2a154c515d8bb6f31fb9fff08e7c99ecc5530418914a67a  payload/AIM-OS-0.8.1-v65-HF28-Cumulative.preflight.json
 e4b0d69825013dfde02fe6df09ceca40907e567021bb66e742df62b94ba59b00  payload/AIM-OS-0.8.1-v65-HF28-Cumulative.zip
+=======
+1f094a8b3bdb7ea67285b92748534a5d163ac05736559854be2500f862f80793  linux-builder/verify-iso.sh
+8a8a59d8bd777ced83eb32c94ecbd24abd47e8004d279c3da5b6261943660742  manifest.json
+f17726bd7d07d93f812c228b9e429e0bc7e265aa9cec14b8330465ab8efced4a  payload/AIM-Mesh-v0.15.2-fabric-identity-recovery.zip
+9337a5faf418ade27efa0c55128e6ea7f09851a693f84cd38cabe511fed47ce2  payload/AIM-OS-0.8.1-v65-HF28-Cumulative.preflight.json
+4f9e84d4375f0e266633017e4cf846481a1b15d5832b416306b6e0032126f40c  payload/AIM-OS-0.8.1-v65-HF28-Cumulative.zip
+>>>>>>> Stashed changes
 2aeb8240d8c6b71801683a85e7c18792538f31171067ed16519e9f3694a6a88d  payload/README.md
 314cdbbb6b2b91aeed3c51850fe566175bf1fdc2545a41947c6bddb4dc9ae011  qualification/HF1-tests.json
 f915250f19b3bb6d4a91e8f7dab4a11f120bc8e4b44377c1779dac2e407c2623  qualification/HF10-builder-selftest.log
@@ -598,11 +679,21 @@ f3cd06240a5d2f3fce69e6be35729aac790ab8b035ac36ae13ca64c004e3ec73  tests/test_hf2
 51047f2965872e8d52d0b8f873fa9fe0920d2144ee551296737f188c30fec055  tests/test_hf28_package.py
 1eab868a8cef99261b2064c81ffd74da3d33c9f5bb8e3048e0984de6acccb5f6  tests/test_integration_v56.py
 9e69077021d5f1fb37b9d07007eaa0afd4e922b6cb52dbd12356cfb87a1cb5cb  tests/test_leases_v56.py
+<<<<<<< Updated upstream
 6921455588c1dc21976e05c5198316301e7d6274952bce39e5dee8a614f01101  tests/test_payload_parity_v64.py
 8edd7a6c13de0e100ef1adc7db9426cbfda2ad38aee10919729d93b9013db66f  tests/test_roles_v59.cjs
 eede6b09ea682c4014ab1282cf7b0bf54b476ed4e81cc8fedd019b4e8c0bbe6d  tests/test_runtime_lifecycle_v62.py
 db164cf554904c06642ede85a9fabce08d1963441f60b0ad698328d6782fe22d  tests/test_runtime_ui_v62.cjs
 78e29675628473ff835964d282cba5ef26c1456de30b67684213bd7593e4c02b  tests/test_settings_apps_v63.cjs
+=======
+5f85115da25d1e1ed8b09c08ed9c64c6d7102dfe25cc374fb81149659bcab8d2  tests/test_librechat_methods_v67.py
+cf5642e2794b6c067978f0fb796fcfc38bd8ffaa5f63502266554cb3000ad0c0  tests/test_librechat_release_check_v67.py
+6921455588c1dc21976e05c5198316301e7d6274952bce39e5dee8a614f01101  tests/test_payload_parity_v64.py
+8edd7a6c13de0e100ef1adc7db9426cbfda2ad38aee10919729d93b9013db66f  tests/test_roles_v59.cjs
+ad1ae8f8036785f2e44f10280a78f1dc65539689898531966c0f95cf2ff59e4b  tests/test_runtime_lifecycle_v62.py
+58925d329d2a5753633ba13fdfb18668ab5286a8ab1989c9448a8c2aea59be39  tests/test_runtime_ui_v62.cjs
+e1924f0f79b202f07f25ab506e7b304c713d6ba98743d3d381831acd21c61b57  tests/test_settings_apps_v63.cjs
+>>>>>>> Stashed changes
 267fcd40e2c6d889dd0259382536020f18ceaab9601c13793b7c277baa046864  tests/test_tunnel_v56.py
 4423d90c258de092fb3c870a8bb0ed5bf38527727c2154b0cea5f3ddd0bc77a7  tests/test_ui_layout_hf19.py
 781e18f3d9c21293eb231a674101f8c8903917f46221f313fe998b48a8e3d605  tests/test_ui_v56.cjs
@@ -616,4 +707,14 @@ d399ac8558066c4360b2851acea78f682f7c1f5e3c2d0c4f0f3c30f7a4088e01  tests/test_win
 70d4c348487e847a3aab767a10049dcad79242dc294a56ef4029b1f6d7152b08  tests/test_worker_portal_hf19.py
 eec34c51af38099ab0e391f50588bdbc9962ddcfcd61e548efc527b50aa24be9  tests/test_worker_portal_ui_hf19.py
 2121b409df9098fb122db85a1f5199747edc4947c6ca0785818fbc1d6a30b9ae  tests/test_wsl_process.py
+<<<<<<< Updated upstream
 750db85d7f605108e47817d08c894f268f6ac779eeb22b9c1c352bdfda4206c8  tools/rebuild-release.py
+=======
+6e61692b71c2dca5c4f03995d1177a4628c427186b1404a7527d3b7f2bff29c7  tools/check-librechat-docker-release.py
+8af3268bbedffa419092de6f4ef7cda66965c3d6f1d01b62ebc87e5d06f2c31c  tools/hf29_anchor_sync.py
+961d8c3bd3fa8ae0ef42bf867b7b01bd9b2f903d00ad1c07109198914d57c167  tools/hf29_audit_anchors.py
+d4a2613eb8a04cbfb0475ffaacd1d16d1b0c2c5a99c4adcf29226ff3d3548889  tools/rebuild-release.py
+ae67dcd133dc4e757e1f5ee7fbfe808da551c778fbcb3023d4e66c03657603a1  tools/run-hf28-installer-tests-linux.sh
+54a5bff7e44c219dfaa0a608e466ce55265deff6c770b4117d9eecf5896a5000  tools/run-hf29-maintenance-window.sh
+7bcf486589488b82e868e00de7908393090b53856eed5ac79a38caf4d96ae5b2  tools/validate-hf29-oauth-evidence.py
+>>>>>>> Stashed changes

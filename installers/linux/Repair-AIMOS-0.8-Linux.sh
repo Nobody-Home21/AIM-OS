@@ -3,8 +3,13 @@ set -Eeuo pipefail
 [[ ${EUID:-$(id -u)} -eq 0 ]] || { echo 'Run with sudo.' >&2; exit 1; }
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 SEALED_CORE="$SCRIPT_DIR/payload/aim-os-shared-core-v08.tar.gz"
+<<<<<<< Updated upstream
 EXPECTED_SHARED_CORE_SHA256="3d8984c851c33ab73255083a3c6d6ce266bdc1c29a950fa7c4dc9c7780b849e4"
 EXPECTED_HELPER_SHA256="e502b09a32bdfa4ec732f277b234a5d32c3ec5095094a6148a43999e8cb3c5a6"
+=======
+EXPECTED_SHARED_CORE_SHA256="2d38e15909e973b61a50f816a5285464af32f5738a535cebc998b7fd7b1611ae"
+EXPECTED_HELPER_SHA256="6e290349f5ba7e1de050ff5731c0fd70b7ada8da1e14acc67069f3fc23bd4f22"
+>>>>>>> Stashed changes
 EXPECTED_PATCHER_SHA256="91be8d4698a7849dfe0585b82c3a205f1cf92b09702f68212eb40de8ce0e6202"
 command -v sha256sum >/dev/null 2>&1 || { echo 'sha256sum is required for sealed repair verification.' >&2; exit 1; }
 [[ -f "$SEALED_CORE" ]] || { echo "AIM OS 0.8 sealed shared core not found: $SEALED_CORE" >&2; exit 1; }

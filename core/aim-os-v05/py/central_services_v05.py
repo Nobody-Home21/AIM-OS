@@ -1069,14 +1069,44 @@ def interface_agent_status() -> list[dict[str, Any]]:
         items[0]['discovery_error'] = openwebui_native_access_error
         items[0]['requires_setup'] = True
 
+<<<<<<< Updated upstream
+=======
+    physical=runtime_policy.installed();docker_installed=bool(physical.get('docker'))
+    # llama.cpp and Ollama cannot coexist. Report the conflict and disable both
+    # LibreChat methods until the conflicting runtime is removed.
+    native_req=runtime_policy.librechat_requirement('native',physical)
+    docker_req=runtime_policy.librechat_requirement('docker',physical)
+    runtime_conflict=bool(native_req['conflict'] or docker_req['conflict'])
+    native_ready=native_req['installed'];docker_runtime_ready=docker_req['installed']
+>>>>>>> Stashed changes
     libre=librechat_v63.status();libre_installed=bool(libre.get('installed'))
     libre_healthy=libre_installed and _http_ok('http://127.0.0.1:3080/health',2.0)
+<<<<<<< Updated upstream
     items.append({'id':'librechat','name':'LibreChat','category':'interface','owner':'coordinator',
         'installed':libre_installed,'running':libre_healthy,
         'healthy':libre_healthy,'install_method':'docker','available_methods':['docker'],'recommended_method':'docker',
         'requires_runtime':'docker','requires_setup':False,'launch_port':3080,'launch_path':'/',
         'endpoint':'http://0.0.0.0:3080','description':'LibreChat with persistent MongoDB and the AIM worker broker. Docker is required; install it explicitly in Runtimes. Create your LibreChat account on first launch.',
         'provider_note':'Uses the AIM broker; no local inference runtime or engine is deployed.'})
+=======
+    libre_recommended='docker' if docker_runtime_ready else 'native'
+    libre_requires='ollama' if libre_recommended=='docker' else 'llama_cpp'
+    libre_prereq_ok=docker_runtime_ready if libre_recommended=='docker' else native_ready
+    items.append({'id':'librechat','name':'LibreChat','category':'interface','owner':'coordinator',
+        'installed':libre_installed,'running':libre_healthy,
+        'healthy':libre_healthy,'install_method':libre.get('install_method') or (libre_methods[0] if libre_methods else None),
+        'installed_methods':libre_methods,'method_status':libre.get('method_status') or {},
+        'available_methods':['native','docker'],'recommended_method':libre_recommended,
+        'requires_runtime':libre_requires,'prerequisites_ready':libre_prereq_ok,'runtime_conflict':runtime_conflict,
+        'method_requirements':{
+            'native':{'runtime':native_req['runtime'],'label':'llama.cpp','installed':native_ready,'conflict':native_req['conflict'],'docker_required':False,
+                'reason':'Native no-Docker install runs directly with llama.cpp on this Coordinator.'},
+            'docker':{'runtime':docker_req['runtime'],'label':'Ollama','installed':docker_runtime_ready,'conflict':docker_req['conflict'],'docker_installed':docker_installed,'docker_auto_install':True,
+                'reason':'Docker Compose install requires Ollama on this Coordinator; AIM OS installs Docker automatically when it is missing.'}},
+        'requires_setup':False,'launch_port':3080,'launch_path':'/',
+        'endpoint':'http://0.0.0.0:3080','description':'LibreChat with persistent MongoDB and the AIM worker broker. Native method runs without Docker when llama.cpp is installed. Docker method runs with Ollama; Docker is installed automatically. Create your LibreChat account on first launch.',
+        'provider_note':'Uses the AIM broker; no local inference engine is deployed by LibreChat.'})
+>>>>>>> Stashed changes
     sync = consumer_sync_status()
     for item in items:
         detail = sync.get(str(item.get('id') or '').replace('-', '_')) or sync.get(str(item.get('id') or '')) or {}
@@ -1388,10 +1418,26 @@ class CentralServices:
         if component_id=='librechat':
             method='docker'
             if action in {'install','start','restart'}:
+<<<<<<< Updated upstream
                 try:runtime_policy.require_exclusive('docker',require_installed=True)
                 except ValueError as exc:raise HTTPException(409,str(exc))
         if component_id not in {'open-webui','librechat'} and method != 'native':
             raise HTTPException(400, 'Selected agent supports native installation only')
+=======
+                req=runtime_policy.librechat_requirement(method,physical)
+                if not req['present']:
+                    if method=='native':
+                        raise HTTPException(409, 'LibreChat native method requires llama.cpp. Install llama.cpp in Runtimes first, or install Ollama and choose the Docker method.')
+                    raise HTTPException(409, 'LibreChat Docker method requires Ollama. Install Ollama in Runtimes first; AIM OS installs Docker automatically when it is missing.')
+                try:runtime_policy.require_exclusive(req['runtime'])
+                except ValueError as exc:raise HTTPException(409,str(exc))
+        if component_id not in {'open-webui','librechat'}:
+            method = explicit or 'native'
+            if method != 'native':
+                raise HTTPException(400, 'Selected agent supports native installation only')
+        elif component_id == 'open-webui':
+            method = explicit or 'native'
+>>>>>>> Stashed changes
         if component_id == 'open-webui' and method not in {'native', 'docker'}:
             raise HTTPException(400, 'Open WebUI method must be native or docker')
         if component_id=='open-webui' and method=='docker' and action in {'install','start','restart'}:

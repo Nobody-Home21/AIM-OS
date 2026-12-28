@@ -6064,6 +6064,29 @@ def hardware_action(action: str) -> None:
     fail('unsupported hardware action')
 
 
+<<<<<<< Updated upstream
+=======
+def _librechat_interface_action(action: str, method: str) -> None:
+    require_role('coordinator','LibreChat application management')
+    method=str(method or '').strip().lower()
+    if method not in {'native','docker'}:
+        fail('LibreChat method must be native or docker', 1)
+    installed=runtime_policy.installed()
+    if action in {'install','start','restart'}:
+        req=runtime_policy.librechat_requirement(method,installed)
+        if not req['present']:
+            if method=='native':
+                fail('LibreChat native method requires llama.cpp. Install llama.cpp in Runtimes first, or install Ollama and choose the Docker method.', 1)
+            fail('LibreChat Docker method requires Ollama. Install Ollama in Runtimes first; Docker is installed automatically.', 1)
+        try:runtime_policy.require_exclusive(req['runtime'])
+        except ValueError as exc:fail(str(exc),1)
+        if method=='docker':_ensure_docker_runtime()
+    try:from librechat_v63 import action as librechat_action
+    except ImportError:from aim_mesh.librechat_v63 import action as librechat_action
+    print(json.dumps(librechat_action(action,run,method=method)));return
+
+
+>>>>>>> Stashed changes
 def _main(argv: list[str]) -> None:
     if len(argv)>2 and argv[0] in {'runtime','model'}:
         require_root()

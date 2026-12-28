@@ -8,6 +8,11 @@ OLLAMA_ROOT=Path('/opt/aim-os/runtimes/ollama')
 BIN_DIRS=(Path('/usr/local/bin'),Path('/usr/bin'),Path('/bin'))
 LOCK=Path('/run/aim-os-runtime.lock')
 NAMES={'llama_cpp':('llama','llama-cli','llama-server'),'ollama':('ollama',),'docker':('docker','dockerd')}
+<<<<<<< Updated upstream
+=======
+CONFLICTS={'llama_cpp':('ollama',),'ollama':('llama_cpp',),'docker':()}
+LIBRECHAT_METHOD_RUNTIMES={'native':'llama_cpp','docker':'ollama'}
+>>>>>>> Stashed changes
 
 def candidates(name):
     if name not in RUNTIMES:raise ValueError('Unsupported runtime: '+str(name))
@@ -52,6 +57,14 @@ def binary(name):
 def installed():return {name:bool(evidence(name)) for name in RUNTIMES}
 
 def conflicts(name):return [n for n,present in installed().items() if present and n!=name]
+
+def librechat_requirement(method,present=None):
+    if method not in LIBRECHAT_METHOD_RUNTIMES:raise ValueError('LibreChat method must be native or docker')
+    runtime=LIBRECHAT_METHOD_RUNTIMES[method]
+    present=installed() if present is None else present
+    present_runtime=bool(present.get(runtime))
+    conflict=next((other for other in CONFLICTS[runtime] if present.get(other)),None) if present_runtime else None
+    return {'method':method,'runtime':runtime,'present':present_runtime,'installed':present_runtime and conflict is None,'conflict':conflict}
 
 def require_exclusive(name, *, require_installed=False):
     other=conflicts(name)

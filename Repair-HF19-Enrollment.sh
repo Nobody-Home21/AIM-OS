@@ -10,8 +10,13 @@ fi
 [[ ${EUID:-$(id -u)} == 0 ]] || { echo 'Run this repair as root.' >&2; exit 1; }
 repair_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repair_archive="$repair_root/installers/linux/payload/aim-os-shared-core-v08.tar.gz"
+<<<<<<< Updated upstream
 EXPECTED_SHARED_CORE_SHA256="3d8984c851c33ab73255083a3c6d6ce266bdc1c29a950fa7c4dc9c7780b849e4"
 EXPECTED_HELPER_SHA256="e502b09a32bdfa4ec732f277b234a5d32c3ec5095094a6148a43999e8cb3c5a6"
+=======
+EXPECTED_SHARED_CORE_SHA256="2d38e15909e973b61a50f816a5285464af32f5738a535cebc998b7fd7b1611ae"
+EXPECTED_HELPER_SHA256="6e290349f5ba7e1de050ff5731c0fd70b7ada8da1e14acc67069f3fc23bd4f22"
+>>>>>>> Stashed changes
 EXPECTED_PATCHER_SHA256="91be8d4698a7849dfe0585b82c3a205f1cf92b09702f68212eb40de8ce0e6202"
 [[ -f "$repair_archive" && ! -L "$repair_archive" ]] || { echo 'The sealed HF19 core is missing.' >&2; exit 1; }
 [[ "$(sha256sum "$repair_archive" | awk '{print $1}')" == "$EXPECTED_SHARED_CORE_SHA256" ]] || { echo 'HF19 core checksum failed; no installed files were changed.' >&2; exit 1; }

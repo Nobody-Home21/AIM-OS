@@ -1,0 +1,39 @@
+name: LibreChat Docker release check
+
+on:
+  push:
+    paths:
+      - 'tools/check-librechat-docker-release.py'
+      - 'tests/test_librechat_release_check_v67.py'
+      - 'core/aim-os-v05/py/librechat_v63.py'
+      - 'core/aim-os-v05/py/runtime_policy_v62.py'
+      - 'docs/HF29-LIBRECHAT-NATIVE-VALIDATION.md'
+      - '.github/workflows/librechat-docker-release.yml'
+  pull_request:
+    paths:
+      - 'tools/check-librechat-docker-release.py'
+      - 'tests/test_librechat_release_check_v67.py'
+      - 'core/aim-os-v05/py/librechat_v63.py'
+      - 'core/aim-os-v05/py/runtime_policy_v62.py'
+      - 'docs/HF29-LIBRECHAT-NATIVE-VALIDATION.md'
+      - '.github/workflows/librechat-docker-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  librechat-docker-release-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pytest for release-check tests
+        run: python -m pip install --disable-pip-version-check --no-cache-dir pytest
+      - name: Run LibreChat release-check unit tests
+        run: python -m pytest -p no:cacheprovider tests/test_librechat_release_check_v67.py -q
+      - name: Run LibreChat Docker release check
+        run: python tools/check-librechat-docker-release.py
